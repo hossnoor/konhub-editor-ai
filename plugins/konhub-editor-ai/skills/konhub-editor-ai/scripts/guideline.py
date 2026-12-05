@@ -6,8 +6,7 @@
   python3 guideline.py learn <slug> "قاعدة" [--from user|reviewer] [--type reel|podcast|...]
   python3 guideline.py refs add <slug> <file|url> [--type reel] [--note "ليش يعجبني"]
   python3 guideline.py refs digest <slug>            ← يلخّص كل المراجع لكل نوع فيديو (إيقاع، حركة، وجه، ألوان)
-  python3 guideline.py package <slug> [--out dir]    ← <slug>-guideline.plugin (للتثبيت أو الرفع لجيت هب)
-  python3 guideline.py sync <slug> <git-repo-dir>    ← ينسخ للمستودع ويعمل commit (الدفع push يكون من المستخدم/الجلسة)
+  python3 guideline.py package <slug>                ← بلاقن konhub-editor-ai-guideline خاصة بالمستخدم + طريقة التثبيت والتحديث
 
 المكان: ~/.konhub-editor-ai/guideline/<slug>/ + أي بلاقن konhub-editor-ai-guideline مثبّتة  (أو HOSS_GUIDELINE_DIR). الأولوية: طلب المستخدم الحالي > Guideline > افتراضات Hoss.
 """
@@ -167,11 +166,17 @@ def refs_digest(slug):
 
 
 def package(slug, outdir="/tmp"):
+    """يبني بلاقن konhub-editor-ai-guideline للمستخدم — بجهازه/حسابه هو بس (مو بجيت هب):
+    1) ملف /tmp/konhub-editor-ai-guideline.plugin ← للتطبيق (Claude app / Cowork): يرسله ويثبّته من بطاقة الملف
+    2) سوق محلي ~/.konhub-editor-ai/guideline-plugin ← لـClaude Code: تثبيت بأمرين، والتحديث تلقائي من نفس المجلد"""
     d = gdir(slug); ident = J(os.path.join(d, "identity.json"), {})
-    pid = PID; tmp = os.path.join("/tmp", f"_{pid}"); shutil.rmtree(tmp, ignore_errors=True)
-    sk = os.path.join(tmp, "skills", pid); os.makedirs(sk)
-    WJ(os.path.join(tmp, ".claude-plugin", "plugin.json"), {"name": pid, "version": f"1.0.{ident.get('version', 1)}",
-        "description": f"{ident.get('name', slug)} Guideline — personal taste and identity for Konhub Editor AI", "author": {"name": ident.get("name", slug)}})
+    ver = f"1.0.{ident.get('version', 1)}"
+    mk = os.path.join(os.path.dirname(ROOT), "guideline-plugin"); plug = os.path.join(mk, "plugins", PID)
+    shutil.rmtree(plug, ignore_errors=True); sk = os.path.join(plug, "skills", PID); os.makedirs(sk)
+    WJ(os.path.join(plug, ".claude-plugin", "plugin.json"), {"name": PID, "version": ver,
+        "description": f"{ident.get('name', slug)} Guideline — personal identity, taste, rules and references for Konhub Editor AI (private, local)", "author": {"name": ident.get("name", slug)}})
+    WJ(os.path.join(mk, ".claude-plugin", "marketplace.json"), {"name": "konhub-guideline", "owner": {"name": ident.get("name", slug)},
+        "description": "Private local Guideline for Konhub Editor AI", "plugins": [{"name": PID, "source": f"./plugins/{PID}", "description": "Personal Guideline"}]})
     open(os.path.join(sk, "SKILL.md"), "w", encoding="utf-8").write(skill_md(slug, ident))
     for f in ("identity.json", "taste.md", "profile.md", "branding.pdf"):
         if os.path.exists(os.path.join(d, f)): shutil.copy(os.path.join(d, f), sk)
@@ -180,24 +185,18 @@ def package(slug, outdir="/tmp"):
         if os.path.exists(os.path.join(d, "references", f)): shutil.copy(os.path.join(d, "references", f), os.path.join(sk, "references"))
     for r in glob.glob(os.path.join(d, "references", "ref*", "ref.jpg")):
         shutil.copy(r, os.path.join(sk, "references", os.path.basename(os.path.dirname(r)) + ".jpg"))
-    out = os.path.join(outdir, f"{pid}.plugin")
+    out = os.path.join(outdir, f"{PID}.plugin")
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        for root, _, fs in os.walk(tmp):
-            for f in fs: z.write(os.path.join(root, f), os.path.relpath(os.path.join(root, f), tmp))
-    print(f"📦 {out}  (ملفات الفيديو المرجعية نفسها ما تنضم — بس قياساتها ولقطاتها)")
+        for root, _, fs in os.walk(plug):
+            for f in fs: z.write(os.path.join(root, f), os.path.relpath(os.path.join(root, f), plug))
+    print(f"""📦 الـGuideline جاهز (نسخة {ver}) — خاص بهالمستخدم، ما ينرفع لجيت هب.
+  • تطبيق Claude / Cowork: أرسل {out} للمستخدم ← يضغط بطاقة الملف ويحفظه (أول مرة وكل تحديث — النسخة الجديدة تحل محل القديمة).
+  • Claude Code (أول مرة):  claude plugin marketplace add {mk}
+                            claude plugin install {PID}@konhub-guideline
+  • Claude Code (تحديث): ما يحتاج شي — نفس المجلد اتحدّث؛ /reload-plugins أو جلسة جديدة.
+  • المحرّك نفسه يقرأ {d} مباشرة بكل مشروع، فالقواعد تشتغل حتى قبل التثبيت.""")
     return out
 
-
-def sync(slug, repo):
-    d = gdir(slug); dst = os.path.join(repo, "guidelines", slug); os.makedirs(dst, exist_ok=True)
-    for f in ("identity.json", "taste.md", "SKILL.md", "profile.md"):
-        if os.path.exists(os.path.join(d, f)): shutil.copy(os.path.join(d, f), dst)
-    os.makedirs(os.path.join(dst, "references"), exist_ok=True)
-    for f in ("refs.json", "digest.md"):
-        if os.path.exists(os.path.join(d, "references", f)): shutil.copy(os.path.join(d, "references", f), os.path.join(dst, "references"))
-    subprocess.run(["git", "-C", repo, "add", os.path.join("guidelines", slug)])
-    subprocess.run(["git", "-C", repo, "commit", "-q", "-m", f"guideline: {slug} v{J(os.path.join(d, 'identity.json'), {}).get('version', 1)}"])
-    print(f"✅ {dst} (commit جاهز — push من الجلسة)")
 
 
 if __name__ == "__main__":
@@ -213,5 +212,4 @@ if __name__ == "__main__":
     elif c == "refs" and a[1] == "add": refs_add(a[2], a[3], opt("--type", "reel"), opt("--note", ""))
     elif c == "refs" and a[1] == "digest": refs_digest(a[2])
     elif c == "package": package(a[1], opt("--out", "/tmp"))
-    elif c == "sync": sync(a[1], a[2])
     else: print(__doc__)

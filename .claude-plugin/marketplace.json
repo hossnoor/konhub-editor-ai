@@ -1,17 +1,14 @@
 {
   "name": "konhub",
-  "description": "Konhub Editor AI — Arabic-first AI video director and editor for every video type, plus each user's personal Guideline.",
-  "owner": {"name": "hossnoor"},
+  "description": "Konhub Editor AI — Arabic-first AI video director and editor for every video type.",
+  "owner": {
+    "name": "hossnoor"
+  },
   "plugins": [
     {
       "name": "konhub-editor-ai",
       "source": "./plugins/konhub-editor-ai",
       "description": "AI video director + editor: analysis, clean cuts, word-timed Arabic captions, motion graphics (Hoss, Pro/Remotion, 36 effects, kevs band, 11 Novitckii styles, ghost-editor recipes, HyperFrames), podcast, montage, motion films, thumbnails, DaVinci/CapCut export, internal reviewer."
-    },
-    {
-      "name": "konhub-editor-ai-guideline",
-      "source": "./plugins/konhub-editor-ai-guideline",
-      "description": "Your personal Guideline for Konhub Editor AI: identity, taste, standing rules and reference videos. Starter is empty; the first edit builds your own copy."
     }
   ]
 }

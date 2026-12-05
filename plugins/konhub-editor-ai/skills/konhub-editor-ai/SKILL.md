@@ -55,10 +55,9 @@ python3 $S/reel.py find - <كلمة>               # بحث بالكتالوج +
 ---
 
 ## ⭐ V5.6 — بلا مراجعة من المستخدم: افهم الطلب ونفّذ، والمراجع الداخلي يفحص قبل التسليم
-- **Guideline أول شي بكل مشروع:** `python3 $S/guideline.py show` ← طبّق ذوق المستخدم وهويته (طلبه الحالي > Guideline > الافتراضيات).
-  ما فيه Guideline (مستخدم جديد / أول ما يثبّت الأداة أو يربط جيت هب)؟ اسأله **مرة وحدة** أسئلة `guideline.py questions` (AskUserQuestion، 3–4 أسئلة بالكثير، والباقي افتراضي)
-  ← `guideline.py init <slug> --name "<الاسم>" --answers a.json` ← `package <slug>` وأرسل `konhub-editor-ai-guideline.plugin` (بلاقن صغيرة فيها هويته وذوقه وقواعده — قيم المحرّك بـ`identity.json ← engine` تتطبّق تلقائياً بـconfig).
-  **التحديث الدوري:** أي تصحيح من المستخدم أو حكم متكرر من المراجع ← `guideline.py learn <slug> "<القاعدة>" --from user|reviewer` مباشرة بدون ما يطلب، وأعد package بآخر الشغل.
+- **Guideline أول شي بكل مشروع ← `director/GUIDELINE.md`:** `python3 $S/guideline.py show` ← طبّق ذوق المستخدم وهويته (طلبه الحالي > Guideline > تعليمات المسار).
+  ما فيه؟ اسأل 3–4 أسئلة بس، وسوّ بلاقن **خاصة فيه** `konhub-editor-ai-guideline` (`init` ← `package`) — **تعيش داخل Claude حقه، مو بجيت هب** — واشرح له التثبيت بسطرين.
+  وبأي لحظة يقول «احفظ/دايماً/تعليماتي الخاصة» أو يعطيك هوية ← أضفها (`learn`) وأعد `package` وأرسل النسخة الجديدة.
 - **المراجع (references) لكل أنواع الفيديو:** `guideline.py refs add <slug> <ملف|رابط> --type reel|podcast|montage|motion|youtube|ad --note "ليش"` ثم `refs digest` ← أهداف قياس (إيقاع، حركة، وجه، ألوان) تقراها بالتخطيط. الرابط ينزل بـyt-dlp؛ لو تعذّر اطلب الملف.
 - **⛔ المراجع الداخلي (آخر خطوة، إلزامي):** بعد `render`: `python3 $S/review.py pack <work>` ← شغّل الوكيل `hoss-reviewer` (Agent tool، subagent_type: `konhub-editor-ai:hoss-reviewer` — أو general-purpose مع تعليمات `agents/hoss-reviewer.md`) بمسار الشغل وملخص الطلب
   ← `review.py apply <work>` (الإصلاحات الآلية) + نفّذ إصلاحات `director` بنفسك ← render ← pack من جديد. **جولتين بالكثير**، وبعدها سلّم. المستخدم ما يراجع خطط ولا قوائم.

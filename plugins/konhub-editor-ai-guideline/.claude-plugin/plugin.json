@@ -1,7 +1,0 @@
-{
-  "name": "konhub-editor-ai-guideline",
-  "version": "0.1.0",
-  "description": "Personal Guideline for Konhub Editor AI — your identity, taste, standing rules and reference videos. This is the empty starter; the first edit asks a few questions and builds your own copy.",
-  "author": {"name": "Konhub Editor AI"},
-  "license": "MIT"
-}
