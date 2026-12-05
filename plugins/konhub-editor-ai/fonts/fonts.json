@@ -1,0 +1,298 @@
+[
+ {
+  "family": "KonhubBase",
+  "files": "base-*.ttf",
+  "style": "Cairo (static 300/400/500/700/900) — the default UI/caption font",
+  "use": "default for captions, titles and motion",
+  "license": "SIL OFL 1.1 (OFL-base.txt)"
+ },
+ {
+  "family": "Thmanyah",
+  "files": "th-*.otf",
+  "style": "serif display",
+  "use": "هوية Hoss الافتراضية — عناوين وكابشن",
+  "license": "Thmanyah license — free incl. commercial use, but the files may NOT be redistributed. Download from the official page (thmanyah.com); setup.sh copies an installed copy into fonts/arabic as th-<weight>.otf",
+  "optional": true,
+  "install": "https://thmanyah.com"
+ },
+ {
+  "family": "Cairo",
+  "files": "Cairo[slnt,wght].ttf",
+  "style": "sans",
+  "use": "كابشن ونصوص عامة — واضح وعصري",
+  "license": "OFL"
+ },
+ {
+  "family": "Tajawal",
+  "files": "Tajawal-*.ttf",
+  "style": "sans",
+  "use": "كابشن خفيف ونظيف، بيزنس",
+  "license": "OFL"
+ },
+ {
+  "family": "Almarai",
+  "files": "Almarai-*.ttf",
+  "style": "sans",
+  "use": "سعودي حديث، كابشن وعناوين",
+  "license": "OFL"
+ },
+ {
+  "family": "IBM Plex Sans Arabic",
+  "files": "IBMPlexSansArabic-*.ttf",
+  "style": "sans",
+  "use": "تقني ورسمي، شرح وأرقام",
+  "license": "OFL"
+ },
+ {
+  "family": "Noto Kufi Arabic",
+  "files": "NotoKufiArabic[wght].ttf",
+  "style": "kufi",
+  "use": "عناوين قوية رسمية",
+  "license": "OFL"
+ },
+ {
+  "family": "Noto Naskh Arabic",
+  "files": "NotoNaskhArabic[wght].ttf",
+  "style": "naskh",
+  "use": "نصوص طويلة، اقتباسات",
+  "license": "OFL"
+ },
+ {
+  "family": "Noto Sans Arabic",
+  "files": "NotoSansArabic[wdth,wght].ttf",
+  "style": "sans",
+  "use": "محايد لكل شي، عرض متغير",
+  "license": "OFL"
+ },
+ {
+  "family": "Readex Pro",
+  "files": "ReadexPro[HEXP,wght].ttf",
+  "style": "sans",
+  "use": "واجهات وتطبيقات، موشن UI",
+  "license": "OFL"
+ },
+ {
+  "family": "Changa",
+  "files": "Changa[wght].ttf",
+  "style": "display kufi",
+  "use": "عناوين حماسية مضغوطة، رياضة/شباب",
+  "license": "OFL"
+ },
+ {
+  "family": "El Messiri",
+  "files": "ElMessiri[wght].ttf",
+  "style": "display",
+  "use": "أنيق للعناوين، ثقافة وفخامة",
+  "license": "OFL"
+ },
+ {
+  "family": "Lalezar",
+  "files": "Lalezar-Regular.ttf",
+  "style": "display bold",
+  "use": "ضربات كلمة كبيرة، يوتيوب، ترفيه",
+  "license": "OFL"
+ },
+ {
+  "family": "Rubik",
+  "files": "Rubik[wght].ttf",
+  "style": "sans rounded",
+  "use": "ودود ومرح، أطفال وتطبيقات",
+  "license": "OFL"
+ },
+ {
+  "family": "Amiri",
+  "files": "Amiri-*.ttf",
+  "style": "naskh classic",
+  "use": "تراث، قرآن، اقتباسات رسمية",
+  "license": "OFL"
+ },
+ {
+  "family": "Reem Kufi",
+  "files": "ReemKufi[wght].ttf",
+  "style": "kufi geometric",
+  "use": "عناوين هندسية، علامات حديثة",
+  "license": "OFL"
+ },
+ {
+  "family": "Reem Kufi Fun",
+  "files": "ReemKufiFun[wght].ttf",
+  "style": "kufi playful",
+  "use": "مرح بحركة",
+  "license": "OFL"
+ },
+ {
+  "family": "Reem Kufi Ink",
+  "files": "ReemKufiInk-Regular.ttf",
+  "style": "kufi color",
+  "use": "عناوين ملونة",
+  "license": "OFL"
+ },
+ {
+  "family": "Aref Ruqaa",
+  "files": "ArefRuqaa-*.ttf",
+  "style": "ruqaa",
+  "use": "خط يدوي تقليدي، قصص وعاطفي",
+  "license": "OFL"
+ },
+ {
+  "family": "Marhey",
+  "files": "Marhey[wght].ttf",
+  "style": "display playful",
+  "use": "مرح وكوميدي",
+  "license": "OFL"
+ },
+ {
+  "family": "Baloo Bhaijaan 2",
+  "files": "BalooBhaijaan2[wght].ttf",
+  "style": "rounded bold",
+  "use": "ترفيه وأطفال، كابشن حماسي",
+  "license": "OFL"
+ },
+ {
+  "family": "Vazirmatn",
+  "files": "Vazirmatn[wght].ttf",
+  "style": "sans",
+  "use": "واضح جداً لكابشن صغير",
+  "license": "OFL"
+ },
+ {
+  "family": "Alexandria",
+  "files": "Alexandria[wght].ttf",
+  "style": "sans geometric",
+  "use": "عصري للعناوين والإعلانات",
+  "license": "OFL"
+ },
+ {
+  "family": "Kufam",
+  "files": "Kufam[wght].ttf",
+  "style": "kufi",
+  "use": "عناوين بيزنس",
+  "license": "OFL"
+ },
+ {
+  "family": "Lemonada",
+  "files": "Lemonada[wght].ttf",
+  "style": "rounded",
+  "use": "ناعم ومرح",
+  "license": "OFL"
+ },
+ {
+  "family": "Markazi Text",
+  "files": "MarkaziText[wght].ttf",
+  "style": "naskh",
+  "use": "تحريري صحفي",
+  "license": "OFL"
+ },
+ {
+  "family": "Rakkas",
+  "files": "Rakkas-Regular.ttf",
+  "style": "display",
+  "use": "سينمائي/بوستر",
+  "license": "OFL"
+ },
+ {
+  "family": "Jomhuria",
+  "files": "Jomhuria-Regular.ttf",
+  "style": "display heavy",
+  "use": "كلمة ضخمة مضغوطة (ورا الراس)",
+  "license": "OFL"
+ },
+ {
+  "family": "Mada",
+  "files": "Mada[wght].ttf",
+  "style": "sans",
+  "use": "نظيف وخفيف",
+  "license": "OFL"
+ },
+ {
+  "family": "Harmattan",
+  "files": "Harmattan-*.ttf",
+  "style": "naskh",
+  "use": "نص مقروء",
+  "license": "OFL"
+ },
+ {
+  "family": "Zain",
+  "files": "Zain-*.ttf",
+  "style": "sans",
+  "use": "حديث خليجي",
+  "license": "OFL"
+ },
+ {
+  "family": "Blaka Ink",
+  "files": "BlakaInk-Regular.ttf",
+  "style": "display texture",
+  "use": "ملصقات وموضة",
+  "license": "OFL"
+ },
+ {
+  "family": "Gulzar",
+  "files": "Gulzar-Regular.ttf",
+  "style": "nastaliq",
+  "use": "فني",
+  "license": "OFL"
+ },
+ {
+  "family": "Alyamama",
+  "files": "Alyamama[wght].ttf",
+  "style": "sans saudi",
+  "use": "سعودي (اليمامة) — هوية محلية",
+  "license": "OFL"
+ },
+ {
+  "family": "Playpen Sans Arabic",
+  "files": "PlaypenSansArabic[wght].ttf",
+  "style": "handwritten",
+  "use": "خط يد مرح، ملاحظات",
+  "license": "OFL"
+ },
+ {
+  "family": "Badeen Display",
+  "files": "BadeenDisplay-Regular.ttf",
+  "style": "display",
+  "use": "عناوين فخمة",
+  "license": "OFL"
+ },
+ {
+  "family": "Qahiri",
+  "files": "Qahiri-Regular.ttf",
+  "style": "kufi decorative",
+  "use": "تراثي مزخرف",
+  "license": "OFL"
+ },
+ {
+  "family": "Beiruti",
+  "files": "Beiruti[wght].ttf",
+  "style": "sans",
+  "use": "عناوين عصرية، إعلانات",
+  "license": "OFL"
+ },
+ {
+  "family": "Katibeh",
+  "files": "Katibeh-Regular.ttf",
+  "style": "display",
+  "use": "بوسترات",
+  "license": "OFL"
+ },
+ {
+  "family": "Mirza",
+  "files": "Mirza-*.ttf",
+  "style": "naskh",
+  "use": "أدبي",
+  "license": "OFL"
+ },
+ {
+  "family": "Lateef",
+  "files": "Lateef-*.ttf",
+  "style": "naskh",
+  "use": "نص كلاسيكي",
+  "license": "OFL"
+ },
+ {
+  "family": "Scheherazade New",
+  "files": "ScheherazadeNew-*.ttf",
+  "style": "naskh classic",
+  "use": "تراثي رسمي",
+  "license": "OFL"
+ }
+]
