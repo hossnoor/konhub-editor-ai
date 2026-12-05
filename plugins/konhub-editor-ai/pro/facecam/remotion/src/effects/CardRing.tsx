@@ -3,6 +3,7 @@ import { ThreeCanvas } from '@remotion/three';
 import * as THREE from 'three';
 import { clamp, e, ease, faceGuard, FxCtx, list, opt, str } from '../lib/core';
 import { gloss, roundedPlane, useCardTextures } from '../lib/assets';
+import { K } from '../lib/look';
 
 // A real 3D ring of reel cards around your head. The same scene is drawn twice: the back half before you
 // (so you cover it) and the front half after you (kept off your face). The camera is set up so that the
@@ -43,7 +44,7 @@ const CardMesh: React.FC<{ card: Card; tex: THREE.Texture; W: number; H: number;
   ({ card, tex, W, H, geo, rim }) => (
     <group position={[card.x - W / 2, H / 2 - card.y, card.z]} rotation={[0, card.yaw, 0]} scale={card.s}>
       <mesh geometry={rim} position={[0, 0, -0.6]}>
-        <meshBasicMaterial color="#0d0d10" transparent opacity={card.a * 0.96} />
+        <meshBasicMaterial color={K.surface} transparent opacity={card.a * 0.96} />
       </mesh>
       <mesh geometry={geo}>
         <meshBasicMaterial map={tex} color={new THREE.Color(card.shade, card.shade, card.shade)} transparent opacity={card.a} />

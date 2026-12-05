@@ -1,6 +1,7 @@
 import type React from 'react';
 import { clamp, e, FxCtx, lerp } from './core';
 import { FONT } from './fonts';
+import { K, a as ka } from './look';
 
 // ---------- layout: the platform zones (1080 x 1920, scaled) ----------
 export const zones = (c: FxCtx) => {
@@ -13,13 +14,13 @@ export const chin = (c: FxCtx) => c.face.y + c.face.w * 0.62;
 /** The band under the chin and above the caption zone, where chest-height panels live. */
 export const band = (c: FxCtx) => { const top = chin(c) + px(c, 22); return { top, h: zones(c).bottom - px(c, 14) - top }; };
 export const px = (c: FxCtx, v: number) => (v * c.W) / 1080;          // sizes are written for 1080 wide
-export const ORANGE = '#D97757';                                       // the one accent colour: the win
+export const ORANGE = K.acc;                                       // the one accent colour: the win
 
 /** Smoked glass, the one material every card in the set shares. */
 export const smoked = (c: FxCtx, r = 30): React.CSSProperties => ({
-  borderRadius: px(c, r), background: 'rgba(18,16,16,0.5)', border: '1.5px solid rgba(255,255,255,0.2)',
+  borderRadius: px(c, r), background: ka(K.surface, 0.55), border: `1.5px solid ${ka(K.acc, 0.38)}`,
   backdropFilter: 'blur(24px) saturate(150%)', WebkitBackdropFilter: 'blur(24px) saturate(150%)',
-  boxShadow: '0 28px 64px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.12)', color: '#fff', fontFamily: FONT.ui,
+  boxShadow: `0 28px 64px rgba(0,0,0,0.34), inset 0 1px 0 ${ka(K.acc2, 0.25)}`, color: K.ink, fontFamily: FONT.ui,
 });
 
 /** Arrive from oversize: ~6 frames from scale 1.45 and -6 deg (dir mirrors the angle), no overshoot. */

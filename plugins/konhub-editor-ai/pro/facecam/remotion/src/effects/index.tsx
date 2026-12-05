@@ -8,6 +8,7 @@ import { GlassBehind, GlassFront } from './GlassWidgets';
 import { GLASS_GRAPH, GUIDE } from './guide';
 import { MODEL_PROP } from './Prop3D';
 import { BOTTOM_FADE, KINETIC_CAPTION, NAME_TAG, SILHOUETTE_INTRO, WINDOW_CARDS } from './reels';
+import { K, a as ka, mix } from '../lib/look';
 
 // Every effect is a pure function of its own clock (c.t from 0 to c.d seconds) and the tracked face.
 // Envelope: most effects come in over the first ~0.3 s and leave over the last ~0.25 s.
@@ -24,7 +25,7 @@ const punchK = (c: FxCtx) => {
   return e('expo.out', c.t, 0, i) * (1 - e('power2.in', c.t, c.d - o, o));
 };
 
-const ink = (c: FxCtx, light = '#f4e9d8', dark = '#141418') => str(c, 'color', c.bright ? dark : light);
+const ink = (c: FxCtx, light = mix('#ffffff', K.glow, 0.08), dark = '#141418') => str(c, 'color', c.bright ? dark : light);
 
 // ---------- locked-on ----------
 const LockedOn: React.FC<{ c: FxCtx }> = ({ c }) => {
@@ -40,7 +41,7 @@ const LockedOn: React.FC<{ c: FxCtx }> = ({ c }) => {
   const bw = face.w * 1.45 * grow, bh = face.w * 1.85 * grow, cx = face.x, cy = face.y - face.w * 0.08;
   const L = Math.min(bw, bh) * 0.2, sw = 7;
   const x0 = cx - bw / 2, y0 = cy - bh / 2, x1 = cx + bw / 2, y1 = cy + bh / 2;
-  const red = str(c, 'color', '#ff2d3d');
+  const red = str(c, 'color', K.acc);
   const corner = (x: number, y: number, dx: number, dy: number) => `M${x},${y + dy * L} L${x},${y} L${x + dx * L},${y}`;
   return (
     <AbsoluteFill style={{ opacity: s.a * out }}>
@@ -52,9 +53,9 @@ const LockedOn: React.FC<{ c: FxCtx }> = ({ c }) => {
         <line x1={x0 + 10} x2={x1 - 10} y1={lerp(y0 + 10, y1 - 10, s.scan)} y2={lerp(y0 + 10, y1 - 10, s.scan)} stroke="rgba(255,255,255,0.35)" strokeWidth={2} />
       </svg>
       <div style={{
-        position: 'absolute', left: x0, top: y1 + 18, padding: '8px 16px', background: red, color: '#fff', fontFamily: FONT.mono, fontWeight: 700,
+        position: 'absolute', left: x0, top: y1 + 18, padding: '8px 16px', background: red, color: K.onAcc, fontFamily: FONT.mono, fontWeight: 700,
         fontSize: 30, letterSpacing: 2, clipPath: `inset(0 ${(1 - s.tag) * 100}% 0 0)`,
-      }}>{str(c, 'text', 'LOCKED ON')}</div>
+      }}>{str(c, 'text', 'تحت المجهر')}</div>
       <div style={{ position: 'absolute', left: x1 - 220, top: y0 - 46, width: 220, textAlign: 'right', color: '#fff', fontFamily: FONT.mono, fontSize: 22, opacity: s.tag, textShadow: '0 0 8px rgba(0,0,0,0.6)' }}>
         X {(face.x / W).toFixed(3)} Y {(face.y / c.H).toFixed(3)}
       </div>
@@ -67,13 +68,13 @@ const SpotBehind: React.FC<{ c: FxCtx }> = ({ c }) => {
   const k = spotK(c), { face, W, H } = c;
   const text = str(c, 'text', '');
   const size = useFitSize(text || 'X', FONT.anton, W * 0.9);
-  const col = str(c, 'color', '#ffe2b8');
+  const col = str(c, 'color', mix('#ffffff', K.glow, 0.28));
   const word = useTimeline(c.t, { w: 0 }, (tl, s) => { tl.fromTo(s, { w: 0 }, { w: 1, duration: 0.6, ease: 'power2.out' }, 0.25); });
   return (
     <AbsoluteFill>
       <div style={{
         position: 'absolute', inset: 0, mixBlendMode: 'screen', opacity: k,
-        background: `radial-gradient(ellipse ${W * 0.62}px ${H * 0.34}px at ${face.x}px ${face.y - face.w * 0.15}px, rgba(255,226,190,0.55), rgba(255,200,150,0.12) 55%, rgba(0,0,0,0) 100%)`,
+        background: `radial-gradient(ellipse ${W * 0.62}px ${H * 0.34}px at ${face.x}px ${face.y - face.w * 0.15}px, ${ka(mix('#ffffff', K.glow, 0.3), 0.55)}, ${ka(K.glow, 0.12)} 55%, rgba(0,0,0,0) 100%)`,
       }} />
       {text && size ? (
         <div style={{
@@ -96,7 +97,7 @@ function spotK(c: FxCtx) {
 // ---------- backdrop-word ----------
 const BackdropWord: React.FC<{ c: FxCtx }> = ({ c }) => {
   const { W, face } = c;
-  const text = str(c, 'text', 'CLAUDE').toUpperCase();
+  const text = str(c, 'text', 'كون هب').toUpperCase();
   const fk = (str(c, 'font', 'anton') as FontKey) in FONT ? (str(c, 'font', 'anton') as FontKey) : 'anton';
   const size = useFitSize(text, FONT[fk], W * opt(c, 'width', 0.94));
   const AR = /[\u0600-\u06FF]/.test(text);                     // Hoss: العربي ينقسم كلمات (الحروف متصلة)
@@ -147,7 +148,7 @@ export const EFFECTS: Record<string, FxDef> = {
   'glass-graph': GLASS_GRAPH,
   'locked-on': {
     desc: 'Corner brackets snap onto your face and the camera follows you',
-    options: 'zoom (1.3), text (tag, LOCKED ON), color',
+    options: 'zoom (1.3), text (الشارة، تحت المجهر), color',
     camera: (c) => faceCam(c, 1 + (opt(c, 'zoom', 1.3) - 1) * env(c, 0.35, 0.25), 0.42, 0.5 * env(c, 0.35, 0.25)),
     Front: LockedOn,
   },
@@ -173,13 +174,13 @@ export const EFFECTS: Record<string, FxDef> = {
     options: 'text (glowing word), color, push (1.06)',
     camera: (c) => faceCam(c, 1 + (opt(c, 'push', 1.06) - 1) * e('sine.inOut', c.t, 0, c.d), 0.42, 0.4),
     room: (c) => { const k = spotK(c); return `brightness(${lerp(1, 0.16, k)}) saturate(${lerp(1, 0.55, k)}) contrast(${lerp(1, 1.1, k)})`; },
-    person: (c) => { const k = spotK(c); return `brightness(${lerp(1, 1.06, k)}) drop-shadow(0 0 ${lerp(0, 26, k)}px rgba(255,214,170,${0.55 * k}))`; },
+    person: (c) => { const k = spotK(c); return `brightness(${lerp(1, 1.06, k)}) drop-shadow(0 0 ${lerp(0, 26, k)}px ${ka(mix('#ffffff', K.glow, 0.35), 0.55 * k)})`; },
     Behind: SpotBehind,
     Screen: ({ c }) => <Vignette k={spotK(c)} amt={0.6} />,
   },
   'backdrop-word': {
     desc: 'A giant word drops in behind you, letter by letter, with motion blur',
-    options: 'text (CLAUDE), color, font (anton | bold | serif), width (0.94), y (0.12)',
+    options: 'text (كون هب), color, font (anton | bold | serif), width (0.94), y (0.12)',
     Behind: BackdropWord,
     blur: 14,
     depth: 'screen',   // stays whole and still while the camera punches in on you

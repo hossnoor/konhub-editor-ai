@@ -1117,7 +1117,15 @@ def cmd_band(w, rest):
 
 def cmd_fx36(w, rest):
     """V5.6: واحد من الـ36 مؤثر على مقطع من الفيديو: fx36 <work> <video> <effect> <start> <dur> [--word ..]"""
+    _look_env(w)
     sh(["python3", os.path.join(os.path.dirname(os.path.abspath(__file__)), "fx36.py")] + rest)
+
+def _look_env(w):
+    """🎨 Konhub Look للمحركات الخارجية (fx36 · facecam): ألوان الفيديو/الثيم ← KONHUB_LOOK (إلا لو محددة)"""
+    if os.environ.get("KONHUB_LOOK"): return
+    th = (J(w, "theme.json", {}) or {}) if (w and os.path.isdir(w)) else {}
+    pal = {k: th[k] for k in ("acc", "acc2", "bg", "ink", "surface") if isinstance(th.get(k), str) and th[k].startswith("#")}
+    os.environ["KONHUB_LOOK"] = json.dumps(pal) if pal else (th.get("look") or "night")
 
 def cmd_style(w, rest):
     """V5.6: قوالب Novitckii المفعّلة (11 أسلوب): style <work> <name> <spec.json>

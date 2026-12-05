@@ -2,6 +2,7 @@ import React from 'react';
 import { Img, staticFile } from 'remotion';
 import { clamp, e, FxCtx, str, useTimeline } from '../lib/core';
 import { FONT } from '../lib/fonts';
+import { K, a as ka, mix } from '../lib/look';
 
 // Frosted glass widgets around your head. The glass is real CSS backdrop-filter, so it blurs the actual room
 // behind it. The two big cards sit behind you (your head covers their edges), the follow card floats in front.
@@ -11,9 +12,9 @@ export const Glass: React.FC<GlassProps> = ({ x, y, w, h, k, dark, r = 38, child
   <div style={{
     position: 'absolute', left: x, top: y, width: w, height: h, borderRadius: r, overflow: 'hidden',
     transform: `translateY(${(1 - k) * 46}px) scale(${0.72 + 0.28 * k})`, transformOrigin: '50% 60%', opacity: clamp(k * 1.6),
-    background: dark ? 'linear-gradient(140deg, rgba(40,40,48,0.42), rgba(16,16,22,0.30))' : 'linear-gradient(140deg, rgba(255,255,255,0.46), rgba(255,255,255,0.16))',
+    background: dark ? `linear-gradient(140deg, ${ka(K.surface, 0.55)}, ${ka(K.bg, 0.4)})` : 'linear-gradient(140deg, rgba(255,255,255,0.46), rgba(255,255,255,0.16))',
     backdropFilter: 'blur(26px) saturate(170%)', WebkitBackdropFilter: 'blur(26px) saturate(170%)',
-    border: `1.5px solid ${dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.7)'}`,
+    border: `1.5px solid ${dark ? ka(K.acc, 0.35) : 'rgba(255,255,255,0.7)'}`,
     boxShadow: `0 24px 70px rgba(0,0,0,${dark ? 0.32 : 0.16}), inset 0 1px 0 rgba(255,255,255,0.35)`,
     color: dark ? '#fff' : '#111', fontFamily: FONT.ui, ...style,
   }}>
@@ -33,7 +34,7 @@ export const fmt = (s: string, k: number) => {
   return `${p.pre}${p.dec ? v.toFixed(p.dec) : Math.round(v).toLocaleString('en-US')}${p.post}`;
 };
 
-const Spark: React.FC<{ size: number; color?: string }> = ({ size, color = '#D97757' }) => (
+const Spark: React.FC<{ size: number; color?: string }> = ({ size, color = K.acc }) => (
   <svg width={size} height={size} viewBox="-50 -50 100 100">
     {Array.from({ length: 10 }, (_, i) => (
       <rect key={i} x={-5} y={-46} width={10} height={40} rx={5} fill={color} transform={`rotate(${i * 36 + (i % 2) * 8})`} />
@@ -72,26 +73,26 @@ export const GlassBehind: React.FC<{ c: FxCtx }> = ({ c }) => {
   return (
     <div style={{ position: 'absolute', inset: 0, opacity: out }}>
       <Glass x={W * 0.045 + follow} y={top + bob(0)} w={cw} h={chh} k={s.a} dark={dark}>
-        <div style={{ position: 'absolute', left: 32, top: 26, fontSize: 28, fontWeight: 600, opacity: 0.72, letterSpacing: 0.3 }}>{str(c, 'label', 'Views this week')}</div>
+        <div style={{ position: 'absolute', left: 32, top: 26, fontSize: 28, fontWeight: 600, opacity: 0.72, letterSpacing: 0.3 }}>{str(c, 'label', 'المشاهدات هالأسبوع')}</div>
         <div style={{ position: 'absolute', left: 30, top: 58, fontSize: 96, fontWeight: 800, letterSpacing: -3, lineHeight: 1 }}>{fmt(str(c, 'text', '197K'), s.n)}</div>
         <div style={{
           position: 'absolute', left: 32, bottom: 24, padding: '5px 14px', borderRadius: 20, fontSize: 22, fontWeight: 700,
-          background: 'rgba(52,199,89,0.22)', color: dark ? '#7dff9d' : '#138a3a', transform: `scale(${s.n > 0.6 ? 1 : 0})`,
+          background: ka(K.acc2, 0.22), color: dark ? mix(K.acc2, '#ffffff', 0.3) : mix(K.acc2, '#000000', 0.35), transform: `scale(${s.n > 0.6 ? 1 : 0})`,
         }}>▲ {str(c, 'delta', '+38%')}</div>
       </Glass>
       <Glass x={W * 0.525 + follow} y={top + H * 0.02 + bob(1)} w={cw} h={chh} k={s.b} dark={dark}>
-        <div style={{ position: 'absolute', left: 32, top: 26, fontSize: 28, fontWeight: 600, opacity: 0.72 }}>{str(c, 'graph', 'Watch time')}</div>
+        <div style={{ position: 'absolute', left: 32, top: 26, fontSize: 28, fontWeight: 600, opacity: 0.72 }}>{str(c, 'graph', 'وقت المشاهدة')}</div>
         <svg style={{ position: 'absolute', left: 32, bottom: 30 }} width={gw} height={gh + 6} viewBox={`0 -3 ${gw} ${gh + 6}`}>
           <defs>
-            <linearGradient id="gfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#34c759" stopOpacity="0.55" /><stop offset="1" stopColor="#34c759" stopOpacity="0" /></linearGradient>
+            <linearGradient id="gfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={K.acc2} stopOpacity="0.55" /><stop offset="1" stopColor={K.acc2} stopOpacity="0" /></linearGradient>
             <clipPath id="gclip"><rect x={0} y={-3} width={gw * s.g} height={gh + 6} /></clipPath>
           </defs>
           <g clipPath="url(#gclip)">
             <path d={`${path} L${gw},${gh} L0,${gh} Z`} fill="url(#gfill)" />
-            <path d={path} fill="none" stroke="#34c759" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
+            <path d={path} fill="none" stroke={K.acc2} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
           </g>
           {(() => { const i = Math.min(pts.length - 1, Math.round(s.g * (pts.length - 1))); const [x, y] = pts[i];
-            return <circle cx={x * gw} cy={(1 - y) * gh} r={9 * clamp(s.g * 4)} fill="#fff" stroke="#34c759" strokeWidth={4} />; })()}
+            return <circle cx={x * gw} cy={(1 - y) * gh} r={9 * clamp(s.g * 4)} fill="#fff" stroke={K.acc2} strokeWidth={4} />; })()}
         </svg>
         <div style={{ position: 'absolute', right: 30, top: 22, fontSize: 40, fontWeight: 800, letterSpacing: -1 }}>{fmt(str(c, 'hours', '4,812h'), s.g)}</div>
       </Glass>
@@ -117,17 +118,17 @@ export const GlassFront: React.FC<{ c: FxCtx }> = ({ c }) => {
         <div style={{ position: 'absolute', left: 12, top: 12, width: fh - 24, height: fh - 24, borderRadius: '50%', overflow: 'hidden', border: '2px solid rgba(255,255,255,0.7)' }}>
           {c.cards[0] ? <Img src={staticFile(c.cards[0])} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 30%', transform: 'scale(1.8)' }} /> : null}
         </div>
-        <div style={{ position: 'absolute', left: fh + 2, top: fh * 0.2, fontSize: 25, fontWeight: 700 }}>{str(c, 'name', 'Creator')}</div>
+        <div style={{ position: 'absolute', left: fh + 2, top: fh * 0.2, fontSize: 25, fontWeight: 700 }}>{str(c, 'name', 'صانع محتوى')}</div>
         <div style={{ position: 'absolute', left: fh + 2, top: fh * 0.52, fontSize: 20, fontWeight: 500, opacity: 0.65 }}>{str(c, 'handle', '@you')}</div>
         <div style={{
           position: 'absolute', right: 12, top: 12, bottom: 12, padding: '0 20px', borderRadius: 30, display: 'flex', alignItems: 'center',
-          fontSize: 22, fontWeight: 700, background: flipped ? (dark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.08)') : '#0095f6', color: flipped && !dark ? '#111' : '#fff',
+          fontSize: 22, fontWeight: 700, background: flipped ? (dark ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.08)') : K.acc, color: flipped && !dark ? '#111' : K.onAcc,
           transform: `scale(${1 - 0.1 * Math.sin(clamp(s.f) * Math.PI)})`,
-        }}>{flipped ? '✓ Following' : 'Follow'}</div>
+        }}>{flipped ? '✓ تتابعه' : 'تابع'}</div>
       </Glass>
       <Glass x={(W - pw) / 2} y={H * 0.045} w={pw} h={ph} k={s.p} dark={dark} r={ph / 2}>
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, fontSize: 34, fontWeight: 700 }}>
-          <Spark size={40} />{str(c, 'pill', 'Edited by Claude')}
+          <Spark size={40} />{str(c, 'pill', 'مونتاج كون هب')}
         </div>
       </Glass>
     </div>

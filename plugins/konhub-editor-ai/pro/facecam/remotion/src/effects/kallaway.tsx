@@ -2,6 +2,7 @@ import React from 'react';
 import { AbsoluteFill } from 'remotion';
 import { clamp, e, faceAt, fr, FxCtx, FxDef, list, opt, specFrame, str } from '../lib/core';
 import { FONT } from '../lib/fonts';
+import { K, a as ka } from '../lib/look';
 
 // The Kallaway split, "you're the peak": the clip plays full frame, then drops into a card on printed grid paper. The
 // card's top edge is the chart's ground: bars rise out from behind it as a skyline that peaks right behind your head,
@@ -13,7 +14,7 @@ import { FONT } from '../lib/fonts';
 
 const REF = 120;
 const px = (c: FxCtx, v: number) => (v * c.W) / 1080;
-const INK = '#1b1713', PAPER = '#f2ece1', HERO = '#D97757', MARK = '#c8432c';
+const INK = K.ink, PAPER = K.surface, HERO = K.acc, MARK = K.acc2;   // Konhub Look
 
 type Bar = { label: string; raw: string; v: number };
 const parse = (s: string) => {
@@ -22,7 +23,7 @@ const parse = (s: string) => {
   return parseFloat(m[1].replace(/,/g, '')) * ({ k: 1e3, m: 1e6, b: 1e9 }[m[2].toLowerCase() as 'k' | 'm' | 'b'] ?? 1);
 };
 const short = (v: number) => (v >= 1e6 ? `${+(v / 1e6).toFixed(v < 1e7 ? 1 : 0)}M` : v >= 1e3 ? `${Math.round(v / 1e3)}K` : `${Math.round(v)}`);
-const DEFAULT_BARS = 'Data:197K|Data 2:140K|Scroll:124K|Resume:82K|Fable:49K|Jev:38K|LinkedIn:33K';
+const DEFAULT_BARS = 'قهوة:197K|سفر:140K|تقنية:124K|طبخ:82K|رياضة:49K|كتب:38K|أخرى:33K';
 
 /** Where the card sits and how the shot is placed in it. Placed from your face at the effect's first frame, so it never jitters. */
 export function layout(c: FxCtx) {
@@ -90,8 +91,8 @@ const Chart: React.FC<{ c: FxCtx }> = ({ c }) => {
   const under = fr(f, 27, 37, 'power3.out');
   const leave = fr(f, 110, 120, 'power2.in');
   const lift = fr(f, 30, 110, 'sine.inOut') * px(c, 14);     // the title keeps drifting up through the hold
-  const title = str(c, 'title', `My top ${n} reels`), accent = str(c, 'accent', 'views'), by = str(c, 'by', 'by');
-  const hatch = `repeating-linear-gradient(135deg, ${INK} 0 ${px(c, 3)}px, rgba(27,23,19,0.06) ${px(c, 3)}px ${px(c, 10)}px)`;
+  const title = str(c, 'title', `أفضل ${n} ريلز عندي`), accent = str(c, 'accent', 'مشاهدة'), by = str(c, 'by', 'حسب');
+  const hatch = `repeating-linear-gradient(135deg, ${INK} 0 ${px(c, 3)}px, ${ka(K.ink, 0.07)} ${px(c, 3)}px ${px(c, 10)}px)`;
   return (
     <AbsoluteFill style={{ opacity: k > 0.02 ? 1 : 0 }}>
       {/* title: each line rises out of its own mask */}
@@ -133,7 +134,7 @@ const Chart: React.FC<{ c: FxCtx }> = ({ c }) => {
             }} />
             <div style={{ position: 'absolute', left: cx - w / 2, width: w, top: labelTop, textAlign: 'center', opacity: clamp((f - a) / 2) }}>
               <div style={{ fontFamily: FONT.anton, fontSize: val, lineHeight: 1, color: INK, letterSpacing: px(c, 0.5), fontVariantNumeric: 'tabular-nums' }}>{shown}</div>
-              <div style={{ fontFamily: FONT.ui, fontWeight: isHero ? 800 : 700, fontSize: nameSize, lineHeight: 1.25, color: isHero ? INK : '#6d665d', whiteSpace: 'nowrap', marginTop: gap }}>{d.label}</div>
+              <div style={{ fontFamily: FONT.ui, fontWeight: isHero ? 800 : 700, fontSize: nameSize, lineHeight: 1.25, color: isHero ? K.onAcc : K.mut, whiteSpace: 'nowrap', marginTop: gap }}>{d.label}</div>
             </div>
             {isHero ? (
               <svg width={W} height={H} style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }}>
@@ -149,14 +150,14 @@ const Chart: React.FC<{ c: FxCtx }> = ({ c }) => {
       <div style={{
         position: 'absolute', left: L.x * k, width: W - 2 * L.x * k, top: L.cardY * k, height: H,
         borderRadius: `${L.r * k}px ${L.r * k}px 0 0`,
-        boxShadow: `0 -${px(c, 4 + 18 * (1 - k))}px ${px(c, 28 + 80 * (1 - k))}px rgba(60,40,20,${0.26 * k})`,
+        boxShadow: `0 -${px(c, 4 + 18 * (1 - k))}px ${px(c, 28 + 80 * (1 - k))}px rgba(0,0,0,${0.3 * k})`,
       }} />
     </AbsoluteFill>
   );
 };
 
 const Paper: React.FC<{ c: FxCtx }> = ({ c }) => {
-  const g = px(c, 38), line = 'rgba(80,60,30,0.07)', blur = dropBlur(c);
+  const g = px(c, 38), line = ka(K.ink, 0.07), blur = dropBlur(c);
   return (
     <AbsoluteFill style={{
       backgroundColor: PAPER,
@@ -178,11 +179,11 @@ const Paper: React.FC<{ c: FxCtx }> = ({ c }) => {
 
 export const KALLAWAY: FxDef = {
   desc: 'Kallaway split: the clip drops into a card on grid paper and your numbers rise out of its top edge as a skyline that peaks behind your head (4 s)',
-  options: 'bars (Label:Value|..., e.g. Data:197K|Scroll:124K), title (My top N reels), by (by), accent (views), pop (0.45), card (0.545 = card top), scale (0.96)',
+  options: 'bars (Label:Value|..., e.g. قهوة:197K|سفر:140K), title (أفضل N ريلز عندي), by (حسب), accent (مشاهدة), pop (0.45), card (0.545 = card top), scale (0.96)',
   card: (c) => ({ k: splitK(c), ...layout(c) }),
   // the drop smears along its speed, like a real camera would
   world: (c) => (dropBlur(c) > 0.4 ? 'url(#kw-drop)' : ''),
   // a soft contact shadow where your head sits over the paper
-  person: (c) => { const k = splitK(c); return k > 0.01 ? `drop-shadow(0 ${px(c, 14)}px ${px(c, 26)}px rgba(60,40,20,${0.25 * k}))` : ''; },
+  person: (c) => { const k = splitK(c); return k > 0.01 ? `drop-shadow(0 ${px(c, 14)}px ${px(c, 26)}px rgba(0,0,0,${0.3 * k}))` : ''; },
   Backdrop: Paper,
 };

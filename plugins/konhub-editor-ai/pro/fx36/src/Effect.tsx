@@ -1,5 +1,8 @@
-import React from "react";
-import { AbsoluteFill, Audio, staticFile } from "remotion";
+import React, { useLayoutEffect } from "react";
+import { AbsoluteFill, Audio, staticFile, useCurrentFrame } from "remotion";
+// @ts-ignore generated JS
+import { installKonhub } from "./konhub.generated";
+installKonhub();
 import { FxProps, FxProvider } from "./kit";
 import * as hero from "./effects/hero";
 import * as grid from "./effects/grid";
@@ -46,6 +49,8 @@ export const EFFECTS: Record<string, React.FC> = {
 
 export const Effect: React.FC<FxProps> = (props) => {
   const Fx = EFFECTS[props.effect];
+  const frame = useCurrentFrame();
+  useLayoutEffect(() => { const k = (window as unknown as { __konhub?: { apply: () => void } }).__konhub; if (k) k.apply(); }, [frame, props.effect]);   // 🎨 Konhub Look
   if (!Fx) throw new Error(`Effet inconnu : ${props.effect}`);
   return (
     <FxProvider value={props}>

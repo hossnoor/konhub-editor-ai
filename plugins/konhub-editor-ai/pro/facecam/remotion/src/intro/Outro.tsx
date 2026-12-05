@@ -4,6 +4,7 @@ import { clamp, e, lerp, Track } from '../lib/core';
 import { FONT } from '../lib/fonts';
 import { ORANGE } from '../lib/layout';
 import { BG, BOX, BOXS, ChatHeader, DIM, FAINT, Fit, INK, Mic, mix, mosaic, Plus, Spark, Specks, TILE, TILE_BG, Up } from './ChatRender';
+import { K, a as ka, mix as kmix } from '../lib/look';
 
 // The ending, in the same chat as ChatRender. The viewer's comment ("claude") is the sent message; Claude answers word by
 // word ("Comment “claude” and I'll send you all N effects"); a dot tile resolves into a grid of every effect in the reel,
@@ -44,29 +45,29 @@ const Grid: React.FC<{ o: OutroSpec; f: number; W: number; H: number }> = ({ o, 
   const heart = e('back.out(2.5)', f, POST + 6, 8);
   const bar = { x: 90, y: 1356, w: 850, h: 100 };
   return (
-    <AbsoluteFill style={{ background: 'radial-gradient(ellipse 90% 60% at 50% 40%, #2c2a27 0%, #1b1a18 70%)', fontFamily: FONT.ui, color: INK }}>
+    <AbsoluteFill style={{ background: `radial-gradient(ellipse 90% 60% at 50% 40%, ${kmix(K.surface, K.acc, 0.12)} 0%, ${K.bg} 70%)`, fontFamily: FONT.ui, color: INK }}>
       <div style={{ position: 'absolute', width: W0, height: H0, transform: `scale(${W / W0}, ${H / H0})`, transformOrigin: '0 0' }}>
         <div style={{ position: 'absolute', left: 0, width: W0, top: 268, textAlign: 'center', fontSize: 100, fontWeight: 800, letterSpacing: -3, lineHeight: 1 }}>
-          Comment <span style={{ color: ORANGE }}>&ldquo;{kw}&rdquo;</span>
+          <span style={{ direction: 'rtl', unicodeBidi: 'plaintext' }}>علّق <span style={{ color: ORANGE }}>«{kw}»</span></span>
         </div>
         <div style={{ position: 'absolute', left: 0, width: W0, top: 392, display: 'flex', justifyContent: 'center' }}>
-          <div style={{ padding: '10px 30px', borderRadius: 30, background: ORANGE, color: '#fff', fontSize: 34, fontWeight: 700 }}>to get all {count} effects</div>
+          <div style={{ padding: '10px 30px', borderRadius: 30, background: ORANGE, color: K.onAcc, fontSize: 34, fontWeight: 700, direction: 'rtl' }}>وتوصلك كل المؤثرات ({count})</div>
         </div>
         {o.segments.map((src, i) => {
           const x = gx + (i % cols) * (tw + gap), y = gy + Math.floor(i / cols) * (th + gap);
           return (
-            <div key={i} style={{ position: 'absolute', left: x, top: y, width: tw, height: th, borderRadius: 18, overflow: 'hidden', background: '#111', border: '1.5px solid rgba(255,255,255,0.12)', boxShadow: '0 16px 40px rgba(0,0,0,0.45)' }}>
+            <div key={i} style={{ position: 'absolute', left: x, top: y, width: tw, height: th, borderRadius: 18, overflow: 'hidden', background: K.surface, border: `1.5px solid ${ka(K.acc, 0.25)}`, boxShadow: '0 16px 40px rgba(0,0,0,0.45)' }}>
               {/* each tile loops its effect's own window: after the chat intro, before the effect's exit */}
               <Loop durationInFrames={Math.max(12, (o.frames?.[i] ?? 150) - (o.skips?.[i] ?? o.skip ?? 0) - (o.tail ?? 18))} layout="none">
                 <OffthreadVideo muted src={staticFile(src)} startFrom={o.skips?.[i] ?? o.skip ?? 0} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               </Loop>
-              <div style={{ position: 'absolute', left: 10, bottom: 10, padding: '5px 12px', borderRadius: 14, background: 'rgba(10,10,12,0.66)', fontSize: 20, fontWeight: 600, whiteSpace: 'nowrap' }}>{o.labels[i]}</div>
+              <div style={{ position: 'absolute', left: 10, bottom: 10, padding: '5px 12px', borderRadius: 14, background: ka(K.bg, 0.7), fontSize: 20, fontWeight: 600, whiteSpace: 'nowrap' }}>{o.labels[i]}</div>
             </div>
           );
         })}
         {/* the comment box */}
-        <div style={{ position: 'absolute', left: bar.x, top: bar.y, width: bar.w, height: bar.h, borderRadius: 50, background: '#262523', border: '1.5px solid rgba(255,255,255,0.14)' }} />
-        <div style={{ position: 'absolute', left: bar.x + 14, top: bar.y + 14, width: 72, height: 72, borderRadius: 36, overflow: 'hidden', background: '#3a3936' }}>
+        <div style={{ position: 'absolute', left: bar.x, top: bar.y, width: bar.w, height: bar.h, borderRadius: 50, background: K.surface, border: `1.5px solid ${ka(K.ink, 0.14)}` }} />
+        <div style={{ position: 'absolute', left: bar.x + 14, top: bar.y + 14, width: 72, height: 72, borderRadius: 36, overflow: 'hidden', background: kmix(K.surface, K.ink, 0.1) }}>
           {o.avatar ? <Img src={staticFile(o.avatar)} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 30%', transform: 'scale(1.9)' }} /> : null}
         </div>
         <div style={{ position: 'absolute', left: bar.x + 108, top: bar.y, height: bar.h, display: 'flex', alignItems: 'center', fontSize: 40, whiteSpace: 'pre' }}>
@@ -75,15 +76,15 @@ const Grid: React.FC<{ o: OutroSpec; f: number; W: number; H: number }> = ({ o, 
         </div>
         <div style={{
           position: 'absolute', right: W0 - bar.x - bar.w + 34, top: bar.y, height: bar.h, display: 'flex', alignItems: 'center', fontSize: 36, fontWeight: 700,
-          color: typed ? ORANGE : '#5f5d58', transform: `scale(${press ? 0.88 : 1})`,
+          color: typed ? ORANGE : K.mut, transform: `scale(${press ? 0.88 : 1})`,
         }}>Post</div>
         {/* the posted comment rises out of the box, a heart lands on it */}
         {f >= POST + 2 ? (
           <div style={{ position: 'absolute', left: bar.x, top: bar.y - lerp(0, 118, posted), height: 90, display: 'flex', alignItems: 'center', gap: 16, opacity: clamp((f - POST - 2) / 2) }}>
-            <div style={{ width: 58, height: 58, borderRadius: 29, overflow: 'hidden', background: '#3a3936', marginLeft: 20 }}>
+            <div style={{ width: 58, height: 58, borderRadius: 29, overflow: 'hidden', background: kmix(K.surface, K.ink, 0.1), marginLeft: 20 }}>
               {o.avatar ? <Img src={staticFile(o.avatar)} style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 30%', transform: 'scale(1.9)' }} /> : null}
             </div>
-            <div style={{ padding: '12px 26px', borderRadius: 28, background: '#33322f', fontSize: 38, fontWeight: 600 }}>{kw}</div>
+            <div style={{ padding: '12px 26px', borderRadius: 28, background: kmix(K.surface, K.ink, 0.08), fontSize: 38, fontWeight: 600 }}>{kw}</div>
             {heart > 0 ? (
               <svg width={52} height={52} viewBox="0 0 24 24" style={{ transform: `scale(${heart * (1 + 0.06 * Math.sin((f - POST) * 0.4))})` }}>
                 <path d="M12 21 C5 15.5 2 12.3 2 8.6 A4.9 4.9 0 0 1 12 6 A4.9 4.9 0 0 1 22 8.6 C22 12.3 19 15.5 12 21 Z" fill={ORANGE} />
@@ -117,7 +118,7 @@ export const Outro: React.FC<OutroProps> = ({ outro }) => {
         <ChatHeader />
         {/* the viewer's comment, sent */}
         <div style={{
-          position: 'absolute', right: 40, top: 214, height: 84, padding: '0 34px', borderRadius: 42, background: '#3a3936', display: 'flex', alignItems: 'center',
+          position: 'absolute', right: 40, top: 214, height: 84, padding: '0 34px', borderRadius: 42, background: kmix(K.surface, K.ink, 0.1), display: 'flex', alignItems: 'center',
           fontSize: 44, transform: `translateY(${(1 - bubble) * 40}px)`, opacity: clamp(f / 2),
         }}>{kw}</div>
         {/* Claude's reply */}
@@ -132,8 +133,8 @@ export const Outro: React.FC<OutroProps> = ({ outro }) => {
         <Plus x={92} y={1823} s={38} c={DIM} />
         <div style={{ position: 'absolute', left: 132, top: 1795, height: 56, display: 'flex', alignItems: 'center', fontSize: 40, color: FAINT }}>Reply to Claude...</div>
         <Mic x={918} y={1823} s={38} c={DIM} />
-        <div style={{ position: 'absolute', left: 961, top: 1786, width: 74, height: 74, borderRadius: 37, background: '#3c3b38' }} />
-        <Up x={998} y={1823} s={38} c="#8d8b86" />
+        <div style={{ position: 'absolute', left: 961, top: 1786, width: 74, height: 74, borderRadius: 37, background: kmix(K.surface, K.ink, 0.12) }} />
+        <Up x={998} y={1823} s={38} c={K.mut} />
         {/* the tile: specks, a mosaic of the grid, then it grows to fill the screen */}
         {f >= TILE_IN ? (
           <div style={{

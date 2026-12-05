@@ -60,7 +60,7 @@ export const ComicBook: React.FC = () => {
   const p = useP();
   const f = useCurrentFrame();
   const k = pop(f, 6, 9, 260);
-  const word = `${(p.word ?? "BOUM").toUpperCase()} !`;
+  const word = `${(p.word ?? "بوم").toUpperCase()}!`;
   const pts = Array.from({ length: 24 }, (_, i) => {
     const a = (i / 24) * Math.PI * 2;
     const r = i % 2 ? 0.72 : 1;
@@ -104,7 +104,7 @@ export const Glitch: React.FC = () => {
         </div>
       ))}
       <div style={{ ...fill, background: "repeating-linear-gradient(rgba(255,255,255,0.04) 0 2px, transparent 2px 4px)" }} />
-      <div style={{ position: "absolute", left: 0, right: 0, top: 1440, textAlign: "center", fontFamily: mono, fontWeight: 700, fontSize: 130, color: "#fff", textShadow: `${-off / 2}px 0 #00f0ff, ${off / 2}px 0 #ff0050`, transform: hit ? `translateX(${(rnd(f) - 0.5) * 40}px) skewX(${(rnd(f + 2) - 0.5) * 20}deg)` : "none" }}>{(p.word ?? "GLITCH").toUpperCase()}</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 1440, textAlign: "center", fontFamily: mono, fontWeight: 700, fontSize: 130, color: "#fff", textShadow: `${-off / 2}px 0 #00f0ff, ${off / 2}px 0 #ff0050`, transform: hit ? `translateX(${(rnd(f) - 0.5) * 40}px) skewX(${(rnd(f + 2) - 0.5) * 20}deg)` : "none" }}>{(p.word ?? "قلتش").toUpperCase()}</div>
     </div>
   );
 };
@@ -118,7 +118,7 @@ export const Duotone: React.FC = () => {
       <Cam grade={false} style={{ filter: "grayscale(1) contrast(1.35) brightness(1.1)", mixBlendMode: "screen" }} />
       <div style={{ ...fill, background: p.accent, mixBlendMode: "multiply" }} />
       <div style={{ ...fill, background: "linear-gradient(transparent 60%, rgba(27,15,92,0.85))" }} />
-      <div style={{ position: "absolute", left: 60, right: 60, top: 1420, fontFamily: anton, fontSize: 210, lineHeight: 0.95, color: "#fff", opacity: op(pop(f, 6)), transform: `translateY(${(1 - m1(pop(f, 6))) * 60}px)` }}>{(p.word ?? "FOCUS").toUpperCase()}</div>
+      <div style={{ position: "absolute", left: 60, right: 60, top: 1420, fontFamily: anton, fontSize: 210, lineHeight: 0.95, color: "#fff", opacity: op(pop(f, 6)), transform: `translateY(${(1 - m1(pop(f, 6))) * 60}px)` }}>{(p.word ?? "ركّز").toUpperCase()}</div>
     </div>
   );
 };
@@ -328,7 +328,7 @@ export const NeonFrame: React.FC = () => {
     <div style={{ ...fill, overflow: "hidden" }}>
       <Cam style={{ filter: "brightness(0.85)" }} />
       <div style={{ position: "absolute", inset: 46, borderRadius: 56, border: `10px solid #ffe6f2`, boxShadow: `0 0 ${glow}px ${c}, 0 0 ${glow * 2}px ${c}, inset 0 0 ${glow}px ${c}`, opacity: on }} />
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 200, textAlign: "center", fontFamily: hand, fontSize: 170, color: "#ffe6f2", textShadow: `0 0 10px ${c}, 0 0 30px ${c}, 0 0 70px ${c}`, opacity: on, transform: "rotate(-4deg)" }}>{p.word ?? "live"}</div>
+      <div style={{ position: "absolute", left: 0, right: 0, bottom: 200, textAlign: "center", fontFamily: hand, fontSize: 170, color: "#ffe6f2", textShadow: `0 0 10px ${c}, 0 0 30px ${c}, 0 0 70px ${c}`, opacity: on, transform: "rotate(-4deg)" }}>{p.word ?? "مباشر"}</div>
     </div>
   );
 };
@@ -348,7 +348,7 @@ export const Typewriter: React.FC = () => {
           {["#ff5f57", "#febc2e", "#28c840"].map((c) => (
             <span key={c} style={{ width: 20, height: 20, borderRadius: 10, background: c }} />
           ))}
-          <span style={{ marginLeft: 16, fontFamily: mono, fontSize: 24, color: "#9a9a9a" }}>claude — /effects</span>
+          <span style={{ marginLeft: 16, fontFamily: mono, fontSize: 24, color: "#9a9a9a" }}>كون هب — مؤثرات</span>
         </div>
         <div style={{ padding: "26px 34px 40px", fontFamily: mono, fontSize: 56, lineHeight: 1.3, color: "#f2f2f2", whiteSpace: "pre-wrap", minHeight: 220 }}>
           <span style={{ color: "#d97757" }}>{"> "}</span>

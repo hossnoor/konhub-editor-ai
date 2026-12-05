@@ -4,6 +4,7 @@ import { clamp, e, fr, FxCtx, FxDef, lerp, list, opt, specFrame, str } from '../
 import { FONT } from '../lib/fonts';
 import { cardSrc, useFitSize } from '../lib/assets';
 import { band, chin, px, rightEdge, zones } from '../lib/layout';
+import { K, a as ka, mix } from '../lib/look';
 
 // Effects studied from the first scene of two reference reels:
 //   reel 1 (editorial talking head): kinetic captions in two type faces, the top words tucked behind the head, a conveyor of
@@ -59,16 +60,16 @@ const parseLines = (text: string): Word[][] => text.split('/').map((l) => l.trim
 type CapStyle = { big: string; bigW: string; small: string; smallW: string; smallK: number; upper: boolean; color: string; smallColor: string; size: number; track: number; shadow: string };
 const CAP_STYLES: Record<string, CapStyle> = {
   // reel 1: heavy condensed yellow caps + a calligraphic script in the same yellow
-  editorial: { big: FONT.anton, bigW: '400', small: FONT.script, smallW: '400', smallK: 0.5, upper: true, color: '#FFD23F', smallColor: '', size: 170, track: 0, shadow: '0 10px 34px rgba(0,0,0,0.3)' },
+  editorial: { big: FONT.anton, bigW: '400', small: FONT.script, smallW: '400', smallK: 0.5, upper: true, color: K.acc2, smallColor: '', size: 170, track: 0, shadow: '0 10px 34px rgba(0,0,0,0.3)' },
   // reel 3: small white lead-in words over a big, tightly tracked accent word
-  podcast: { big: FONT.ui, bigW: '800', small: FONT.ui, smallW: '600', smallK: 0.3, upper: false, color: '#DDF08A', smallColor: '#ffffff', size: 132, track: -0.045, shadow: '0 4px 20px rgba(0,0,0,0.38)' },
+  podcast: { big: FONT.ui, bigW: '800', small: FONT.ui, smallW: '600', smallK: 0.3, upper: false, color: K.acc2, smallColor: '#ffffff', size: 132, track: -0.045, shadow: '0 4px 20px rgba(0,0,0,0.38)' },
 };
 const capStyle = (c: FxCtx) => CAP_STYLES[str(c, 'style', 'editorial')] ?? CAP_STYLES.editorial;
 const capLayer = (c: FxCtx) => str(c, 'layer', str(c, 'y', 'top') === 'top' ? 'behind' : 'front');
 
 const Caption: React.FC<{ c: FxCtx; side: 'behind' | 'front' }> = ({ c, side }) => {
   const st = capStyle(c), { W, H, face } = c, z = zones(c);
-  const lines = parseLines(str(c, 'text', '_If you want your_ / CONTENT'));
+  const lines = parseLines(str(c, 'text', '_لو تبي_ / محتوى أقوى'));
   const words = lines.flat();
   const AR = /[\u0600-\u06FF]/.test(words.map((w) => w.w).join(''));   // Hoss: عربي ← السطور والكلمات من اليمين
   const maxW = W * opt(c, 'width', 0.86);
@@ -165,7 +166,7 @@ const RetroWindow: React.FC<{ w: number; h: number; src?: string; title: string;
     }}>
       <div style={{
         height: th, flex: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: th * 0.3, padding: `0 ${th * 0.12}px 0 ${th * 0.25}px`,
-        background: 'linear-gradient(90deg, #000080, #1084d0)', color: '#fff', fontFamily: FONT.ui, fontWeight: 700, fontSize: th * 0.52,
+        background: `linear-gradient(90deg, ${K.acc}, ${K.acc2})`, color: K.onAcc, fontFamily: FONT.ui, fontWeight: 700, fontSize: th * 0.52,
       }}>
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</span>
         <div style={{ display: 'flex', gap: th * 0.06, flex: 'none' }}>{[0, 1, 2].map((k) => <WinButton key={k} s={th * 0.78} kind={k} />)}</div>
@@ -251,20 +252,20 @@ const LowerThird: React.FC<{ c: FxCtx }> = ({ c }) => {
     <div style={{
       position: 'absolute', left: -px(c, 40), top: y, height: h, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'center',
       padding: `0 ${px(c, 46)}px 0 ${px(c, 40) + z.margin * 0.55}px`, borderRadius: `0 ${h}px ${h}px 0`,
-      border: `${px(c, 2.5)}px solid rgba(255,255,255,0.62)`, borderLeft: 'none',
-      background: 'rgba(16,16,16,0.16)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
+      border: `${px(c, 2.5)}px solid ${ka(K.acc, 0.7)}`, borderLeft: 'none',
+      background: ka(K.surface, 0.3), backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)',
       color: '#fff', fontFamily: FONT.ui, whiteSpace: 'nowrap', textShadow: '0 2px 10px rgba(0,0,0,0.3)',
       transform: `translateX(${-(1 - inK) * travel - out * travel}px)`, filter: inK < 0.999 || out > 0 ? `blur(${((1 - inK) + out) * px(c, 10)}px)` : undefined,
     }}>
-      <div style={{ fontSize: px(c, 40), fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.1 }}>{str(c, 'name', 'Your Name')}</div>
-      <div style={{ fontSize: px(c, 27), fontWeight: 500, color: 'rgba(255,255,255,0.86)', lineHeight: 1.15 }}>{str(c, 'role', 'Creator')}</div>
+      <div style={{ fontSize: px(c, 40), fontWeight: 700, letterSpacing: '-0.02em', lineHeight: 1.1 }}>{str(c, 'name', 'اسمك')}</div>
+      <div style={{ fontSize: px(c, 27), fontWeight: 500, color: 'rgba(255,255,255,0.86)', lineHeight: 1.15 }}>{str(c, 'role', 'صانع محتوى')}</div>
     </div>
   );
 };
 
 export const NAME_TAG: FxDef = {
   desc: 'A lower-third name tag: an outlined pill, open on the left edge, slides in with your name and role and slides back out',
-  options: 'name, role (Creator), y (0..1, default under the chin)',
+  options: 'name, role (صانع محتوى), y (0..1, default under the chin)',
   Screen: LowerThird,
 };
 
@@ -277,7 +278,7 @@ const SilhouetteDefs: React.FC<{ c: FxCtx }> = ({ c }) => {
   return (
     <svg width="0" height="0" style={{ position: 'absolute' }}>
       <filter id={silId(c)} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-        <feFlood floodColor={str(c, 'color', '#f3eedc')} result="fl" />
+        <feFlood floodColor={str(c, 'color', mix('#ffffff', K.acc, 0.12))} result="fl" />
         <feComposite in="fl" in2="SourceAlpha" operator="in" result="fill" />
         <feComposite in="fill" in2="SourceGraphic" operator="arithmetic" k1="0" k2={k} k3={1 - k} k4="0" />
       </filter>
@@ -287,7 +288,7 @@ const SilhouetteDefs: React.FC<{ c: FxCtx }> = ({ c }) => {
 
 export const SILHOUETTE_INTRO: FxDef = {
   desc: 'Opens on you as a flat cream silhouette over the real room for a few frames, then the footage cuts in',
-  options: 'frames (4), color (#f3eedc)',
+  options: 'frames (4), color (لون الإطار — الافتراضي من الثيم)',
   person: (c) => (silK(c) > 0.001 ? `url(#${silId(c)})` : ''),
   Screen: SilhouetteDefs,
 };

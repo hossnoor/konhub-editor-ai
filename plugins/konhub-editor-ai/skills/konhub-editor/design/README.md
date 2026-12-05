@@ -27,6 +27,13 @@
   `engine/html/konhub-runtime.js` يركّب القطع المتداخلة (`data-composition-src`) ويوقّتها، ويحط صور بديلة بألوان الثيم لو الصور ناقصة.
   يطفيه للقطعة: `reel.json ← html[] ← konhub:false` (أو `recolor:false` / `translate:false`). نصوص إضافية: `html[] ← dict`.
 
+- **مؤثرات حول المتحدث (25، `pro/facecam`):** كل المؤثرات تاخذ ألوانها من `src/lib/look.ts`،
+  و`render.mjs` يكتب اللوحة من الخطة: `"look": "night"` (أو أي لوحة، أو ألوان `{acc, acc2, bg…}`)، أو `KONHUB_LOOK`.
+- **اللحظات المؤثرة (36، `pro/fx36`):** نفس جسر الألوان حق القطع الجاهزة ينحقن داخل المحرك ويلوّن كل عنصر حسب دوره كل فريم.
+  اللوحة من `KONHUB_LOOK` (اسم لوحة أو JSON)، و`KONHUB_LOOK=off` يطفيه.
+
 ## المعاينات
 - الحركات: `python3 design/previews/render_moves.py` (المواصفات بـ`moves_demo.py`) ← `studio/motion/moves/previews/`.
+- المتحدث: `python3 design/previews/render_face.py` ← `pro/facecam/demo/` · اللحظات: `python3 design/previews/render_fx36.py` ← `pro/fx36/previews/`
+  (الاثنين على نفس الشخص التجريبي: `design/previews/standin_job.py`).
 - القطع: `node engine/18_gallery.js --force` ← `catalog/gallery/` (الأسماء العربية: `catalog/gallery/ar.json`).

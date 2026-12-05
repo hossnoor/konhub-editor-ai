@@ -1,38 +1,218 @@
 [
-  { "id": "glass-widgets", "cutout": false, "desc": "Widgets en verre dépoli autour de toi : compteur, rendu 4K, profil, top reels, lecteur audio, abonnés." },
-  { "id": "documentary", "cutout": true, "desc": "Couverture de magazine : toi en noir et blanc sur un anneau néon rose, gros titre, bouton Suivre cliqué." },
-  { "id": "orbit", "cutout": true, "desc": "Tes reels en orbite autour de toi : ils passent derrière ta tête et devant ton torse." },
-  { "id": "kallaway-split", "cutout": false, "desc": "Graphique de tes 7 meilleurs reels sur papier crème en haut, toi en bas." },
-  { "id": "spotlight", "cutout": true, "desc": "Fond assombri et un mot en néon derrière ta tête, qui clignote à l'allumage." },
-  { "id": "checklist", "cutout": false, "desc": "Une carte « Claude monte ton clip » dont les 5 étapes se cochent une à une." },
-  { "id": "timeline", "cutout": false, "desc": "Un panneau de rendu violet (pistes, pellicule, forme d'onde, %) au-dessus de ton clip." },
-  { "id": "lineup", "cutout": false, "desc": "Une rangée de pastilles rondes avec ton visage à différents moments du clip." },
-  { "id": "shortcut-rain", "cutout": false, "desc": "Une pluie de touches de clavier (⌘ C V Z…) qui tombent sur le clip." },
-  { "id": "red-collage", "cutout": true, "desc": "Collage rouge : toi en noir et blanc détouré, trame, gros titre sur étiquette scotchée." },
-  { "id": "comment-box", "cutout": false, "desc": "Un commentaire Instagram qui monte en bas de l'écran, avec ses likes." },
-  { "id": "cover-star", "cutout": true, "desc": "Couverture star : ton nom en énorme titre rouge, derrière ta tête." },
-  { "id": "headline-wall", "cutout": false, "desc": "Des post-it jaunes avec tes titres, collés en haut de l'image." },
-  { "id": "phone-fan", "cutout": false, "desc": "3 téléphones en éventail : ton clip au centre, tes reels sur les côtés." },
-  { "id": "rabbit-hole", "cutout": false, "desc": "Ton clip imbriqué dans lui-même, en zoom infini." },
-  { "id": "profile-wall", "cutout": false, "desc": "Ton profil Instagram et sa grille de reels en haut, ton clip en bas." },
-  { "id": "noise", "cutout": false, "desc": "Look caméscope rétro : grain, couleurs passées, vignettage, REC et date." },
-  { "id": "the-bill", "cutout": false, "desc": "Un ticket de caisse qui glisse dans l'image : 36 effets, 0,00 €." },
-  { "id": "split-headline", "cutout": false, "desc": "Moitié haute blanche avec un titre et un mot surligné au marqueur, ton clip en dessous." },
-  { "id": "pastel-word", "cutout": true, "desc": "Fond pastel et un mot géant derrière toi." },
-  { "id": "tier-list", "cutout": false, "desc": "Une tier list S/A/B/C/D sur le côté, qui se remplit." },
-  { "id": "polaroid", "cutout": false, "desc": "Ton clip dans un polaroid qui se balance, légende manuscrite." },
-  { "id": "filmstrip", "cutout": false, "desc": "Ton clip dans une pellicule 35 mm qui défile." },
-  { "id": "comic-book", "cutout": false, "desc": "Style BD : couleurs saturées, trame, cadre noir et une bulle BOUM !" },
-  { "id": "glitch", "cutout": false, "desc": "Glitch numérique : décalage RVB, tranches qui sautent, mot qui bugge." },
-  { "id": "duotone", "cutout": false, "desc": "Bichromie en deux couleurs et un gros mot en bas." },
-  { "id": "scanline", "cutout": false, "desc": "Vieux moniteur vert : lignes de balayage, barre lumineuse, texte terminal." },
-  { "id": "cinema", "cutout": false, "desc": "Bandes noires cinéma, étalonnage teal & orange, sous-titre et titre de chapitre." },
-  { "id": "breaking-news", "cutout": false, "desc": "Bandeau de chaîne info : EN DIRECT, titre, bandeau défilant, heure." },
-  { "id": "quote-card", "cutout": false, "desc": "Une citation en grand sur une carte, avec ton nom et ta photo." },
-  { "id": "countdown", "cutout": false, "desc": "Un compte à rebours 3, 2, 1 avant que ton clip démarre." },
-  { "id": "progress-ring", "cutout": false, "desc": "Barre de progression façon story en haut et anneau de pourcentage." },
-  { "id": "emoji-burst", "cutout": false, "desc": "Des emojis qui explosent autour de ton visage." },
-  { "id": "neon-frame", "cutout": false, "desc": "Un cadre en tube néon qui grésille et un mot lumineux." },
-  { "id": "typewriter", "cutout": false, "desc": "Ton texte tapé lettre par lettre dans une fenêtre de terminal." },
-  { "id": "zoom-punch", "cutout": false, "desc": "Des zooms secs sur ton visage, en rythme, avec un mot qui claque." }
+  {
+    "id": "glass-widgets",
+    "cutout": false,
+    "desc": "Widgets en verre dépoli autour de toi : compteur, rendu 4K, profil, top reels, lecteur audio, abonnés.",
+    "desc_ar": "ويدجتات زجاج حولك: عدّاد، رندر 4K، بروفايل، أفضل الريلز، مشغّل صوت، متابعين."
+  },
+  {
+    "id": "documentary",
+    "cutout": true,
+    "desc": "Couverture de magazine : toi en noir et blanc sur un anneau néon rose, gros titre, bouton Suivre cliqué.",
+    "desc_ar": "غلاف مجلة: أنت بالأبيض والأسود على حلقة نيون، عنوان ضخم، زر متابعة ينضغط."
+  },
+  {
+    "id": "orbit",
+    "cutout": true,
+    "desc": "Tes reels en orbite autour de toi : ils passent derrière ta tête et devant ton torse.",
+    "desc_ar": "ريلاتك تدور حولك: تمر خلف راسك وقدّام صدرك."
+  },
+  {
+    "id": "kallaway-split",
+    "cutout": false,
+    "desc": "Graphique de tes 7 meilleurs reels sur papier crème en haut, toi en bas.",
+    "desc_ar": "رسم بياني لأفضل 7 ريلات فوق على ورق كريمي، وأنت تحت."
+  },
+  {
+    "id": "spotlight",
+    "cutout": true,
+    "desc": "Fond assombri et un mot en néon derrière ta tête, qui clignote à l'allumage.",
+    "desc_ar": "الخلفية تغمق وكلمة نيون خلف راسك تومض لما تولّع."
+  },
+  {
+    "id": "checklist",
+    "cutout": false,
+    "desc": "Une carte « Claude monte ton clip » dont les 5 étapes se cochent une à une.",
+    "desc_ar": "كرت بخمس خطوات تنصح وحدة وحدة."
+  },
+  {
+    "id": "timeline",
+    "cutout": false,
+    "desc": "Un panneau de rendu violet (pistes, pellicule, forme d'onde, %) au-dessus de ton clip.",
+    "desc_ar": "لوحة رندر بنفسجية (مسارات، شريط فيلم، موجة صوت، نسبة) فوق مقطعك."
+  },
+  {
+    "id": "lineup",
+    "cutout": false,
+    "desc": "Une rangée de pastilles rondes avec ton visage à différents moments du clip.",
+    "desc_ar": "صف دوائر فيها وجهك بلحظات مختلفة من المقطع."
+  },
+  {
+    "id": "shortcut-rain",
+    "cutout": false,
+    "desc": "Une pluie de touches de clavier (⌘ C V Z…) qui tombent sur le clip.",
+    "desc_ar": "مطر أزرار كيبورد (⌘ C V Z) تطيح على المقطع."
+  },
+  {
+    "id": "red-collage",
+    "cutout": true,
+    "desc": "Collage rouge : toi en noir et blanc détouré, trame, gros titre sur étiquette scotchée.",
+    "desc_ar": "كولاج أحمر: أنت مقصوص بالأبيض والأسود، تنقيط، وعنوان على ملصق."
+  },
+  {
+    "id": "comment-box",
+    "cutout": false,
+    "desc": "Un commentaire Instagram qui monte en bas de l'écran, avec ses likes.",
+    "desc_ar": "تعليق انستقرام يطلع تحت مع لايكاته."
+  },
+  {
+    "id": "cover-star",
+    "cutout": true,
+    "desc": "Couverture star : ton nom en énorme titre rouge, derrière ta tête.",
+    "desc_ar": "غلاف نجم: اسمك عنوان أحمر ضخم خلف راسك."
+  },
+  {
+    "id": "headline-wall",
+    "cutout": false,
+    "desc": "Des post-it jaunes avec tes titres, collés en haut de l'image.",
+    "desc_ar": "أوراق ملاحظات صفراء بعناوينك ملصوقة فوق."
+  },
+  {
+    "id": "phone-fan",
+    "cutout": false,
+    "desc": "3 téléphones en éventail : ton clip au centre, tes reels sur les côtés.",
+    "desc_ar": "3 جوالات بشكل مروحة: مقطعك بالنص وريلاتك على الجنب."
+  },
+  {
+    "id": "rabbit-hole",
+    "cutout": false,
+    "desc": "Ton clip imbriqué dans lui-même, en zoom infini.",
+    "desc_ar": "مقطعك داخل نفسه بزوم لا نهائي."
+  },
+  {
+    "id": "profile-wall",
+    "cutout": false,
+    "desc": "Ton profil Instagram et sa grille de reels en haut, ton clip en bas.",
+    "desc_ar": "بروفايلك وشبكة ريلاتك فوق، ومقطعك تحت."
+  },
+  {
+    "id": "noise",
+    "cutout": false,
+    "desc": "Look caméscope rétro : grain, couleurs passées, vignettage, REC et date.",
+    "desc_ar": "كاميرا قديمة: حبيبات، ألوان باهتة، تظليل، REC وتاريخ."
+  },
+  {
+    "id": "the-bill",
+    "cutout": false,
+    "desc": "Un ticket de caisse qui glisse dans l'image : 36 effets, 0,00 €.",
+    "desc_ar": "فاتورة تنزلق: 36 مؤثر بصفر ريال."
+  },
+  {
+    "id": "split-headline",
+    "cutout": false,
+    "desc": "Moitié haute blanche avec un titre et un mot surligné au marqueur, ton clip en dessous.",
+    "desc_ar": "النص الفوقاني أبيض بعنوان وكلمة مظلّلة، ومقطعك تحت."
+  },
+  {
+    "id": "pastel-word",
+    "cutout": true,
+    "desc": "Fond pastel et un mot géant derrière toi.",
+    "desc_ar": "خلفية باستيل وكلمة ضخمة خلفك."
+  },
+  {
+    "id": "tier-list",
+    "cutout": false,
+    "desc": "Une tier list S/A/B/C/D sur le côté, qui se remplit.",
+    "desc_ar": "تير ليست S إلى D على الجنب تتعبّى."
+  },
+  {
+    "id": "polaroid",
+    "cutout": false,
+    "desc": "Ton clip dans un polaroid qui se balance, légende manuscrite.",
+    "desc_ar": "مقطعك داخل بولارويد يتمايل بتعليق بخط اليد."
+  },
+  {
+    "id": "filmstrip",
+    "cutout": false,
+    "desc": "Ton clip dans une pellicule 35 mm qui défile.",
+    "desc_ar": "مقطعك داخل شريط فيلم 35mm يمشي."
+  },
+  {
+    "id": "comic-book",
+    "cutout": false,
+    "desc": "Style BD : couleurs saturées, trame, cadre noir et une bulle BOUM !",
+    "desc_ar": "ستايل كوميك: ألوان مشبعة، تنقيط، إطار أسود وفقاعة «بوم!»."
+  },
+  {
+    "id": "glitch",
+    "cutout": false,
+    "desc": "Glitch numérique : décalage RVB, tranches qui sautent, mot qui bugge.",
+    "desc_ar": "خلل رقمي: إزاحة ألوان، شرائح تنط، وكلمة تتخربط."
+  },
+  {
+    "id": "duotone",
+    "cutout": false,
+    "desc": "Bichromie en deux couleurs et un gros mot en bas.",
+    "desc_ar": "لونين بس، وكلمة كبيرة تحت."
+  },
+  {
+    "id": "scanline",
+    "cutout": false,
+    "desc": "Vieux moniteur vert : lignes de balayage, barre lumineuse, texte terminal.",
+    "desc_ar": "شاشة خضراء قديمة: خطوط مسح، شريط ضوء، ونص تيرمنال."
+  },
+  {
+    "id": "cinema",
+    "cutout": false,
+    "desc": "Bandes noires cinéma, étalonnage teal & orange, sous-titre et titre de chapitre.",
+    "desc_ar": "أشرطة سينما، تلوين تيل وبرتقالي، ترجمة وعنوان فصل."
+  },
+  {
+    "id": "breaking-news",
+    "cutout": false,
+    "desc": "Bandeau de chaîne info : EN DIRECT, titre, bandeau défilant, heure.",
+    "desc_ar": "شريط قناة أخبار: مباشر، عنوان، شريط متحرك، والساعة."
+  },
+  {
+    "id": "quote-card",
+    "cutout": false,
+    "desc": "Une citation en grand sur une carte, avec ton nom et ta photo.",
+    "desc_ar": "اقتباس كبير على كرت باسمك وصورتك."
+  },
+  {
+    "id": "countdown",
+    "cutout": false,
+    "desc": "Un compte à rebours 3, 2, 1 avant que ton clip démarre.",
+    "desc_ar": "عدّ تنازلي 3، 2، 1 قبل ما يبدأ مقطعك."
+  },
+  {
+    "id": "progress-ring",
+    "cutout": false,
+    "desc": "Barre de progression façon story en haut et anneau de pourcentage.",
+    "desc_ar": "شريط تقدّم مثل الستوري فوق، وحلقة نسبة."
+  },
+  {
+    "id": "emoji-burst",
+    "cutout": false,
+    "desc": "Des emojis qui explosent autour de ton visage.",
+    "desc_ar": "إيموجيات تنفجر حول وجهك."
+  },
+  {
+    "id": "neon-frame",
+    "cutout": false,
+    "desc": "Un cadre en tube néon qui grésille et un mot lumineux.",
+    "desc_ar": "إطار نيون يطقطق وكلمة مضيئة."
+  },
+  {
+    "id": "typewriter",
+    "cutout": false,
+    "desc": "Ton texte tapé lettre par lettre dans une fenêtre de terminal.",
+    "desc_ar": "نصك ينكتب حرف حرف بنافذة تيرمنال."
+  },
+  {
+    "id": "zoom-punch",
+    "cutout": false,
+    "desc": "Des zooms secs sur ton visage, en rythme, avec un mot qui claque.",
+    "desc_ar": "زومات حادة على وجهك على الإيقاع مع كلمة تضرب."
+  }
 ]

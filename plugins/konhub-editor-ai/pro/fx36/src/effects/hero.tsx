@@ -21,7 +21,7 @@ export const GlassWidgets: React.FC = () => {
     <div style={{ ...fill, overflow: "hidden" }}>
       <Cam />
       <Glass x={40} y={70} w={290} h={330} k={k(0)}>
-        <div style={{ fontSize: 26, opacity: 0.85 }}>Claude</div>
+        <div style={{ fontSize: 26, opacity: 0.85 }}>كون هب</div>
         <div style={{ fontSize: 150, fontWeight: 800, lineHeight: 1, marginTop: 6 }}>36</div>
         <div style={{ fontSize: 28, lineHeight: 1.15, marginTop: 8, opacity: 0.9 }}>
           مؤثر
@@ -31,7 +31,7 @@ export const GlassWidgets: React.FC = () => {
       </Glass>
       <Glass x={690} y={70} w={350} h={130} k={k(1)}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 26, fontWeight: 700 }}>
-          <span style={{ width: 14, height: 14, borderRadius: 7, background: "#ff4d4d", opacity: f % 30 < 18 ? 1 : 0.3 }} /> Rendu en cours
+          <span style={{ width: 14, height: 14, borderRadius: 7, background: "#ff4d4d", opacity: f % 30 < 18 ? 1 : 0.3 }} /> جاري التصدير
         </div>
         <div style={{ marginTop: 14, height: 12, borderRadius: 6, background: "rgba(255,255,255,0.35)" }}>
           <div style={{ width: `${prog * 100}%`, height: 12, borderRadius: 6, background: "#fff" }} />
@@ -59,7 +59,7 @@ export const GlassWidgets: React.FC = () => {
         </div>
       </Glass>
       <Glass x={40} y={1510} w={260} h={170} k={k(4)}>
-        <div style={{ fontSize: 22, color: "#ffb3a8", fontWeight: 800 }}>ABONNÉS</div>
+        <div style={{ fontSize: 22, color: "#ffb3a8", fontWeight: 800 }}>متابع</div>
         <div style={{ fontSize: 76, fontWeight: 900, lineHeight: 1 }}>{p.followers ?? "71K"}</div>
       </Glass>
       <Glass x={720} y={1190} w={320} h={220} k={k(5)}>
@@ -69,7 +69,7 @@ export const GlassWidgets: React.FC = () => {
           </div>
           <div>
             <div style={{ fontSize: 18, opacity: 0.8, letterSpacing: 1 }}>قيد المونتاج</div>
-            <div style={{ fontSize: 28, fontWeight: 800 }}>soft UI pops</div>
+            <div style={{ fontSize: 28, fontWeight: 800 }}>أصوات ناعمة</div>
             <div style={{ fontSize: 20, opacity: 0.8 }}>sfx · {secs} s</div>
           </div>
         </div>
@@ -90,7 +90,7 @@ export const GlassWidgets: React.FC = () => {
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 1700, display: "flex", justifyContent: "center", opacity: op(k(7)) }}>
         <span style={{ padding: "16px 34px", borderRadius: 999, background: "rgba(40,30,25,0.45)", backdropFilter: "blur(14px)", border: "2px solid rgba(255,255,255,0.4)", color: "#fff", fontFamily: inter, fontSize: 38, fontWeight: 600 }}>
-          مونتاج <span style={{ color: "#ffb08f", fontWeight: 800 }}>Claude</span>
+          مونتاج <span style={{ color: "#ffb08f", fontWeight: 800 }}>كون هب</span>
         </span>
       </div>
     </div>
@@ -112,7 +112,7 @@ export const Documentary: React.FC = () => {
   const ghost = (p.word ?? "كل يوم").toUpperCase().split(" ");
   return (
     <div style={{ ...fill, overflow: "hidden", background: "radial-gradient(90% 60% at 40% 45%, #4a0f33 0%, #22071a 55%, #0e0309 100%)" }}>
-      <div style={{ position: "absolute", left: 50, top: 110, right: 50, fontFamily: inter, fontWeight: 700, fontSize: 26, letterSpacing: 4, color: "#f4d9e6" }}>{p.kicker ?? "عدد خاص · مونتاج Claude"}</div>
+      <div style={{ position: "absolute", left: 50, top: 110, right: 50, fontFamily: inter, fontWeight: 700, fontSize: 26, letterSpacing: 4, color: "#f4d9e6" }}>{p.kicker ?? "عدد خاص · مونتاج كون هب"}</div>
       <div style={{ position: "absolute", left: 40, top: 520, width: 640, height: 640, borderRadius: 320, background: `radial-gradient(circle, transparent 52%, ${pink} 60%, ${pink}40 70%, transparent 78%)`, transform: `scale(${0.85 + 0.15 * m1(t)})` }} />
       <div style={{ position: "absolute", left: 40, top: 520, width: 640, height: 640, borderRadius: 320, background: `radial-gradient(circle, ${pink}59, transparent 62%)` }} />
       <div style={{ position: "absolute", right: -40, top: 1180, fontFamily: anton, fontSize: 300, lineHeight: 0.9, color: "transparent", WebkitTextStroke: "3px rgba(255,255,255,0.12)", textAlign: "right", whiteSpace: "nowrap" }}>
@@ -220,7 +220,7 @@ export const Spotlight: React.FC = () => {
   const p = useP();
   const f = useCurrentFrame();
   const flick = f < 8 ? [1, 0.2, 1, 0.4, 1, 1, 0.6, 1][f] : 1;
-  const word = p.word ?? "CLAUDIT";
+  const word = p.word ?? "كون هب";
   const size = Math.min(196, Math.floor(1700 / Math.max(4, word.length)));
   const top = Math.max(120, Math.min(900, p.face.top * H - size * 0.35));
   return (
@@ -255,7 +255,7 @@ export const Checklist: React.FC = () => {
       <Cam />
       <div style={{ position: "absolute", left: 50, right: 50, top: 1130, borderRadius: 34, background: "rgba(28,26,24,0.82)", backdropFilter: "blur(16px)", border: "2px solid rgba(255,255,255,0.12)", padding: "26px 34px", fontFamily: inter, color: "#fff", opacity: op(k), transform: `translateY(${(1 - m1(k)) * 80}px)` }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 36, fontWeight: 800, marginBottom: 16 }}>
-          <Spark size={34} color={ORANGE} /> Claude يمنتج مقطعك
+          <Spark size={34} color={ORANGE} /> كون هب يمنتج مقطعك
           <span style={{ marginLeft: "auto", fontSize: 24, color: "#a19f97", fontWeight: 600 }}>
             {Math.min(steps.length, done + 1)} من {steps.length}
           </span>
@@ -277,11 +277,11 @@ export const Checklist: React.FC = () => {
 
 /* ===================== 7. timeline (rendu en direct) ===================== */
 const ROWS: [string, string][] = [
-  ["coupe", "سكتات محذوفة"],
-  ["sous-titres", "كلمات بتوقيتها"],
-  ["étalonnage", "دافئ · بشرة"],
+  ["القص", "سكتات محذوفة"],
+  ["الكابشن", "كلمات بتوقيتها"],
+  ["الألوان", "دافئ · بشرة"],
   ["مؤثرات", "36 جاهز"],
-  ["son", "soft UI pops"],
+  ["الصوت", "أصوات ناعمة"],
 ];
 export const Timeline: React.FC = () => {
   const p = useP();
@@ -295,7 +295,7 @@ export const Timeline: React.FC = () => {
   return (
     <div style={{ ...fill, overflow: "hidden", background: "#efe9df", fontFamily: inter }}>
       <div style={{ position: "absolute", left: 0, right: 0, top: 60, textAlign: "center", fontSize: 72, fontWeight: 800, color: "#1d1b18" }}>
-        <Rich text={p.title ?? "Claude *يمنتجه*"} color="#c8402f" style={{ fontFamily: lora, fontStyle: "italic", fontWeight: 500 }} />
+        <Rich text={p.title ?? "كون هب *يمنتجه*"} color="#c8402f" style={{ fontFamily: lora, fontStyle: "italic", fontWeight: 500 }} />
       </div>
       <div style={{ position: "absolute", left: 40, top: 170, width: 1000, height: 680, borderRadius: 30, background: "#2a1533", border: "4px solid #5b2c66", boxShadow: "0 20px 50px rgba(0,0,0,0.3)", padding: 24, boxSizing: "border-box", opacity: op(k), transform: `scale(${0.92 + 0.08 * m1(k)})` }}>
         <div style={{ display: "flex", justifyContent: "space-between", fontFamily: mono, fontSize: 20, color: "#f0a3c8", marginBottom: 16 }}>

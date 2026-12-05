@@ -118,6 +118,14 @@ const fontWeightOf = (n) => /wght/.test(n) ? '100 900' : ([['Black', '900'], ['H
   }
   fs.writeFileSync(path.join(here, 'src', 'lib', 'fontchoice.generated.ts'), 'export const CHOICE: { family: string; files: { file: string; weight: string }[] } = ' + JSON.stringify(choice) + ';\nexport const ORIGINAL = ' + (process.env.HOSS_LATIN_FONTS === 'original' || (() => { try { return JSON.parse(fs.readFileSync(path.resolve(String(args.plan).split(',')[0]), 'utf8')).latinFonts === 'original'; } catch (e) { return false; } })()) + ';\n');
 }
+// 🎨 Konhub Look: الخطة "look" = اسم لوحة (night · dune · lime · ocean · blush) أو ألوان {acc, acc2, bg…} — الافتراضي ليل
+{ let lk = null; try { lk = JSON.parse(fs.readFileSync(path.resolve(String(args.plan).split(',')[0]), 'utf8')).look; } catch (e) {}
+  lk = lk || process.env.KONHUB_LOOK || 'night';
+  let L = {}; try { L = JSON.parse(fs.readFileSync(path.join(here, '..', '..', '..', 'skills', 'konhub-editor', 'design', 'konhub-look.json'), 'utf8')); } catch (e) {}
+  const P = L.palettes || {}; const base = Object.assign({}, P.night || { bg: '#0C0E14', surface: '#161A24', ink: '#F4F2EE', mut: '#8C90A2', acc: '#8B6CFF', acc2: '#2DD4BF', onAcc: '#FFFFFF', glow: '#8B6CFF' });
+  const pal = Object.assign(base, typeof lk === 'string' ? (P[lk] || {}) : lk); delete pal.label;
+  fs.writeFileSync(path.join(here, 'src', 'lib', 'look.generated.ts'), 'export const LOOK = ' + JSON.stringify(pal) + ';\n');
+}
 const serveUrl = await bundle({ entryPoint: path.join(here, 'src/index.ts'), publicDir: job, onProgress: () => {} });
 console.log(secs());
 const chromiumOptions = { gl: process.env.FCM_GL || (process.platform === 'linux' ? 'swangle' : 'angle') };   // Hoss: لينكس بلا GPU ← swangle (angle يفقد سياق WebGL)

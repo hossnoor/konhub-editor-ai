@@ -3191,15 +3191,16 @@
     const path = new Path2D(); path.moveTo(-440, 1920); path.bezierCurveTo(-440, 1320, -270, 1180, -78, 1168); path.lineTo(-62, 1030);
     path.bezierCurveTo(-150, 990, -175, 880, -172, 770 + nod); path.bezierCurveTo(-168, 610 + nod, -90, 545 + nod, 0, 545 + nod); path.bezierCurveTo(90, 545 + nod, 168, 610 + nod, 172, 770 + nod);
     path.bezierCurveTo(175, 880, 150, 990, 62, 1030); path.lineTo(78, 1168); path.bezierCurveTo(270, 1180, 440, 1320, 440, 1920); path.closePath();
-    Y.save(); Y.translate(540 + sw, 0); const gr = Y.createLinearGradient(0, 545, 0, 1920); gr.addColorStop(0, top); gr.addColorStop(1, bot); Y.fillStyle = gr; Y.fill(path);
+    Y.save(); Y.translate(540 + sw, 0); if (o.matte) { Y.fillStyle = '#FFFFFF'; Y.fill(path); Y.restore(); return; }
+    const gr = Y.createLinearGradient(0, 545, 0, 1920); gr.addColorStop(0, top); gr.addColorStop(1, bot); Y.fillStyle = gr; Y.fill(path);
     const rim = Y.createLinearGradient(-440, 600, 440, 1500); rim.addColorStop(0, hexA(P.acc2 || P.acc, 0.95)); rim.addColorStop(0.5, hexA(P.acc, 0.25)); rim.addColorStop(1, hexA(P.acc, 0.95));
     Y.shadowColor = hexA(P.acc, 0.8); Y.shadowBlur = 40; Y.strokeStyle = rim; Y.lineWidth = 5; Y.stroke(path); Y.shadowBlur = 0; Y.restore(); };
-  K.video = (ctx) => { const f = (Y) => { const P = ctx.P, t = ctx.now != null ? ctx.now : (FX._kt || 0);
+  K.video = (ctx, vo = {}) => { const f = (Y) => { const P = ctx.P, t = ctx.now != null ? ctx.now : (FX._kt || 0);
       const gr = Y.createLinearGradient(0, 0, 0, 1920); gr.addColorStop(0, P.surface || '#1A1E28'); gr.addColorStop(1, P.bg); Y.fillStyle = gr; Y.fillRect(0, 0, 1080, 1920);
       K.glows(Y, P, t, 1.4);
       const bk = [[180, 420, 120, P.acc, .22], [930, 640, 90, P.acc2 || P.acc, .2], [260, 1180, 70, '#FFFFFF', .08], [860, 300, 60, '#FFFFFF', .1], [760, 1060, 140, P.acc, .12], [110, 820, 50, P.acc2 || P.acc, .25]];
       bk.forEach(([x, y, r, c, a], i) => { const xx = x + 18 * Math.sin(t * 0.5 + i), g = Y.createRadialGradient(xx, y, 0, xx, y, r); g.addColorStop(0, hexA(c, a)); g.addColorStop(0.7, hexA(c, a * 0.6)); g.addColorStop(1, hexA(c, 0)); Y.fillStyle = g; Y.beginPath(); Y.arc(xx, y, r, 0, 6.2832); Y.fill(); });
-      K.figure(Y, P, t); }; return f; };
+      if (vo.figure !== false) K.figure(Y, P, t); }; return f; };
   K.person = (ctx) => { const f = (Y) => K.figure(Y, ctx.P, FX._kt || 0); f.ok = () => true; return f; };
   K.at = (fn) => { const f = (Y, tt) => { const o = FX._kt; FX._kt = tt; fn(Y); FX._kt = o; return true; }; return f; };
   K.scene = (ctx, label, i) => (Y) => { const P = ctx.P, t = FX._kt || 0; Y.fillStyle = i ? (P.surface || P.bg) : P.bg; Y.fillRect(0, 0, 1080, 1920);

@@ -6,6 +6,7 @@ import { useFitSize } from '../lib/assets';
 import { KALLAWAY } from './kallaway';
 import { arrive, band, chin, ORANGE, px, rightEdge, smoked, zones } from '../lib/layout';
 import { exitStyle } from './reels';
+import { K, a as ka, mix, ramp } from '../lib/look';
 
 // The library's effects that are written against a set length, built on the layer stack and directed by
 // docs/motion-rules.md (distilled from pro-animation-director). Each is written in 30 fps frame numbers of its reference
@@ -89,8 +90,8 @@ const OverShoulder: React.FC<{ c: FxCtx }> = ({ c }) => {
   };
   return (
     <AbsoluteFill>
-      {card(-1, 9, str(c, 'before_label', 'Before'), str(c, 'before', '1,204 views'))}
-      {card(1, 39, str(c, 'after_label', 'After'), str(c, 'after', '412K views'))}
+      {card(-1, 9, str(c, 'before_label', 'قبل'), str(c, 'before', '1,204 مشاهدة'))}
+      {card(1, 39, str(c, 'after_label', 'بعد'), str(c, 'after', '412K مشاهدة'))}
     </AbsoluteFill>
   );
 };
@@ -123,7 +124,7 @@ const GlassGraph: React.FC<{ c: FxCtx }> = ({ c }) => {
       backdropFilter: 'blur(34px) saturate(160%)', WebkitBackdropFilter: 'blur(34px) saturate(160%)',
       boxShadow: '0 40px 80px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.4)', fontFamily: FONT.ui, color: '#fff',
     }}>
-      <div style={{ fontSize: px(c, 32), fontWeight: 600, color: 'rgba(255,255,255,0.78)', lineHeight: 1.1 }}>{str(c, 'text', 'Views this month')}</div>
+      <div style={{ fontSize: px(c, 32), fontWeight: 600, color: 'rgba(255,255,255,0.78)', lineHeight: 1.1 }}>{str(c, 'text', 'المشاهدات هالشهر')}</div>
       <div style={{ fontSize: big, fontWeight: 800, letterSpacing: -px(c, 4), lineHeight: 1.08, textShadow: '0 4px 24px rgba(0,0,0,0.25)', fontVariantNumeric: 'tabular-nums' }}>
         {num}<span style={{ fontSize: px(c, 40), fontWeight: 700, letterSpacing: 0 }}>{post}</span>
       </div>
@@ -131,7 +132,7 @@ const GlassGraph: React.FC<{ c: FxCtx }> = ({ c }) => {
         <defs>
           <linearGradient id="gg-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={col} stopOpacity="0.34" /><stop offset="1" stopColor={col} stopOpacity="0" /></linearGradient>
           <linearGradient id="gg-glint" x1="0" y1="0" x2={gw} y2="0" gradientUnits="userSpaceOnUse">
-            <stop offset={clamp(shimmer - 0.08)} stopColor={col} /><stop offset={clamp(shimmer)} stopColor="#ffe3d6" /><stop offset={clamp(shimmer + 0.08)} stopColor={col} />
+            <stop offset={clamp(shimmer - 0.08)} stopColor={col} /><stop offset={clamp(shimmer)} stopColor={mix("#ffffff", K.acc, 0.25)} /><stop offset={clamp(shimmer + 0.08)} stopColor={col} />
           </linearGradient>
           <clipPath id="gg-clip"><rect x={-10} y={-20} width={tipX + 10} height={gh + 40} /></clipPath>
         </defs>
@@ -163,12 +164,12 @@ const NameTag: React.FC<{ c: FxCtx }> = ({ c }) => {
   const x = clamp(face.x - w / 2, z.margin, rightEdge(c, y, y + h) - w);
   return (
     <div style={{
-      position: 'absolute', left: x, top: y, width: w, height: h, ...smoked(c, 75), background: 'rgba(14,12,12,0.78)',
+      position: 'absolute', left: x, top: y, width: w, height: h, ...smoked(c, 75), background: ka(K.surface, 0.86),
       display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
       transform: `${a.transform} scale(${1 - 0.1 * out})`, opacity: a.opacity * (1 - clamp((out - 0.7) / 0.3)),
     }}>
-      <div style={{ fontSize: px(c, 54), fontWeight: 800, letterSpacing: -px(c, 1), lineHeight: 1.1 }}>{str(c, 'name', 'Your Name')}</div>
-      <div style={{ fontSize: px(c, 28), fontWeight: 500, color: 'rgba(255,255,255,0.68)', marginTop: px(c, 2) }}>{str(c, 'role', 'Creator')}</div>
+      <div style={{ fontSize: px(c, 54), fontWeight: 800, letterSpacing: -px(c, 1), lineHeight: 1.1 }}>{str(c, 'name', 'اسمك')}</div>
+      <div style={{ fontSize: px(c, 28), fontWeight: 500, color: 'rgba(255,255,255,0.68)', marginTop: px(c, 2) }}>{str(c, 'role', 'صانع محتوى')}</div>
     </div>
   );
 };
@@ -182,8 +183,8 @@ const Flash: React.FC<{ c: FxCtx }> = ({ c }) => {
 // ---------- 4. tier list ----------
 // The classic creator tier list (the TierMaker look): pastel rounded letter tiles with a dark letter, a long charcoal bar
 // per row, items as plain white text (or logo tiles). All rows the same height, like the template everyone recognises.
-const TIERS: [string, string][] = [['S', '#f28b8b'], ['A', '#f5c18d'], ['B', '#fbfb8f'], ['C', '#a8f5a0'], ['D', '#9fd3f5']];
-const DEFAULT_TIERS: Record<string, string> = { S: 'Claude', A: 'ChatGPT|Gemini|Cursor', B: 'Perplexity|Midjourney', C: 'Grok|DeepSeek', D: 'Meta' };
+const TIERS: [string, string][] = ['S', 'A', 'B', 'C', 'D'].map((t, i) => [t, ramp(5)[i]] as [string, string]);
+const DEFAULT_TIERS: Record<string, string> = { S: 'الهوك', A: 'القصة|الإيقاع|الكابشن', B: 'الصوت|الإضاءة', C: 'الموسيقى|المؤثرات', D: 'الفلاتر' };
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 const Spinner: React.FC<{ size: number; t: number }> = ({ size, t }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" style={{ transform: `rotate(${t * 540}deg)` }}>
@@ -213,7 +214,7 @@ const TierList: React.FC<{ c: FxCtx }> = ({ c }) => {
     <div style={{
       position: 'absolute', left: x, top: y + (1 - inK) * S(130) + outK * (H - y + S(40)), width: w, height: h, boxSizing: 'border-box',
       padding: S(pad), borderRadius: S(22), opacity: clamp(f / 2), fontFamily: FONT.ui, color: '#fff',
-      background: 'linear-gradient(180deg, rgba(62,62,64,0.96), rgba(44,44,46,0.96))', boxShadow: '0 30px 70px rgba(0,0,0,0.4)',
+      background: `linear-gradient(180deg, ${ka(mix(K.surface, K.ink, 0.08), 0.96)}, ${ka(K.surface, 0.96)})`, boxShadow: '0 30px 70px rgba(0,0,0,0.4)',
     }}>
       <div style={{ height: S(head - gap), position: 'relative', overflow: 'hidden' }}>
         {[0, 1].map((k) => (
@@ -222,7 +223,7 @@ const TierList: React.FC<{ c: FxCtx }> = ({ c }) => {
             fontSize: S(31), fontWeight: 600, transform: `translateY(${(k ? 1 - swap : -swap) * S(head)}px)`, color: k ? ORANGE : 'rgba(255,255,255,0.88)',
           }}>
             {k ? <span style={{ fontWeight: 800 }}>✓</span> : <Spinner size={S(30)} t={c.t} />}
-            {k ? 'Ranked' : `Ranking ${str(c, 'text', 'AI tools')}...`}
+            {k ? 'الترتيب النهائي' : `نرتّب ${str(c, 'text', 'أهم شي بالفيديو')}...`}
           </div>
         ))}
       </div>
@@ -234,10 +235,10 @@ const TierList: React.FC<{ c: FxCtx }> = ({ c }) => {
           <div key={r.t} style={{
             position: 'relative', display: 'flex', height: S(row), marginTop: ri ? S(gap) : 0, transform: `translateY(${nudge * S(3)}px)`,
           }}>
-            <div style={{ position: 'absolute', left: S(row) * 0.5, right: 0, top: 0, bottom: 0, background: '#262628' }} />
+            <div style={{ position: 'absolute', left: S(row) * 0.5, right: 0, top: 0, bottom: 0, background: K.surface }} />
             <div style={{
               position: 'relative', width: S(row), height: S(row), borderRadius: S(12), background: r.col, flex: 'none',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONT.bold, fontSize: S(36), color: '#1b1b1b',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONT.bold, fontSize: S(36), color: K.onAcc,
               boxShadow: `0 ${S(3)}px ${S(10)}px rgba(0,0,0,0.35)`,
             }}>{r.t}</div>
             <div style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: S(34), paddingLeft: S(28), minWidth: 0 }}>
@@ -270,7 +271,7 @@ const TierList: React.FC<{ c: FxCtx }> = ({ c }) => {
 // it holds with a slow lift, then sinks back behind you.
 const TextBehind: React.FC<{ c: FxCtx }> = ({ c }) => {
   const f = specFrame(c, 90), { face, W } = c;
-  const text = str(c, 'text', 'VIRAL').toUpperCase();
+  const text = str(c, 'text', 'ينتشر').toUpperCase();
   const maxW = px(c, 840);
   const fitW = useFitSize(text, FONT.anton, maxW);
   if (!fitW) return null;
@@ -325,7 +326,7 @@ const GradeScreen: React.FC<{ c: FxCtx }> = ({ c }) => {
   const pillTop = px(c, 290);                                    // the headline band, under the platform's top UI
   const pill: React.CSSProperties = {
     position: 'absolute', top: pillTop, height: px(c, 64), padding: `0 ${px(c, 28)}px`, display: 'flex', alignItems: 'center',
-    borderRadius: px(c, 32), background: 'rgba(10,10,12,0.74)', color: '#fff', fontFamily: FONT.ui, fontWeight: 700, fontSize: px(c, 32), whiteSpace: 'nowrap',
+    borderRadius: px(c, 32), background: ka(K.surface, 0.86), color: K.ink, fontFamily: FONT.ui, fontWeight: 700, fontSize: px(c, 32), whiteSpace: 'nowrap',
   };
   const bw = px(c, 150), aw = px(c, 128);
   // the pills ride the line, and the line itself reveals AFTER and wipes BEFORE away (clipped, never faded)
@@ -333,11 +334,11 @@ const GradeScreen: React.FC<{ c: FxCtx }> = ({ c }) => {
   return (
     <AbsoluteFill>
       <AbsoluteFill style={{ clipPath: `inset(0 ${W - x}px 0 0)`, background: 'radial-gradient(ellipse 80% 65% at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.4) 100%)' }} />
-      <AbsoluteFill style={{ clipPath: `inset(0 0 0 ${x}px)` }}><div style={{ ...pill, left: bx }}>Before</div></AbsoluteFill>
-      <AbsoluteFill style={{ clipPath: `inset(0 ${W - x}px 0 0)` }}><div style={{ ...pill, left: ax }}>After</div></AbsoluteFill>
+      <AbsoluteFill style={{ clipPath: `inset(0 0 0 ${x}px)` }}><div style={{ ...pill, left: bx }}>قبل</div></AbsoluteFill>
+      <AbsoluteFill style={{ clipPath: `inset(0 ${W - x}px 0 0)` }}><div style={{ ...pill, left: ax }}>بعد</div></AbsoluteFill>
       {x > 0 && x < W ? (
         <div style={{ position: 'absolute', left: x - px(c, 3), top: 0, width: px(c, 6), height: H, background: '#fff',
-          boxShadow: `0 0 ${px(c, 18)}px #fff, 0 0 ${px(c, 50)}px rgba(255,236,210,0.9), 0 0 ${px(c, 110)}px rgba(255,214,170,0.6)` }} />
+          boxShadow: `0 0 ${px(c, 18)}px #fff, 0 0 ${px(c, 50)}px ${ka(mix('#ffffff', K.glow, 0.3), 0.9)}, 0 0 ${px(c, 110)}px ${ka(K.glow, 0.6)}` }} />
       ) : null}
     </AbsoluteFill>
   );
@@ -347,7 +348,7 @@ const GradeScreen: React.FC<{ c: FxCtx }> = ({ c }) => {
 export const GUIDE: Record<string, FxDef> = {
   'over-the-shoulder': {
     desc: 'The camera pushes in over one shoulder to a Before card, swings to the other for After, then settles; the cards slide out from behind your head (2.8 s)',
-    options: 'before (1,204 views), after (412K views), before_label, after_label, parallax (0.35)',
+    options: 'before (1,204 مشاهدة), after (412K مشاهدة), before_label, after_label, parallax (0.35)',
     camera: otsCamera,
     cameraBlur: true,
     Behind: OverShoulder,
@@ -355,7 +356,7 @@ export const GUIDE: Record<string, FxDef> = {
   'kallaway-split': KALLAWAY,
   'freeze-frame': {
     desc: 'The shot freezes with a pop, the room greys out, you get a white sticker outline and a name tag, then it lets go (3 s)',
-    options: 'name, role (Creator), flash (0 | 1)',
+    options: 'name, role (صانع محتوى), flash (0 | 1)',
     freeze: (c) => { const f = specFrame(c, 90); return f >= FREEZE_AT && f < RELEASE ? (FREEZE_AT / 90) * c.d : null; },
     // a frozen frame still breathes: a slow push while it holds
     camera: (c) => { const f = specFrame(c, 90); const k = fr(f, FREEZE_AT, RELEASE, 'sine.inOut') * (1 - fr(f, RELEASE, RELEASED, 'power2.inOut')); return { zoom: 1 + 0.035 * k, cx: c.face.x, cy: c.face.y + c.face.w }; },
@@ -367,12 +368,12 @@ export const GUIDE: Record<string, FxDef> = {
   },
   'tier-list': {
     desc: 'A classic creator tier list (pastel S-D tiles, charcoal bars) builds below your face: items drop in one by one, the status rolls to Ranked (3 s)',
-    options: 'text (topic: AI tools), S, A, B, C, D (items with |), logos (folder, file names = item names)',
+    options: 'text (الموضوع: أهم شي بالفيديو), S, A, B, C, D (items with |), logos (folder, file names = item names)',
     Front: TierList,
   },
   'text-behind': {
     desc: 'A huge word rises out from behind your body, holds behind your head with a slow lift, then sinks back (3 s)',
-    options: 'text (VIRAL), color (auto: white, or ink on a light wall), height (330 px caps), y (0.18), exit (sink | blow | drop)',
+    options: 'text (ينتشر), color (auto: white, or ink on a light wall), height (330 px caps), y (0.18), exit (sink | blow | drop)',
     Behind: TextBehind,
     depth: 'screen',
   },
@@ -387,6 +388,6 @@ export const GUIDE: Record<string, FxDef> = {
 // Glass graph: the frosted proof card with a counter and a line.
 export const GLASS_GRAPH: FxDef = {
   desc: 'A frosted glass card rises at chest height, the number counts up in 18 frames and an orange graph draws with it (3 s)',
-  options: 'text (Views this month), from (1,204), to (412K), color (#D97757)',
+  options: 'text (المشاهدات هالشهر), from (1,204), to (412K), color (لون الثيم)',
   Front: GlassGraph,
 };

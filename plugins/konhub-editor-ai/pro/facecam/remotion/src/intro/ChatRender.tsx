@@ -3,6 +3,7 @@ import { AbsoluteFill, useCurrentFrame, useVideoConfig } from 'remotion';
 import { clamp, e, lerp } from '../lib/core';
 import { FONT } from '../lib/fonts';
 import { ORANGE } from '../lib/layout';
+import { K, a as ka, mix as kmix } from '../lib/look';
 
 // ChatRender: a ~2.4 s chat intro, laid out and timed after the studied "36 effects" reel (references/instagram/De7JFJdo4KX.mp4).
 // A warm dark chat. The clip is attached in the message box; "/" opens a command card, "e" is typed and the card is tapped to
@@ -34,10 +35,10 @@ export const chatTiming = (seconds: number, fps: number) => {
 };
 
 // ---------- palette (sampled from the reference) ----------
-export const BG = '#262624', BOX = '#30302e', CARD = '#3e3d39', CARD_HI = '#4a4945', LINE = 'rgba(255,255,255,0.07)';
-export const INK = '#f3f0ea', DIM = '#a6a39c', FAINT = '#7d7a74';
-const KBD = '#2b2a28', BAR = '#1f1e1c', KEY = '#4a4946', KEY_FN = '#3a3936', KEY_POP = '#6b6a66';
-export const TILE_BG = '#11100f';
+export const BG = K.bg, BOX = K.surface, CARD = kmix(K.surface, K.ink, 0.1), CARD_HI = kmix(K.surface, K.ink, 0.16), LINE = ka(K.ink, 0.07);   // Konhub Look
+export const INK = K.ink, DIM = K.mut, FAINT = kmix(K.mut, K.bg, 0.3);
+const KBD = kmix(K.bg, K.surface, 0.6), BAR = kmix(K.bg, '#000000', 0.15), KEY = kmix(K.surface, K.ink, 0.16), KEY_FN = kmix(K.surface, K.ink, 0.08), KEY_POP = kmix(K.surface, K.ink, 0.3);
+export const TILE_BG = kmix(K.bg, '#000000', 0.3);
 
 /** A stable pseudo-random number in 0..1 for an index (no Math.random: frames render out of order). */
 export const rnd = (i: number) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -157,7 +158,7 @@ export const Specks: React.FC<{ f: number; w: number; h: number; fade: number; f
     const born = from + 8 * rnd(n * 3 + 1);
     if (f < born) continue;
     const tw = 0.45 + 0.55 * Math.abs(Math.sin(f * 0.7 + n));
-    dots.push(<circle key={n} cx={rnd(n * 7 + 2) * w} cy={rnd(n * 11 + 5) * h} r={1.6 + 2.2 * rnd(n * 13)} fill={rnd(n * 17) > 0.25 ? ORANGE : '#f2e6dc'} opacity={tw * (1 - fade)} />);
+    dots.push(<circle key={n} cx={rnd(n * 7 + 2) * w} cy={rnd(n * 11 + 5) * h} r={1.6 + 2.2 * rnd(n * 13)} fill={rnd(n * 17) > 0.25 ? ORANGE : K.acc2} opacity={tw * (1 - fade)} />);
   }
   return <svg width={w} height={h} style={{ position: 'absolute', inset: 0 }}>{dots}</svg>;
 };
@@ -165,20 +166,20 @@ export const Specks: React.FC<{ f: number; w: number; h: number; fade: number; f
 /** The chat header: a menu button, a two-tab toggle (the second tab selected) and a compose button. */
 export const ChatHeader: React.FC = () => (
   <>
-  <div style={{ position: 'absolute', left: 54, top: 91, width: 68, height: 68, borderRadius: 34, background: '#2f2f2c' }} />
+  <div style={{ position: 'absolute', left: 54, top: 91, width: 68, height: 68, borderRadius: 34, background: kmix(K.surface, K.ink, 0.06) }} />
   <Ico x={88} y={125} s={38}><path d="M5 9 H19 M5 15 H15" /></Ico>
-  <div style={{ position: 'absolute', left: 374, top: 87, width: 332, height: 76, borderRadius: 38, background: '#333230' }} />
-  <div style={{ position: 'absolute', left: 536, top: 93, width: 164, height: 64, borderRadius: 32, background: '#4a4946' }} />
-  <div style={{ position: 'absolute', left: 374, width: 166, top: 87, height: 76, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 34, fontWeight: 500, color: DIM }}>Chat</div>
-  <div style={{ position: 'absolute', left: 536, width: 164, top: 87, height: 76, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 34, fontWeight: 600 }}>Code</div>
-  <div style={{ position: 'absolute', left: 955, top: 91, width: 68, height: 68, borderRadius: 34, background: '#2f2f2c' }} />
+  <div style={{ position: 'absolute', left: 374, top: 87, width: 332, height: 76, borderRadius: 38, background: kmix(K.surface, K.ink, 0.07) }} />
+  <div style={{ position: 'absolute', left: 536, top: 93, width: 164, height: 64, borderRadius: 32, background: kmix(K.surface, K.ink, 0.16) }} />
+  <div style={{ position: 'absolute', left: 374, width: 166, top: 87, height: 76, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 34, fontWeight: 500, color: DIM }}>محادثة</div>
+  <div style={{ position: 'absolute', left: 536, width: 164, top: 87, height: 76, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 34, fontWeight: 600 }}>كود</div>
+  <div style={{ position: 'absolute', left: 955, top: 91, width: 68, height: 68, borderRadius: 34, background: kmix(K.surface, K.ink, 0.06) }} />
   <Ico x={989} y={125} s={36}><path d="M12 4 H6 A2 2 0 0 0 4 6 V18 A2 2 0 0 0 6 20 H18 A2 2 0 0 0 20 18 V12" /><path d="M17.5 3.5 A2.1 2.1 0 0 1 20.5 6.5 L12 15 L8.5 16 L9.5 12.5 Z" /></Ico>
 
   </>
 );
 
 export const ChatRender: React.FC<ChatRenderProps> = ({
-  command, description, base: baseLine = 'video effects for your clips', next, thumbnail, tag = 'SPED UP', seconds = 2.4, placeholder = 'Reply to Claude...',
+  command, description, base: baseLine = 'مونتاج ومؤثرات لفيديوهاتك', next, thumbnail, tag = 'مسرّع', seconds = 2.4, placeholder = 'اكتب طلبك...',
 }) => {
   const frame = useCurrentFrame();
   const { fps, width: W, height: H } = useVideoConfig();
@@ -234,7 +235,7 @@ export const ChatRender: React.FC<ChatRenderProps> = ({
         {f >= STATUS ? (
           <div style={{ position: 'absolute', left: 56, right: 54, top: 486, height: 50, opacity: clamp((f - STATUS) / 2), transform: `translateY(${(1 - e('expo.out', f, STATUS, 6)) * 18}px)` }}>
             <Spark x={20} y={25} s={38} rot={f * 8} />
-            <div style={{ position: 'absolute', left: 60, top: 0, height: 50, display: 'flex', alignItems: 'center', fontSize: 37, color: '#ddd9d2', whiteSpace: 'nowrap' }}>Editing with {name}...</div>
+            <div style={{ position: 'absolute', left: 60, top: 0, height: 50, display: 'flex', alignItems: 'center', fontSize: 37, color: K.ink, whiteSpace: 'nowrap', direction: 'rtl' }}>جاري المونتاج مع {name}...</div>
             {tag ? <div style={{ position: 'absolute', right: 0, top: 0, height: 50, display: 'flex', alignItems: 'center', fontFamily: FONT.mono, fontSize: 20, letterSpacing: 4, color: FAINT }}>{tag}</div> : null}
           </div>
         ) : null}
@@ -273,16 +274,16 @@ export const ChatRender: React.FC<ChatRenderProps> = ({
             <Plus x={92} y={1823} s={38} c={DIM} />
             <div style={{ position: 'absolute', left: 132, top: 1795, height: 56, display: 'flex', alignItems: 'center', fontSize: 40, color: FAINT }}>{placeholder}</div>
             <Mic x={918} y={1823} s={38} c={DIM} />
-            <div style={{ position: 'absolute', left: 961, top: 1786, width: 74, height: 74, borderRadius: 37, background: '#3c3b38' }} />
-            <Up x={998} y={1823} s={38} c="#8d8b86" />
+            <div style={{ position: 'absolute', left: 961, top: 1786, width: 74, height: 74, borderRadius: 37, background: kmix(K.surface, K.ink, 0.12) }} />
+            <Up x={998} y={1823} s={38} c={K.mut} />
           </div>
         )}
 
         {/* the attached clip: in the box with an x badge, then the sent message */}
         <Fit r={thumb} W={W} H={H} style={{ boxShadow: fly > 0 ? `0 14px 34px rgba(0,0,0,${0.45 * fly})` : undefined }}>{thumbnail}</Fit>
         {fly < 0.25 ? (
-          <div style={{ position: 'absolute', left: thumb.x + thumb.w - 26, top: thumb.y - 8, width: 34, height: 34, borderRadius: 17, background: '#f3f0ea', opacity: 1 - clamp(fly * 5), display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <svg width={16} height={16} viewBox="0 0 24 24" stroke="#262624" strokeWidth={3.4} strokeLinecap="round"><path d="M6 6 L18 18 M18 6 L6 18" /></svg>
+          <div style={{ position: 'absolute', left: thumb.x + thumb.w - 26, top: thumb.y - 8, width: 34, height: 34, borderRadius: 17, background: K.ink, opacity: 1 - clamp(fly * 5), display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <svg width={16} height={16} viewBox="0 0 24 24" stroke={K.bg} strokeWidth={3.4} strokeLinecap="round"><path d="M6 6 L18 18 M18 6 L6 18" /></svg>
           </div>
         ) : null}
 

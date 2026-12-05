@@ -91,7 +91,7 @@ for k, sg in enumerate(segs):
         o = dict(b["opts"]); o["start"] = round(b["s"] - a0, 3); o["end"] = round(b["e"] - a0, 3)
         if "times" in o: o["times"] = [round(t, 3) for t in o["times"]]
         eff.append(o)
-    pf = os.path.join(sd, "plan.json"); json.dump({"effects": eff, "font": plan.get("font") or (J("theme.json", {}) or {}).get("font"), "hdrGfx": plan.get("hdrGfx", 0.75) if MODE == "hdr" else None}, open(pf, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    pf = os.path.join(sd, "plan.json"); _th = J("theme.json", {}) or {}; json.dump({"effects": eff, "look": plan.get("look") or ({k: _th[k] for k in ("acc", "acc2", "bg", "ink", "surface") if isinstance(_th.get(k), str) and _th[k].startswith("#")} or "night"), "font": plan.get("font") or _th.get("font"), "hdrGfx": plan.get("hdrGfx", 0.75) if MODE == "hdr" else None}, open(pf, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     if "--still" in sys.argv:
         ts = ",".join(f"{(b['s'] - a0) + (b['e'] - b['s']) * f:.2f}" for b in sg["beats"] for f in (0.35, 0.7))
         sh(["node", os.path.join(FCM, "remotion", "render.mjs"), "--job", job, "--plan", pf, "--still", ts, "--out-dir", os.path.join(sd, "stills")], env=ENV, stdout=subprocess.DEVNULL)

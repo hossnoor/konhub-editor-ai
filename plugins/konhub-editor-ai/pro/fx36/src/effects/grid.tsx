@@ -94,7 +94,7 @@ export const CommentBox: React.FC = () => {
           <div style={{ fontSize: 30, color: "#111" }}>
             <b>{p.handle.replace(/^@/, "")}</b> <span style={{ color: "#8e8e8e" }}>· 1 min</span>
           </div>
-          <div style={{ fontSize: 58, color: "#111", marginTop: 6, fontWeight: 600 }}>{p.comment ?? "claude 🔥"}</div>
+          <div style={{ fontSize: 58, color: "#111", marginTop: 6, fontWeight: 600 }}>{p.comment ?? "كون هب 🔥"}</div>
           <div style={{ fontSize: 26, color: "#8e8e8e", marginTop: 10, fontWeight: 600 }}>
             {likes.toLocaleString("ar-SA")} J'aime · Répondre
           </div>
@@ -138,7 +138,7 @@ export const CoverStar: React.FC = () => {
 export const HeadlineWall: React.FC = () => {
   const p = useP();
   const f = useCurrentFrame();
-  const notes = (p.notes ?? ["36 مؤثر", "بلا تطبيقات", "مقطع واحد", "مونتاج Claude"]).slice(0, 4);
+  const notes = (p.notes ?? ["36 مؤثر", "بلا تطبيقات", "مقطع واحد", "مونتاج كون هب"]).slice(0, 4);
   const colors = ["#ffe14d", "#ffd23f", "#fff27a", "#ffe14d"];
   return (
     <div style={{ ...fill, overflow: "hidden" }}>
@@ -234,7 +234,7 @@ export const ProfileWall: React.FC = () => {
               <b>{p.followers ?? "71K"}</b> متابع
             </span>
           </div>
-          <div style={{ fontSize: 26, marginTop: 10, color: "#444" }}>{p.name} · مونتاج Claude</div>
+          <div style={{ fontSize: 26, marginTop: 10, color: "#444" }}>{p.name} · مونتاج كون هب</div>
         </div>
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 270, display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 4 }}>
@@ -262,7 +262,7 @@ export const Noise: React.FC = () => {
   const s = Math.floor(f / fps);
   const tc = `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}:${String(f % fps).padStart(2, "0")}`;
   const d = new Date();
-  const months = ["JAN", "FÉV", "MAR", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"];
+  const months = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
   return (
     <div style={{ ...fill, overflow: "hidden", background: "#000" }}>
       <Cam grade={false} style={{ filter: "grayscale(0.55) sepia(0.35) contrast(1.25) brightness(1.05) blur(0.6px)", transform: `translate(${(rnd(f) - 0.5) * 4}px, ${(rnd(f + 1) - 0.5) * 4}px) scale(1.02)` }} />
@@ -297,7 +297,7 @@ export const TheBill: React.FC = () => {
     ["36 مؤثر", "0 ر.س"],
     ["برنامج مونتاج", "0 ر.س"],
     ["ساعات ضايعة", "0 س"],
-    ["Claude", "مشمول"],
+    ["كون هب", "مشمول"],
   ];
   const zig = "linear-gradient(135deg, #fffdf3 25%, transparent 25%) -14px 0/28px 28px, linear-gradient(225deg, #fffdf3 25%, transparent 25%) -14px 0/28px 28px";
   return (
@@ -307,7 +307,7 @@ export const TheBill: React.FC = () => {
         <div style={{ height: 28, background: zig, transform: "rotate(180deg)" }} />
         <div style={{ background: "#fffdf3", padding: "30px 56px 40px", fontFamily: mono, color: "#222" }}>
           <div style={{ textAlign: "center", fontSize: 54, fontWeight: 700 }}>فاتورة</div>
-          <div style={{ textAlign: "center", fontSize: 26, marginTop: 6 }}>/effects · {p.handle}</div>
+          <div style={{ textAlign: "center", fontSize: 26, marginTop: 6 }}>كون هب · {p.handle}</div>
           <div style={{ borderTop: "3px dashed #999", margin: "28px 0" }} />
           {lines.map(([a, b], i) => (
             <div key={a} style={{ display: "flex", justifyContent: "space-between", fontSize: 32, lineHeight: "62px", opacity: op(pop(f, 14 + i * 5)) }}>
@@ -333,7 +333,7 @@ export const TheBill: React.FC = () => {
 export const SplitHeadline: React.FC = () => {
   const p = useP();
   const f = useCurrentFrame();
-  const title = p.title ?? "Claude *يمنتج* ريلاتي.";
+  const title = p.title ?? "كون هب *يمنتج* ريلاتي.";
   const wipe = interpolate(f, [10, 24], [0, 100], clamp);
   const parts = title.split(/(\*[^*]+\*)/);
   const camTop = Math.max(1180 - H, Math.min(0, 0.3 * 1180 - p.face.y * H));
@@ -362,7 +362,7 @@ export const PastelWord: React.FC = () => {
   const p = useP();
   const f = useCurrentFrame();
   const k = pop(f, 0, 13, 160);
-  const word = (p.word ?? "REELS").toUpperCase();
+  const word = (p.word ?? "ريلز").toUpperCase();
   const size = Math.min(420, Math.floor(1950 / Math.max(3, word.length)));
   const top = Math.max(80, Math.min(820, p.face.top * H - size * 0.2));
   return (

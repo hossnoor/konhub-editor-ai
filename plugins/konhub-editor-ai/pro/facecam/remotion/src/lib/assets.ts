@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { cancelRender, continueRender, delayRender, staticFile } from 'remotion';
 import * as THREE from 'three';
 import { FONT, fontsReady } from './fonts';
+import { ramp } from './look';
 
 /** Wait for a promise before Remotion takes the screenshot; returns null until it resolves. */
 export function useAsync<T>(key: string, make: () => Promise<T>): T | null {
@@ -31,7 +32,7 @@ export const loadImage = (src: string) => once(`img:${src}`, () => new Promise<H
 
 export const cardSrc = (name: string) => (/^(https?:|data:|\/)/.test(name) ? name : staticFile(name));
 
-const TINTS = ['#ff5a5f', '#ffb400', '#20c997', '#7b61ff', '#ff8a3d', '#4d96ff', '#e84393', '#2ec4b6'];
+const TINTS = ramp(8);   // Konhub Look
 const VIEWS = ['1.2M', '847K', '2.4M', '312K', '5.1M', '98K', '1.9M', '640K'];
 
 /** A reel card: the image cover-fitted into 9:16, plus (ui) a colour tint, a bottom fade, a play icon and a view count. */
