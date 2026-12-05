@@ -1,0 +1,12 @@
+{
+ "_note": "Per-piece Konhub Look exceptions. translate:false = the piece animates single letters, which breaks Arabic joining: keep its own (Latin) text and use a moves-library effect for Arabic. recolor:false = keep the piece's own colours.",
+ "char-slam-explode": {"translate": false},
+ "logo-brand-close": {"translate": false},
+ "variable-font-flex": {"translate": false},
+ "text-stagger": {"translate": false},
+ "bottom-up-letters": {"translate": false},
+ "top-down-letters": {"translate": false},
+ "weight-wave": {"translate": false},
+ "kinetic-type-swap": {"translate": false},
+ "per-word-rise": {"translate": false}
+}

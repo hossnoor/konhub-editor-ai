@@ -3,7 +3,7 @@
 من HyperFrames (HeyGen · Apache-2.0) — تشتغل كطبقة HTML عن طريق `12_html_layer.js`. (القطع اللي تحتاج ملفات كبيرة انحذفت من البلاقن والفهرس.)
 **كيف تستخدم قطعة:** انسخ ملفها (`<kind>/<name>/<name>.html` + مجلد assets لو موجود) إلى `<work>/html/<id>.html`، عدّل نصوصها/CONFIG لمحتوى المستخدم،
 وأضفها بـ`reel.json ← html: [{id, s, e, box, vars}]`. المكوّنات (components) تاخذ متغيراتها بـ`vars` (شوف README.md حقها).
-الخط ثمانية واللون والاتجاه RTL ينحقنون تلقائياً. **ابحث هني بالكلمة** (grep): chart · count · caption · kinetic · transition · lower third · map · notification · cursor …
+الخط واللون والاتجاه RTL ينحقنون تلقائياً. **ابحث هني بالكلمة** (grep): chart · count · caption · kinetic · transition · lower third · map · notification · cursor …
 
 العلامات:
 - **🍎 ماك فقط** (36 قطعة — شيدرز WebGPU): ⛔ **لا تستخدمها إلا لو الشغل شغّال فعلاً على جهاز ماك حق المستخدم** (`uname` = Darwin). الرسّام يرفضها تلقائياً على غير الماك.

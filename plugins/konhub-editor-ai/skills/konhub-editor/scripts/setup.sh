@@ -28,6 +28,8 @@ if [ ! -d "$H/node_modules/puppeteer-core" ]; then (cd "$H" && npm init -y >/dev
 [ -d "$H/node_modules/puppeteer-core" ] && ok puppeteer-core || bad "puppeteer-core ناقص"
 # V3: طبقة الموشن HTML — GSAP (رخصة GSAP المجانية، تشمل الاستخدام التجاري) + lottie-web (MIT). ما تنحط داخل البلاقن، تنزل من npm
 if [ ! -d "$H/node_modules/gsap" ] || [ ! -d "$H/node_modules/lottie-web" ]; then (cd "$H" && npm i -s gsap lottie-web >/dev/null 2>&1); fi
+# مكتبات القطع الجاهزة (ثلاثي الأبعاد والخرائط) — تنخدم محلياً بدل الإنترنت (engine/html/cdn-local.js)
+if [ ! -d "$H/node_modules/three-0.147.0" ] || [ ! -d "$H/node_modules/us-atlas" ]; then (cd "$H" && npm i -s three d3 topojson-client us-atlas world-atlas three-0.147.0@npm:three@0.147.0 >/dev/null 2>&1); fi
 # V4: قص الشخص من الخلفية (RobustVideoMatting ONNX — GPL-3.0، ينزل منفصل ما ينحط بالبلاقن) + onnxruntime
 mkdir -p "$H/models"
 [ -s "$H/models/rvm_mobilenetv3_fp32.onnx" ] || curl -sSLf --retry 3 -o "$H/models/rvm_mobilenetv3_fp32.onnx.part" https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_mobilenetv3_fp32.onnx && [ -s "$H/models/rvm_mobilenetv3_fp32.onnx.part" ] && mv "$H/models/rvm_mobilenetv3_fp32.onnx.part" "$H/models/rvm_mobilenetv3_fp32.onnx"

@@ -6,7 +6,7 @@
    العقد مع المشهد (نفس عقد HyperFrames): كل timeline من GSAP مسجّل بـ window.__timelines[id] (أو window.TL) ويكون paused —
    نحن نقدّمه للزمن بأنفسنا: t المشهد = الزمن بالفيديو − s. ويدعم: أنيميشن CSS (Web Animations) · window.seek(t) · لوتي (HL.lottie).
    ما يحتاج نت: روابط GSAP وlottie من CDN تنخدم من ~/.konhub-editor-ai/node_modules، وخطوط قوقل تنقفل (الخط محقون). */
-const path = require('path'), fs = require('fs'), crypto = require('crypto');
+const path = require('path'), fs = require('fs'), CDN_LOCAL = require('./html/cdn-local.js'), crypto = require('crypto');
 const W = path.resolve(process.argv[2]) + path.sep;
 const args = process.argv.slice(3), FORCE = args.includes('--force');
 const AT = args.includes('--at') ? args.slice(args.indexOf('--at') + 1).filter(a => !a.startsWith('--')).map(Number) : null;
@@ -60,7 +60,7 @@ const FONTS = ['300', '400', '500', '700', '900'].map(w => `@font-face{font-fami
     const errs = new Set(); p.on('pageerror', e => errs.add(e.message)); p.on('console', m => { if (m.type() === 'error') errs.add(m.text()); });
     await p.setViewport({ width: box.w, height: box.h, deviceScaleFactor: dpr });
     await p.setRequestInterception(true);
-    p.on('request', r => { const u = r.url();
+    p.on('request', r => { const u = r.url(); { const loc2 = CDN_LOCAL(u) || CDN_LOCAL.page(u); if (loc2) return r.respond(loc2); }
       const g = u.match(/gsap(?:@[\d.]+)?\/dist\/([\w.-]+\.js)/), lo = u.match(/lottie-web(?:@[\d.]+)?\/build\/player\/([\w.-]+\.js)/) || u.match(/\/(lottie(?:_light)?(?:\.min)?\.js)$/);
       const loc = g ? mod('gsap', 'dist/' + g[1]) : lo ? mod('lottie-web', 'build/player/' + lo[1]) : null;
       if (loc) return r.respond({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(loc) });
@@ -81,6 +81,15 @@ const FONTS = ['300', '400', '500', '700', '900'].map(w => `@font-face{font-fami
         st.textContent = FONTS + `:root{--h-acc:${tok.acc};--h-acc2:${tok.acc2 || tok.acc};--h-bg:${tok.bg};--h-ink:${tok.ink};--h-font:'${tok.font}',sans-serif;--mk-font:'${tok.font}',sans-serif;--mk-accent:${tok.acc};--mk-accent-dark:${tok.acc};--mk-ink-dark:#fff}html,body{background:transparent!important}[data-composition-id]{--mk-font:'${tok.font}',sans-serif!important;--mk-accent:${tok.acc}!important;--mk-accent-dark:${tok.acc}!important;--accent:${tok.acc}!important;--brand:${tok.acc}!important;--violet:${tok.acc}!important;--fg:#fff!important;--font:'${tok.font}',sans-serif!important;font-family:'${tok.font}',sans-serif}${tok.keepFont?'':`[data-composition-id] :not(code):not(pre):not(kbd):not(samp){font-family:'${tok.font}',sans-serif!important}`}${tok.rtl===false?'':'body [data-composition-id]{direction:rtl}'}`;
         document.head.prepend(st); });
     }, tok, words, FONTS, h.vars || null);
+    /* Konhub Look (html/konhub-bridge.js): ألوان الثيم بالأدوار + Cairo + النص العربي من konhub-ar.json — h.konhub:false يطفيه للقطعة */
+    if (h.konhub !== false) {
+      const look = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'design', 'konhub-look.json'), 'utf8')); } catch (e) { return { palettes: {} }; } })();
+      const base = Object.assign({}, look.palettes[THEME.look || 'night'] || {}); delete base.label;
+      const pal = Object.assign(base, { acc: THEME.acc || base.acc, acc2: THEME.acc2 || THEME.acc || base.acc2, bg: THEME.bg || base.bg }, THEME.surface ? { surface: THEME.surface } : {}, THEME.ink ? { ink: THEME.ink } : {});
+      const dict = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'html', 'registry', 'konhub-ar.json'), 'utf8')); } catch (e) { return {}; } })();
+      await p.evaluateOnNewDocument((cfg, code) => { window.KONHUB = cfg; (0, eval)(code); }, { palette: pal, dict: Object.assign(dict, h.dict || {}), fontOff: true, recolor: h.recolor !== false, translate: h.translate !== false },
+        fs.readFileSync(path.join(__dirname, 'html', 'konhub-runtime.js'), 'utf8') + '\n' + fs.readFileSync(path.join(__dirname, 'html', 'konhub-bridge.js'), 'utf8'));
+    } else await p.evaluateOnNewDocument((code) => { window.KONHUB = { off: true }; (0, eval)(code); }, fs.readFileSync(path.join(__dirname, 'html', 'konhub-runtime.js'), 'utf8'));
     await p.goto(fileURL(src), { waitUntil: 'networkidle0', timeout: 60000 });
     /* مكوّن HyperFrames (components/*): القالب داخل <template> ومتغيراته بـdata-composition-variables — نركّبه بأنفسنا
        ونعطيه متغيراته (الافتراضي + h.vars) عبر window.__hyperframes.getVariables() مثل مشغّلهم */
@@ -95,6 +104,7 @@ const FONTS = ['300', '400', '500', '700', '900'].map(w => `@font-face{font-fami
         if (o.src) await new Promise(r => { n.onload = n.onerror = r; c.replaceWith(n); }); else { n.textContent = o.textContent; c.replaceWith(n); } }
       const root = document.querySelector('body [data-composition-id]'); if (root) Object.assign(root.style, { position: 'absolute', inset: '0' });
     }, h.vars || null);
+    await p.evaluate(async () => { if (window.__khMount) await window.__khMount(); });
     await p.evaluate(async (fit) => {
       await document.fonts.ready; await Promise.all(['400', '500', '700', '900'].map(w => document.fonts.load(w + ' 60px Cairo', 'عربي 123')));
       await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
@@ -122,6 +132,8 @@ const FONTS = ['300', '400', '500', '700', '900'].map(w => `@font-face{font-fami
         for (const a of document.getAnimations()) try { a.pause(); a.currentTime = tt * 1000; } catch (e) { }
         for (const a of (window.HL.lottie || [])) try { a.goToAndStop(tt * 1000, false); } catch (e) { }
         if (typeof window.onFrame === 'function') window.onFrame(tc);
+        if (window.__khSeek) window.__khSeek(tt);
+        if (window.__konhub) window.__konhub.apply();
       }, tt, tc);
       const d = await p.screenshot({ type: 'webp', quality: 92, omitBackground: true, clip: { x: 0, y: 0, width: box.w, height: box.h } });
       fs.writeFileSync(f, d); n++;

@@ -1,0 +1,15 @@
+{
+  "name": "Konhub Look",
+  "note": "One visual language for every engine (moves, HTML/HyperFrames, Remotion). Engines read these tokens instead of their library defaults. A user's guideline palette overrides `palettes`; everything else (type, shape, motion) stays.",
+  "palettes": {
+    "night":  { "label": "ليل",    "bg": "#0C0E14", "surface": "#161A24", "ink": "#F4F2EE", "mut": "#8C90A2", "acc": "#8B6CFF", "acc2": "#2DD4BF", "onAcc": "#FFFFFF", "glow": "#8B6CFF" },
+    "dune":   { "label": "رمل",    "bg": "#F4EEE4", "surface": "#FFFFFF", "ink": "#1C1814", "mut": "#8E8476", "acc": "#E0552C", "acc2": "#F2A03D", "onAcc": "#FFFFFF", "glow": "#F2A65A" },
+    "lime":   { "label": "ليمون",  "bg": "#0F1411", "surface": "#18201B", "ink": "#F1F6EC", "mut": "#8A978C", "acc": "#C8F43A", "acc2": "#FF6B4A", "onAcc": "#0F1411", "glow": "#C8F43A" },
+    "ocean":  { "label": "بحر",    "bg": "#061A2C", "surface": "#0D2740", "ink": "#EAF4FB", "mut": "#7F9BB3", "acc": "#38BDF8", "acc2": "#FBBF24", "onAcc": "#061A2C", "glow": "#38BDF8" },
+    "blush":  { "label": "ورد",    "bg": "#FFF0EA", "surface": "#FFFFFF", "ink": "#2A1520", "mut": "#9A7F88", "acc": "#FF3D7F", "acc2": "#6B4EFF", "onAcc": "#FFFFFF", "glow": "#FF8FB1" }
+  },
+  "type": { "family": "Cairo", "display": 900, "title": 800, "body": 600, "caption": 700, "numbers": "Cairo", "tracking": 0 },
+  "shape": { "radius": 36, "radiusSmall": 18, "stroke": 6, "shadow": "0 30px 80px rgba(0,0,0,.28)" },
+  "motion": { "enter": "expoOut", "exit": "expoIn", "spring": "backOut", "in": 0.45, "out": 0.3, "stagger": 0.08 },
+  "stage": { "size": [1080, 1920], "backdrop": "bg + two soft glows (glow top-right, acc2 bottom-left) + fine grain", "safe": [90, 260, 990, 1560] }
+}

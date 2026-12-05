@@ -3,40 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>بنك الحركات</title>
+<title>حركات كون هب</title>
 <!-- يُفتح عبر: python3 scripts/35_moves.py — الاختيار ينحفظ بـprofile.json تحت "moves" -->
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;700&family=Lalezar&family=Inter:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F4F2EE;--ink:#1B1A17;--mut:#7A766E;--card:#fff;--acc:#D97757;--yes:#2E9E6A;--no:#C8473B;--line:rgba(27,26,23,.08)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#151412;--ink:#F2EFE9;--mut:#A39E95;--card:#22201D;--line:rgba(255,255,255,.08)}}
-:root[data-theme="dark"]{--bg:#151412;--ink:#F2EFE9;--mut:#A39E95;--card:#22201D;--line:rgba(255,255,255,.08)}
+:root{--bg:#0C0E14;--ink:#F4F2EE;--mut:#8C90A2;--card:#161A24;--acc:#8B6CFF;--acc2:#2DD4BF;--yes:#2DD4BF;--no:#FF6B6B;--line:rgba(255,255,255,.08)}
+:root[data-theme="light"]{--bg:#F4EEE4;--ink:#1C1814;--mut:#8E8476;--card:#fff;--acc:#E0552C;--acc2:#F2A03D;--line:rgba(0,0,0,.08)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;padding:24px 16px 120px}
+body{margin:0;background:radial-gradient(900px 700px at 90% -10%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 70%),radial-gradient(700px 600px at 0% 110%,color-mix(in srgb,var(--acc2) 14%,transparent),transparent 70%) fixed,var(--bg);color:var(--ink);font-family:'Cairo',system-ui,sans-serif;padding:24px 16px 120px}
 header,.g,h2{max-width:1200px;margin-inline:auto}
-h1{font-family:Lalezar,sans-serif;font-weight:400;font-size:42px;margin:0;color:var(--acc)}
+h1{font-family:'Cairo',sans-serif;font-weight:900;font-size:42px;margin:0;background:linear-gradient(90deg,var(--acc2),var(--acc));-webkit-background-clip:text;background-clip:text;color:transparent}
 header p{color:var(--mut);margin:6px 0 0;font-size:16px;line-height:1.7}
-h2{font-family:Lalezar,sans-serif;font-weight:400;font-size:28px;margin-top:34px;margin-bottom:12px}
-h2 small{font-family:'IBM Plex Sans Arabic';font-size:14px;color:var(--mut)}
+h2{font-family:'Cairo',sans-serif;font-weight:900;font-size:28px;margin-top:34px;margin-bottom:12px}
+h2 small{font-family:'Cairo';font-size:14px;color:var(--mut)}
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px}
-.c{background:var(--card);border-radius:20px;padding:10px 10px 12px;box-shadow:0 8px 26px rgba(0,0,0,.07);border:3px solid transparent;transition:border-color .15s}
+.c{background:color-mix(in srgb,var(--card) 80%,transparent);border-radius:24px;padding:10px 10px 12px;box-shadow:0 20px 50px rgba(0,0,0,.25);border:2px solid var(--line);transition:border-color .15s}
 .c.on{border-color:var(--yes)} .c.off{border-color:var(--no)} .c.off .v{opacity:.45}
 .v{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:#000;cursor:pointer}
 video{width:100%;height:100%;display:block;object-fit:cover}
-.n{position:absolute;top:10px;right:10px;background:var(--acc);color:#fff;font:900 21px Inter,sans-serif;min-width:42px;height:42px;border-radius:21px;display:grid;place-items:center;padding:0 10px}
+.n{position:absolute;top:10px;right:10px;background:linear-gradient(135deg,var(--acc2),var(--acc));color:#fff;font:900 21px 'Cairo',sans-serif;min-width:42px;height:42px;border-radius:21px;display:grid;place-items:center;padding:0 10px}
 .badge{position:absolute;top:10px;left:10px;font-weight:700;font-size:14px;border-radius:12px;padding:4px 10px;color:#fff;display:none}
 .on .badge{display:block;background:var(--yes)} .off .badge{display:block;background:var(--no)}
 .mac{position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,.6);color:#fff;font-weight:700;font-size:12px;border-radius:10px;padding:3px 9px}
-h3{font-family:Lalezar,sans-serif;font-weight:400;font-size:24px;margin:10px 4px 0}
-h3 small{font-family:'IBM Plex Sans Arabic';font-size:13px;color:var(--mut)}
+h3{font-family:'Cairo',sans-serif;font-weight:900;font-size:24px;margin:10px 4px 0}
+h3 small{font-family:'Cairo';font-size:13px;color:var(--mut)}
 .c p{margin:4px;font-size:14.5px;line-height:1.6}
 .c p.s{font-size:12px;color:var(--mut)} a{color:var(--acc)}
 .btns{display:flex;gap:8px;margin:10px 4px 0}
-.btns button{flex:1;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 15px 'IBM Plex Sans Arabic',sans-serif;border-radius:12px;padding:9px 0;cursor:pointer}
+.btns button{flex:1;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 15px 'Cairo',sans-serif;border-radius:12px;padding:9px 0;cursor:pointer}
 .on .yes{background:var(--yes);color:#fff;border-color:var(--yes)} .off .no{background:var(--no);color:#fff;border-color:var(--no)}
 .bar{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;box-shadow:0 -6px 24px rgba(0,0,0,.08)}
 .bar .sum{font-size:15px;line-height:1.5;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.bar .sum b{font-family:Inter,sans-serif}
-.bar button{flex:none;background:var(--acc);color:#fff;border:0;font:700 17px 'IBM Plex Sans Arabic',sans-serif;border-radius:14px;padding:12px 26px;cursor:pointer}
+.bar .sum b{font-family:'Cairo',sans-serif}
+.bar button{flex:none;background:linear-gradient(90deg,var(--acc2),var(--acc));color:#fff;border:0;font:700 17px 'Cairo',sans-serif;border-radius:14px;padding:12px 26px;cursor:pointer}
 .ro .bar,.ro .btns,.ro .rw{display:none} .ro{padding-bottom:40px}
 .done{position:fixed;inset:0;background:var(--bg);display:none;place-items:center;text-align:center;padding:20px}
 .done h1{font-size:48px}
@@ -58,10 +57,9 @@ h3 small{font-family:'IBM Plex Sans Arabic';font-size:13px;color:var(--mut)}
 const state = {}; let CAT = [];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 function card(m) {
-  const src = m.source.url ? `المصدر: <a href="${esc(m.source.url)}" target="_blank" rel="noopener">${esc(m.source.label)}</a>` : `المصدر: ${esc(m.source.label)}`;
   const el = document.createElement('article'); el.className = 'c'; el.dataset.id = m.id;
   el.innerHTML = `<div class="v"><video src="${esc(m.preview)}" autoplay muted loop playsinline preload="metadata"></video><b class="n">${m.n}</b><span class="badge"></span>${m.mac ? '<span class="mac">ماك</span>' : ''}</div>
-    <h3>${esc(m.name)} <small>${esc(m.sub)}</small></h3><p>${esc(m.desc)}</p><p class="s">${src}</p>
+    <h3>${esc(m.name)} <small>${esc(m.sub)}</small></h3><p>${esc(m.desc)}</p>
     <div class="btns"><button class="yes">أبي ✓</button><button class="no">لا ✗</button></div>`;
   el.querySelector('.yes').onclick = () => set(m.id, state[m.id] === 'on' ? null : 'on');
   el.querySelector('.no').onclick = () => set(m.id, state[m.id] === 'off' ? null : 'off');

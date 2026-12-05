@@ -135,7 +135,7 @@
     for (let j = 0; j < n; j++) {
       const d = +target[j], stop = 1.0 + (n - 1 - j) * 0.28, k = Math.min(1, E.spring({ stiffness: 140, damping: 14 })(Math.max(0, t - s0) * (1.32 / stop)));
       const pos = ((2 + j) * 10 + d) * k, fl = pos - Math.floor(pos), x = 540 - ((n - 1) / 2 - j) * dw - (o.plus === false ? 0 : 40);
-      for (const off of [0, 1]) ctx.text(X, String((Math.floor(pos) + off) % 10), x, y + (off - fl) * size * 0.9, { family: 'num', weight: 900, size, color: o.color || '#FFFFFF', dir: 'ltr' });
+      for (const off of [0, 1]) ctx.text(X, String((Math.floor(pos) + off) % 10), x, y + (off - fl) * size * 0.9, { family: 'num', weight: 900, size, color: o.color || P.text || '#FFFFFF', dir: 'ltr' });
     }
     X.restore();
     if (o.plus !== false) ctx.text(X, '+', 540 + (n * dw) / 2 + 20, y - 20, { family: 'num', weight: 900, size: size * 0.77, color: P.acc, dir: 'ltr', alpha: Math.min(1, at(t, s0 + 2, s0 + 2.4, 'backOut')) });
@@ -257,10 +257,10 @@
       let slot = 0; for (let j = i + 1; j < N.length; j++) { const dj = t - (o.s + j * every); if (dj >= 0) slot += Math.min(1.05, sp(dj)); }
       const s = Math.min(1.08, sp(d));
       X.save(); X.translate(540, pick(o, 'y', 560) + slot * gap); X.scale(s, s);
-      X.shadowColor = 'rgba(27,26,23,.13)'; X.shadowBlur = 40; X.shadowOffsetY = 14; X.fillStyle = o.card || '#FFFFFF';
+      X.shadowColor = 'rgba(27,26,23,.13)'; X.shadowBlur = 40; X.shadowOffsetY = 14; X.fillStyle = o.card || P.surface || '#FFFFFF';
       X.beginPath(); X.roundRect(-440, -80, 880, 160, 40); X.fill(); X.shadowColor = 'transparent';
       X.fillStyle = i === shown - 1 ? P.acc : P.ink; X.beginPath(); X.roundRect(300, -50, 100, 100, 28); X.fill();
-      ctx.text(X, String(i + 1), 350, 22, { family: 'num', weight: 800, size: 60, color: '#fff', dir: 'ltr' });
+      ctx.text(X, String(i + 1), 350, 22, { family: 'num', weight: 800, size: 60, color: i === shown - 1 ? (P.onAcc || '#fff') : P.bg, dir: 'ltr' });
       ctx.text(X, N[i][0], 260, N[i][1] ? -6 : 16, { family: 'body', weight: 700, size: 48, align: 'right', color: P.ink, maxWidth: 620 });
       if (N[i][1]) ctx.text(X, N[i][1], 260, 46, { family: 'body', weight: 400, size: 36, align: 'right', color: P.mut, maxWidth: 620 });
       if (o.tag !== null) ctx.text(X, o.tag || 'الحين', -400, -20, { family: 'body', weight: 400, size: 30, align: 'left', color: P.mut });
@@ -1988,7 +1988,7 @@
     const k = E.expoOut(pr(t, o.s, o.s + 0.4)), step = pick(o, 'step', 0.12), text = o.text || ctx.lineSpan(o.line).text;
     const L = ctx.text.layout(X, text, { family: 'body', weight: 400, size: 50, maxWidth: 780, lineHeight: 1.5 }), nW = L.lines.reduce((a, l) => a + l.words.length, 0);
     const tw = i => (o.line != null ? ctx.wordTime(o.line, i).s : o.s + 0.45 + i * step), tEnd = tw(nW - 1) + 0.25;
-    const h = 170 + L.lines.length * 75 + 150, top = pick(o, 'y', 900) - h / 2 + 40 * (1 - k) + 40 * ko, x0 = 90, x1 = 990, card = mixC(P.bg, '#FFFFFF', 0.7);
+    const h = 170 + L.lines.length * 75 + 150, top = pick(o, 'y', 900) - h / 2 + 40 * (1 - k) + 40 * ko, x0 = 90, x1 = 990, card = P.surface || mixC(P.bg, '#FFFFFF', 0.7);
     X.save(); X.globalAlpha *= cl(k * 1.6) * (1 - ko); const bl = 10 * (1 - k); if (bl > 0.3) X.filter = 'blur(' + bl.toFixed(1) + 'px)';
     shd(X, 50, 18, 0.18); X.fillStyle = card; X.beginPath(); X.roundRect(x0, top, x1 - x0, h, 44); X.fill(); noShd(X);
     const ax = x1 - 50 - 46, ay = top + 85, nm = o.name || 'اسمك';
@@ -2132,7 +2132,7 @@
     const tc0 = ts + 0.45, tc1 = tc0 + 0.5, tm = tc1 + 0.3, km = ctx.E.spring({ stiffness: 170, damping: 19 })(Math.max(0, t - tm)), mo = t >= tm ? cl(km) : 0;
     const BL = ctx.text.layout(X, res.body, { family: 'body', weight: 400, size: 40, maxWidth: 740, lineHeight: 1.5 });
     const bar = { x: 120, y: Y0 - 55, w: 840, h: 110 }, rowY = i => Y0 + 70 + 18 + i * 96 + 48, cardR = { x: 120, y: Y0 - 55, w: 840, h: 275 + BL.lines.length * 60 + 30 };
-    const glass = mixC(P.bg, '#FFFFFF', 0.65);
+    const glass = P.surface || mixC(P.bg, '#FFFFFF', 0.65);
     X.save(); X.globalAlpha *= cl(ke * 2) * (1 - ko); X.translate(540, Y0); X.scale(lerp(0.85, 1, ke), lerp(0.85, 1, ke)); X.translate(-540, -Y0 + 30 * ko);
     // القائمة (تحت الشريط)
     const kd = E.cubicOut(pr(t, ts, ts + 0.3)) * (1 - cl(mo * 3));
@@ -3160,6 +3160,53 @@
     if (G.MOTION && Array.isArray(G.MOTION.cues) && o.sfx !== false) G.MOTION.cues.push(...W.sfx(o.sfx || {}));
     return W;
   };
+
+  /* ═══ Konhub Look — الشكل الموحّد (skills/konhub-editor/design/konhub-look.json) ═══
+     FX.K.stage(ctx,t)              خلفية: لون bg + توهجين ناعمين (glow فوق يمين، acc2 تحت يسار) يتنفسون
+     FX.K.card(ctx,t,R,{kick,s})    كرت زجاجي: سطح surface شفاف + حافة متدرجة acc←acc2 + شارة فوقه (اختياري)
+     FX.K.chip(ctx,t,text,x,y,{s})  شارة متدرجة acc2←acc بنص onAcc
+     FX.K.video(ctx)(Y)             لقطة بديلة للمعاينات: شخص يتكلم (صورة ظلية) على خلفية بألوان الثيم — بدل MV.video
+     FX.K.person(ctx)               نفس الشخص مقصوص (شفاف) بـ.ok() — بدل MV.person
+     FX.K.scene(ctx,label,i)(Y)     مشهد كامل لانتقالات المعاينة (A/B) */
+  const K = FX.K = {};
+  const hexA = (h, a) => { const c = String(h).replace('#', ''), f = c.length === 3 ? c.split('').map(x => x + x).join('') : c.slice(0, 6); return '#' + f + Math.round(cl(a) * 255).toString(16).padStart(2, '0'); };
+  K.glows = (Y, P, t, a) => { const g = (x, y, r, c, al) => { const G2 = Y.createRadialGradient(x, y, 0, x, y, r); G2.addColorStop(0, hexA(c, al)); G2.addColorStop(1, hexA(c, 0)); Y.fillStyle = G2; Y.fillRect(0, 0, 1080, 1920); };
+    const dx = 40 * Math.sin(t * 0.6), dy = 30 * Math.cos(t * 0.5); g(900 + dx, 260 + dy, 900, P.glow || P.acc, 0.33 * (a || 1)); g(120 - dx, 1700 - dy, 800, P.acc2 || P.acc, 0.2 * (a || 1)); };
+  K.stage = (ctx, t) => { const { X, P } = ctx; X.fillStyle = P.bg; X.fillRect(0, 0, 1080, 1920); K.glows(X, P, t); };
+  K.chip = (ctx, t, txt, x, y, o = {}) => { const { X, P, at } = ctx, k = o.s == null ? 1 : at(t, o.s, o.s + 0.4, 'backOut'); if (k <= ON) return;
+    const size = o.size || 34; X.save(); X.font = ctx.font('body', 800, size); const w = X.measureText(txt).width + size * 1.7, h = size * 2;
+    X.translate(x, y); X.scale(k, k); const gc = X.createLinearGradient(-w / 2, 0, w / 2, 0); gc.addColorStop(0, P.acc2 || P.acc); gc.addColorStop(1, P.acc);
+    X.fillStyle = gc; X.beginPath(); X.roundRect(-w / 2, -h / 2, w, h, h / 2); X.fill(); X.restore();
+    ctx.text(X, txt, x, y + size * 0.36, { family: 'body', weight: 800, size: size * k, color: P.onAcc || '#fff', alpha: Math.min(1, k) }); };
+  K.card = (ctx, t, R, o = {}) => { const { X, P, at } = ctx, k = o.s == null ? 1 : at(t, o.s, o.s + 0.45, 'expoOut'); if (k <= ON) return;
+    X.save(); X.globalAlpha = k; X.translate(0, 40 * (1 - k)); X.shadowColor = 'rgba(0,0,0,.32)'; X.shadowBlur = 80; X.shadowOffsetY = 30;
+    X.fillStyle = hexA(P.surface || '#1A1E28', 0.74); X.beginPath(); X.roundRect(R.x, R.y, R.w, R.h, o.r || 36); X.fill(); X.shadowColor = 'transparent';
+    const gb = X.createLinearGradient(R.x, R.y, R.x + R.w, R.y + R.h); gb.addColorStop(0, hexA(P.acc, 0.66)); gb.addColorStop(0.5, 'rgba(255,255,255,.08)'); gb.addColorStop(1, hexA(P.acc2 || P.acc, 0.55));
+    X.strokeStyle = gb; X.lineWidth = 2.5; X.stroke(); X.restore();
+    if (o.kick) K.chip(ctx, t, o.kick, R.x + R.w / 2, R.y, { s: o.s == null ? null : o.s + 0.15 }); };
+  // شخص يتكلم (صورة ظلية بسيطة بألوان الثيم) — يتنفس ويميل شوي عشان يبين إنه فيديو
+  K.figure = (Y, P, t, o = {}) => { const sw = 6 * Math.sin(t * 1.3), nod = 5 * Math.sin(t * 2.1);
+    const lum2 = h => { const c = String(h).replace('#', ''); return parseInt(c.slice(0, 2), 16) * 0.3 + parseInt(c.slice(2, 4), 16) * 0.59 + parseInt(c.slice(4, 6), 16) * 0.11; };
+    const dark = lum2(P.bg) < 140, top = o.color || (dark ? '#3A3F52' : '#C9C0B4'), bot = dark ? '#1C1F2A' : '#A79C8E';
+    const path = new Path2D(); path.moveTo(-440, 1920); path.bezierCurveTo(-440, 1320, -270, 1180, -78, 1168); path.lineTo(-62, 1030);
+    path.bezierCurveTo(-150, 990, -175, 880, -172, 770 + nod); path.bezierCurveTo(-168, 610 + nod, -90, 545 + nod, 0, 545 + nod); path.bezierCurveTo(90, 545 + nod, 168, 610 + nod, 172, 770 + nod);
+    path.bezierCurveTo(175, 880, 150, 990, 62, 1030); path.lineTo(78, 1168); path.bezierCurveTo(270, 1180, 440, 1320, 440, 1920); path.closePath();
+    Y.save(); Y.translate(540 + sw, 0); const gr = Y.createLinearGradient(0, 545, 0, 1920); gr.addColorStop(0, top); gr.addColorStop(1, bot); Y.fillStyle = gr; Y.fill(path);
+    const rim = Y.createLinearGradient(-440, 600, 440, 1500); rim.addColorStop(0, hexA(P.acc2 || P.acc, 0.95)); rim.addColorStop(0.5, hexA(P.acc, 0.25)); rim.addColorStop(1, hexA(P.acc, 0.95));
+    Y.shadowColor = hexA(P.acc, 0.8); Y.shadowBlur = 40; Y.strokeStyle = rim; Y.lineWidth = 5; Y.stroke(path); Y.shadowBlur = 0; Y.restore(); };
+  K.video = (ctx) => { const f = (Y) => { const P = ctx.P, t = ctx.now != null ? ctx.now : (FX._kt || 0);
+      const gr = Y.createLinearGradient(0, 0, 0, 1920); gr.addColorStop(0, P.surface || '#1A1E28'); gr.addColorStop(1, P.bg); Y.fillStyle = gr; Y.fillRect(0, 0, 1080, 1920);
+      K.glows(Y, P, t, 1.4);
+      const bk = [[180, 420, 120, P.acc, .22], [930, 640, 90, P.acc2 || P.acc, .2], [260, 1180, 70, '#FFFFFF', .08], [860, 300, 60, '#FFFFFF', .1], [760, 1060, 140, P.acc, .12], [110, 820, 50, P.acc2 || P.acc, .25]];
+      bk.forEach(([x, y, r, c, a], i) => { const xx = x + 18 * Math.sin(t * 0.5 + i), g = Y.createRadialGradient(xx, y, 0, xx, y, r); g.addColorStop(0, hexA(c, a)); g.addColorStop(0.7, hexA(c, a * 0.6)); g.addColorStop(1, hexA(c, 0)); Y.fillStyle = g; Y.beginPath(); Y.arc(xx, y, r, 0, 6.2832); Y.fill(); });
+      K.figure(Y, P, t); }; return f; };
+  K.person = (ctx) => { const f = (Y) => K.figure(Y, ctx.P, FX._kt || 0); f.ok = () => true; return f; };
+  K.at = (fn) => { const f = (Y, tt) => { const o = FX._kt; FX._kt = tt; fn(Y); FX._kt = o; return true; }; return f; };
+  K.scene = (ctx, label, i) => (Y) => { const P = ctx.P, t = FX._kt || 0; Y.fillStyle = i ? (P.surface || P.bg) : P.bg; Y.fillRect(0, 0, 1080, 1920);
+    const g = Y.createRadialGradient(i ? 200 : 880, i ? 400 : 1500, 0, i ? 200 : 880, i ? 400 : 1500, 1100); g.addColorStop(0, hexA(i ? (P.acc2 || P.acc) : P.acc, 0.45)); g.addColorStop(1, hexA(P.acc, 0)); Y.fillStyle = g; Y.fillRect(0, 0, 1080, 1920);
+    Y.fillStyle = hexA(P.ink, 0.06); for (let r = 0; r < 12; r++) for (let c = 0; c < 7; c++) { Y.beginPath(); Y.arc(90 + c * 150, 160 + r * 150, 4, 0, 6.2832); Y.fill(); }
+    ctx.text(Y, i ? '٢' : '١', 540, 900, { family: 'display', weight: 900, size: 360, color: i ? (P.acc2 || P.acc) : P.acc, dir: 'ltr' });
+    ctx.text(Y, label, 540, 1120, { family: 'display', weight: 900, size: 110, color: P.ink }); };
 
   G.FX = FX;
 })();

@@ -755,7 +755,10 @@ async function boot() {
   try {
     const proj = S.proj = await j(PROJ + 'project.json');
     S.W = proj.width || 1080; S.H = proj.height || 1920; S.fps = proj.fps || 60;
-    S.P = Object.assign({ bg: '#F0EBE0', ink: '#1B1A17', acc: '#D97757', clay: '#C15F3C', hi: '#E8A283', mut: '#8A847A' }, proj.palette || {});
+    // 🎨 Konhub Look (skills/konhub-editor/design/konhub-look.json): الافتراضي «ليل» + مفاتيح الشكل الموحّد (acc2 · surface · glow · text · onAcc)
+    S.P = Object.assign({ bg: '#0C0E14', ink: '#F4F2EE', acc: '#8B6CFF', acc2: '#2DD4BF', mut: '#8C90A2', surface: '#161A24', glow: '#8B6CFF', onAcc: '#FFFFFF' }, proj.palette || {});
+    { const P = S.P; P.acc2 = P.acc2 || P.hi || P.acc; P.clay = P.clay || P.acc; P.hi = P.hi || P.acc2; P.glow = P.glow || P.acc; P.text = P.text || P.ink;
+      if (!P.surface) { const c = String(P.bg).replace('#', ''), l = parseInt(c.slice(0, 2), 16) * 0.3 + parseInt(c.slice(2, 4), 16) * 0.59 + parseInt(c.slice(4, 6), 16) * 0.11; P.surface = l > 140 ? '#FFFFFF' : '#1A1E28'; } }
     FAMS = Object.assign(FAMS, proj.fonts || {});
     if (G.FX && G.FX.D) for (const [k, f] of Object.entries(G.FX.D.curves)) if (!E[k]) E[k] = f;   // منحنيات ديزني بالاسم: at(t,a,b,'enter') · kf(…'settle')
     // 🎨 بنك الستايلات (styles.js): project.style = "paperCut" أو "explainer+keynote" — ألوانه وخطوطه للمحرّك كله، وctx.S للمشاهد
