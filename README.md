@@ -6,20 +6,27 @@ An Arabic-first AI video director and editor for every kind of video, packaged a
 🌐 **الموقع:** https://hossnoor.github.io/konhub-editor-ai/ — نبذة، الأساليب، والكتالوج الكامل (حركات، قوالب، مؤثرات، كابشن، أصوات، خطوط).
 💬 **ملاحظات:** [مشكلة](https://github.com/hossnoor/konhub-editor-ai/issues/new?template=bug.yml) · [اقتراح](https://github.com/hossnoor/konhub-editor-ai/issues/new?template=idea.yml) · [طلب أسلوب](https://github.com/hossnoor/konhub-editor-ai/issues/new?template=style.yml)
 
-## التثبيت · Install
+## التثبيت
+
+**[دليل التثبيت الكامل خطوة بخطوة](INSTALL.md)**: تطبيق Claude، و Claude Code، و ChatGPT/Codex (تجريبي).
+
+الأسهل: في تطبيق Claude افتح
+
+**Customize**
+
+ثم
+
+**Plugins**
+
+ثم
+
+**Add marketplace**
+
+والصق:
 
 ```
-/plugin marketplace add hossnoor/konhub-editor-ai
-/plugin install konhub-editor-ai@konhub
+hossnoor/konhub-editor-ai
 ```
-
-Then run the setup once. It installs ffmpeg, the Whisper model, the Remotion and HyperFrames engines, the matting model and the optional extras:
-
-```
-bash plugins/konhub-editor-ai/skills/konhub-editor-ai/scripts/setup.sh
-```
-
-Requirements: macOS or Linux, Python 3.10+, Node 22+, and about 6 GB of disk for the models and engines.
 
 ## إيش يسوي
 

@@ -5,17 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Konhub Editor AI</title>
 <meta name="description" content="مخرج ومونتير فيديو بالذكاء الاصطناعي، عربي أولاً — بلاقن مفتوحة المصدر لـClaude.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%23E2382B%27/%3E%3Cpath d=%27M12 9l12 7-12 7z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%232563EB%27/%3E%3Cpath d=%27M12 9l12 7-12 7z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE  occasion: a confident launch site for Arab video creators, warm and direct
    IDEA   the editing timeline: every section reads like a track on a cut (captions, motion, sound, cut)
    PICTURE a 9:16 phone playing real motion moves above live timeline lanes
-   COLOUR  white ground, ink #141112, signal red #E2382B as the dominant field, slate yellow #FFD23F as the sharp accent
+   COLOUR  primary neutrals: white ground, black ink and bands, one blue accent #2563EB
    TYPE    Cairo 900 display + Cairo 400/600 text
    LAYOUT  laptop: red hero band with title + install beside the phone; phone: title, phone, install */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#121011);--ink:light-dark(#141112,#f4efee);--mut:light-dark(#5d5657,#b3aaa9);--red:#E2382B;--yel:#FFD23F;--card:light-dark(#f6f2f1,#1d191a);--line:light-dark(#e6dfde,#2e2829)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f10);--ink:light-dark(#0f0f10,#f4f4f5);--mut:light-dark(#52525b,#a1a1aa);--red:#2563EB;--yel:#ffffff;--card:light-dark(#f4f4f5,#1c1c1f);--line:light-dark(#e4e4e7,#2c2c30)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;scroll-behavior:smooth}
@@ -42,22 +42,22 @@ nav .gh{margin-inline-start:auto;background:var(--ink);color:var(--bg);padding:6
 <nav><div class="wrap"><b>Konhub <i>Editor AI</i></b><a href="#how">كيف يشتغل</a><a href="#routes">المسارات</a><a href="#styles">الأساليب</a><a href="#catalog">الكتالوج</a><a href="#guideline">تعليماتك</a><a href="#install">التثبيت</a><a href="#feedback">ملاحظات</a><a class="gh" href="https://github.com/hossnoor/konhub-editor-ai">GitHub</a></div></nav>
 
 <style>
-.hero{background:var(--red);color:#fff}
+.hero{background:#0f0f10;color:#fff}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,4vw,56px);align-items:center}
 .hero h1{font-size:clamp(40px,6.4vw,76px);letter-spacing:-.01em}
 .hero p{font-size:clamp(17px,1.8vw,20px);margin:.7em 0 1.2em;max-width:40ch;opacity:.95}
-.cmd{background:#141112;color:#fff;border-radius:14px;padding:14px 16px;display:grid;gap:6px;font-size:14px;max-width:560px}
+.cmd{background:#1c1c1f;border:1px solid #2c2c30;color:#fff;border-radius:14px;padding:14px 16px;display:grid;gap:6px;font-size:14px;max-width:560px}
 .cmd div{display:flex;gap:10px;align-items:center;justify-content:space-between}
-.cmd code{overflow-wrap:anywhere}.cmd button{flex:none;font:600 13px Cairo,sans-serif;background:var(--yel);color:#141112;border:0;border-radius:8px;padding:6px 10px;min-height:34px;cursor:pointer}
-.ver{display:inline-block;margin-top:14px;font-weight:600;font-size:14px;background:rgba(0,0,0,.18);padding:4px 12px;border-radius:99px}
+.cmd code{overflow-wrap:anywhere}.cmd button{flex:none;font:600 13px Cairo,sans-serif;background:var(--red);color:#fff;border:0;border-radius:8px;padding:6px 10px;min-height:34px;cursor:pointer}
+.ver{display:inline-block;margin-top:14px;font-weight:600;font-size:14px;background:#1c1c1f;color:#c9c9cf;padding:4px 12px;border-radius:99px}
 .stage{display:grid;justify-items:center;gap:14px}
-.phone{width:min(260px,62vw);aspect-ratio:9/16;border-radius:34px;background:#141112;padding:9px;box-shadow:0 26px 0 -14px rgba(0,0,0,.25)}
+.phone{width:min(260px,62vw);aspect-ratio:9/16;border-radius:34px;background:#000;padding:9px;border:1px solid #2c2c30}
 .phone video{width:100%;height:100%;object-fit:cover;border-radius:26px;background:#2a2425}
-.tl{width:min(420px,100%);background:#141112;border-radius:14px;padding:10px 12px;display:grid;gap:6px}
+.tl{width:min(420px,100%);background:#1c1c1f;border-radius:14px;padding:10px 12px;display:grid;gap:6px}
 .lane{display:grid;grid-template-columns:4.6em 1fr;gap:8px;align-items:center;font-size:12px;color:#d9d0cf}
 .lane span{height:14px;border-radius:4px;position:relative;background:#2a2425;overflow:hidden}
 .lane span i{position:absolute;inset-block:0;border-radius:4px}
-.ph{position:absolute;inset-block:-4px;width:2px;background:var(--yel);right:0;animation:ph 6s linear infinite}
+.ph{position:absolute;inset-block:-4px;width:2px;background:#fff;right:0;animation:ph 6s linear infinite}
 @keyframes ph{to{right:100%}}
 @media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.stage{order:2}}
 </style>
@@ -74,7 +74,7 @@ nav .gh{margin-inline-start:auto;background:var(--ink);color:var(--bg);padding:6
  <div class="stage" aria-hidden="true">
   <div class="phone"><video id="heroV" muted playsinline autoplay loop></video></div>
   <div class="tl">
-   <div class="lane">كابشن<span><i style="right:4%;width:22%;background:#fff"></i><i style="right:30%;width:18%;background:#fff"></i><i style="right:52%;width:26%;background:var(--yel)"></i><i style="right:82%;width:14%;background:#fff"></i><b class="ph"></b></span></div>
+   <div class="lane">كابشن<span><i style="right:4%;width:22%;background:#fff"></i><i style="right:30%;width:18%;background:#fff"></i><i style="right:52%;width:26%;background:var(--red)"></i><i style="right:82%;width:14%;background:#fff"></i><b class="ph"></b></span></div>
    <div class="lane">موشن<span><i style="right:12%;width:20%;background:var(--red)"></i><i style="right:58%;width:28%;background:var(--red)"></i></span></div>
    <div class="lane">صوت<span><i style="right:12%;width:3%;background:#9ad"></i><i style="right:58%;width:3%;background:#9ad"></i><i style="right:70%;width:2%;background:#9ad"></i></span></div>
    <div class="lane">القص<span><i style="right:0;width:100%;background:repeating-linear-gradient(-90deg,#5d5657 0 18%,transparent 18% 19.5%)"></i></span></div>
@@ -83,10 +83,10 @@ nav .gh{margin-inline-start:auto;background:var(--ink);color:var(--bg);padding:6
 </div></header>
 
 <style>
-.nums{background:#141112;color:#fff}
+.nums{background:var(--card);color:var(--ink);border-block:1px solid var(--line)}
 .nums .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:18px}
-.nums b{display:block;font-size:clamp(30px,4vw,44px);font-weight:900;color:var(--yel);line-height:1}
-.nums span{font-size:14px;color:#d9d0cf}
+.nums b{display:block;font-size:clamp(30px,4vw,44px);font-weight:900;color:var(--ink);line-height:1}
+.nums span{font-size:14px;color:var(--mut)}
 </style>
 <section class="band nums" style="padding-block:28px"><div class="wrap" id="nums"></div></section>
 
@@ -140,11 +140,11 @@ nav .gh{margin-inline-start:auto;background:var(--ink);color:var(--bg);padding:6
 </div></section>
 
 <style>
-#catalog{background:#141112;color:#f4efee}
+#catalog{background:#0f0f10;color:#f4f4f5}
 #catalog .lead{color:#b3aaa9}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 14px}
 .tabs button{font:700 15px Cairo,sans-serif;border:1px solid #3a3233;background:transparent;color:#f4efee;border-radius:99px;padding:8px 16px;min-height:44px;cursor:pointer}
-.tabs button[aria-selected=true]{background:var(--yel);color:#141112;border-color:var(--yel)}
+.tabs button[aria-selected=true]{background:#fff;color:#0f0f10;border-color:#fff}
 .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
 .tools input{font:16px Cairo,sans-serif;background:#1f1a1b;color:#fff;border:1px solid #3a3233;border-radius:10px;padding:9px 12px;min-height:44px;width:min(320px,100%)}
 .chip{font:600 14px Cairo,sans-serif;background:#1f1a1b;color:#d9d0cf;border:1px solid #3a3233;border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer}
@@ -161,7 +161,7 @@ nav .gh{margin-inline-start:auto;background:var(--ink);color:var(--bg);padding:6
 .it .st3{aspect-ratio:3/1;background:#2a2425 no-repeat}
 .it .tx{padding:10px 12px}.it h4{margin:0;font-size:15px;font-weight:800}
 .it p{margin:4px 0 0;font-size:13.5px;color:#b3aaa9;line-height:1.55}
-.it .tag{font-size:12px;color:var(--yel)}
+.it .tag{font-size:12px;color:#8fb3ff}
 .more{display:block;margin:16px auto 0;font:700 15px Cairo,sans-serif;background:transparent;color:#fff;border:1px solid #3a3233;border-radius:99px;padding:10px 22px;min-height:44px;cursor:pointer}
 .capd{display:grid;place-items:center;aspect-ratio:16/9;background:linear-gradient(160deg,#6f6560,#3a3334);padding:10px}
 table.tt{width:100%;border-collapse:collapse;font-size:14px}.tt td,.tt th{border-bottom:1px solid #2e2829;padding:8px 6px;text-align:start;vertical-align:top}.tt th{color:#b3aaa9;font-weight:600}
@@ -221,32 +221,63 @@ table.tt{width:100%;border-collapse:collapse;font-size:14px}.tt td,.tt th{border
 </div></section>
 
 <style>
-.ins{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:22px}
-.ins .file{background:var(--bg)}
-.ins pre{background:#141112;color:#fff;border-radius:12px;padding:14px;font-size:13.5px;margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
-@media(max-width:820px){.ins{grid-template-columns:1fr}}
+.itab{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 16px}
+.itab button{font:700 15px Cairo,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:8px 18px;min-height:44px;cursor:pointer}
+.itab button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ipane{display:none;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px);max-width:760px}
+.ipane.on{display:block}
+.ipane ol{margin:0;padding-inline-start:22px;display:grid;gap:12px}
+.ipane li{padding-inline-start:4px}
+.btn-name{display:block;width:max-content;max-width:100%;margin-top:6px;direction:ltr;font:700 15px ui-monospace,Menlo,monospace;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 12px}
+.ipane pre{direction:ltr;text-align:left;background:#0f0f10;color:#fff;border-radius:10px;padding:12px 14px;font-size:14px;margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.ipane .note{margin:16px 0 0;color:var(--mut);font-size:15px}
+.ipane .warn{margin:0 0 14px;background:var(--card);border-radius:10px;padding:10px 14px;font-size:15px}
 </style>
 <section class="band alt" id="install"><div class="wrap">
  <h2>التثبيت</h2>
- <div class="ins">
-  <div class="file"><h3>Claude Code</h3>
-<pre>/plugin marketplace add hossnoor/konhub-editor-ai
-/plugin install konhub-editor-ai@konhub</pre>
-   <p style="color:var(--mut);margin:10px 0 0">بعدها شغّل الإعداد مرة وحدة. ينزّل ffmpeg ونموذج التفريغ ومحركات الموشن، وياخذ تقريباً 6 جيجا:</p>
-<pre>bash ~/.claude/plugins/marketplaces/konhub/plugins/konhub-editor-ai/skills/konhub-editor-ai/scripts/setup.sh</pre>
-  </div>
-  <div class="file"><h3>المتطلبات</h3>
-   <ul><li>ماك أو لينكس</li><li>Python 3.10 أو أحدث، وNode 22 أو أحدث</li><li>حوالي 6 جيجا للنماذج والمحركات</li><li>خط ثمانية اختياري: رخصته تمنع إعادة نشره، فنزّله بنفسك من موقعهم وشغّل الإعداد، وهو يلقاه</li></ul>
-   <h3 style="margin-top:14px">الاستخدام</h3>
-   <p style="color:var(--mut);margin:4px 0 0">ارفق الفيديو وقل مثلاً: «منتج هذا الفيديو»، «طلّع ريلات من الحلقة»، «سو فيلم موشن من هالنص»، «سو كفر».</p>
-  </div>
+ <p class="lead">اختر التطبيق اللي تستخدمه. أسماء الأزرار مكتوبة بالإنجليزي مثل ما تطلع في التطبيق، كل اسم في سطر لحاله.</p>
+ <div class="itab" role="tablist" id="itab">
+  <button role="tab" aria-selected="true" data-p="app">تطبيق Claude</button>
+  <button role="tab" aria-selected="false" data-p="code">Claude Code</button>
+  <button role="tab" aria-selected="false" data-p="gpt">ChatGPT و Codex</button>
+ </div>
+ <div class="ipane on" id="p-app">
+  <p class="warn">الأسهل لأغلب الناس، وما تحتاج تكتب أي أمر.</p>
+  <ol>
+   <li>افتح Claude في المتصفح أو تطبيق الكمبيوتر.</li>
+   <li>من القائمة الجانبية اضغط على:<span class="btn-name">Customize</span></li>
+   <li>اختر:<span class="btn-name">Plugins</span></li>
+   <li>اضغط على:<span class="btn-name">Add</span></li>
+   <li>اختر:<span class="btn-name">Add marketplace</span></li>
+   <li>الصق هذا العنوان واضغط إضافة:<pre>hossnoor/konhub-editor-ai</pre></li>
+   <li>بتطلع لك أداة اسمها <b>konhub-editor-ai</b>. اضغط على:<span class="btn-name">Install</span></li>
+  </ol>
+  <p class="note">تنحفظ في حسابك، فتشتغل في المحادثة وفي Cowork وفي Claude Code. وبالجوال: ثبّتها مرة من الموقع أو الكمبيوتر، وبعدها تشتغل من تطبيق الجوال.</p>
+  <p class="note">أول استخدام: ارفق فيديو واكتب «منتج هذا الفيديو». أول مرة يجهّز أدواته بنفسه، وهذا ياخذ دقايق.</p>
+ </div>
+ <div class="ipane" id="p-code">
+  <ol>
+   <li>داخل Claude Code اكتب هذا الأمر:<pre>/plugin marketplace add hossnoor/konhub-editor-ai</pre></li>
+   <li>بعده اكتب هذا:<pre>/plugin install konhub-editor-ai@konhub</pre></li>
+   <li>بعدها قل له: «جهّز أدوات konhub-editor-ai». يشغّل الإعداد مرة وحدة، وينزّل حوالي 6 جيجا.</li>
+  </ol>
+  <p class="note">المتطلبات: ماك أو لينكس، و Python 3.10 أو أحدث، و Node 22 أو أحدث.</p>
+ </div>
+ <div class="ipane" id="p-gpt">
+  <p class="warn">تجريبي: الأداة مبنية على نظام المهارات المفتوح (SKILL.md) اللي يدعمه Codex، بس ما جربناها هناك للحين. بلّغنا بأي مشكلة.</p>
+  <ol>
+   <li>في Codex (الأداة اللي تشتغل بالـTerminal) نزّل المستودع:<pre>git clone https://github.com/hossnoor/konhub-editor-ai.git ~/konhub-editor-ai</pre></li>
+   <li>اربط المهارات بمجلد مهارات Codex:<pre>mkdir -p ~/.codex/skills &amp;&amp; ln -s ~/konhub-editor-ai/plugins/konhub-editor-ai/skills/* ~/.codex/skills/</pre></li>
+   <li>أعد تشغيل Codex، وقل له: «جهّز أدوات konhub-editor-ai».</li>
+  </ol>
+  <p class="note">ChatGPT العادي (المحادثة) غير مدعوم حالياً. الأداة تحتاج تشغّل برامج ثقيلة مثل ffmpeg ومحركات الموشن، وحجمها كبير على رفع المهارات في المحادثة.</p>
  </div>
 </div></section>
 
 <style>
 .fb{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:22px}
 .fb a{display:block;text-decoration:none;background:var(--red);color:#fff;border-radius:16px;padding:18px;min-height:44px}
-.fb a:nth-child(2){background:var(--ink);color:var(--bg)}.fb a:nth-child(3){background:var(--yel);color:#141112}.fb a:nth-child(4){background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.fb a:nth-child(2){background:var(--ink);color:var(--bg)}.fb a:nth-child(3){background:var(--card);color:var(--ink);border:1px solid var(--line)}.fb a:nth-child(4){background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .fb b{display:block;font-size:19px;font-weight:900}.fb span{font-size:14px;opacity:.9}
 </style>
 <section class="band" id="feedback"><div class="wrap">
@@ -261,7 +292,7 @@ table.tt{width:100%;border-collapse:collapse;font-size:14px}.tt td,.tt th{border
 </div></section>
 
 <style>
-footer{background:#141112;color:#b3aaa9;font-size:14px}
+footer{background:#0f0f10;color:#b3aaa9;font-size:14px}
 footer .wrap{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px}
 footer b{color:#fff}footer a{color:#fff}
 @media(max-width:820px){footer .wrap{grid-template-columns:1fr}}
@@ -304,7 +335,7 @@ const SRC = [
   {n:'open-edits', who:'Kevin Bahrabadi', url:'https://github.com/kevinbadi/open-edits', m:{t:'open'}, d:'يوتيوب طويل بأنيميشن، فيديو بأسلوب Fireship بدون وجه، وتحليل أي ريل مرجعي لقواعده.', b:'يوتيوب طويل وفيديوهات تقنية'},
   {n:'HyperFrames', who:'HeyGen', url:'https://github.com/heygen-com/hyperframes', m:{hf:3}, d:'408 قطعة HTML جاهزة: إشعارات، محادثات، رسوم بيانية، واجهات، انتقالات، وكابشن.', b:'قطع داخل أي مشهد'}
 ];
-const media = m => m.t ? `<div style="width:100%;height:100%;display:grid;place-items:center;background:var(--red);color:#fff;font:900 30px Cairo,sans-serif">${esc(m.t)}</div>` : m.hf !== undefined ? `<div style="width:120px;height:100%;background:#fff url(${A}hf.jpg) no-repeat;background-size:2880px auto;background-position:${-((m.hf%8)*240+80)*1.5}px ${46-Math.floor(m.hf/8)*120}px"></div>` : m.v ? `<video muted playsinline loop autoplay preload="none" src="${P + m.v}"></video>` : m.v2 ? `<video muted playsinline loop autoplay preload="none" src="${A + m.v2}"></video>` : `<img loading="lazy" alt="" src="${P + m.i}">`;
+const media = m => m.t ? `<div style="width:100%;height:100%;display:grid;place-items:center;background:#0f0f10;color:#fff;font:900 30px Cairo,sans-serif">${esc(m.t)}</div>` : m.hf !== undefined ? `<div style="width:120px;height:100%;background:#fff url(${A}hf.jpg) no-repeat;background-size:2880px auto;background-position:${-((m.hf%8)*240+80)*1.5}px ${46-Math.floor(m.hf/8)*120}px"></div>` : m.v ? `<video muted playsinline loop autoplay preload="none" src="${P + m.v}"></video>` : m.v2 ? `<video muted playsinline loop autoplay preload="none" src="${A + m.v2}"></video>` : `<img loading="lazy" alt="" src="${P + m.i}">`;
 $('#srcG').innerHTML = SRC.map(s => `<div class="sc"><div class="m">${media(s.m)}</div><div><h3><a href="${s.url}">${esc(s.n)}</a></h3><div class="who">${esc(s.who)}</div><p>${esc(s.d)}</p><div class="best">الأنسب: ${esc(s.b)}</div></div></div>`).join('');
 
 const FX36 = {"glass-widgets":"ويدجتات زجاج حولك: عدّاد، رندر 4K، بروفايل، أفضل الريلز، مشغّل صوت، متابعين.","documentary":"غلاف مجلة: أنت بالأبيض والأسود على حلقة نيون، عنوان ضخم، زر متابعة ينضغط.","orbit":"ريلاتك تدور حولك: تمر خلف راسك وقدّام صدرك.","kallaway-split":"رسم بياني لأفضل 7 ريلات فوق على ورق كريمي، وأنت تحت.","spotlight":"الخلفية تغمق وكلمة نيون خلف راسك تومض لما تولّع.","checklist":"كرت بخمس خطوات تنصح وحدة وحدة.","timeline":"لوحة رندر بنفسجية (مسارات، شريط فيلم، موجة صوت، نسبة) فوق مقطعك.","lineup":"صف دوائر فيها وجهك بلحظات مختلفة من المقطع.","shortcut-rain":"مطر أزرار كيبورد (⌘ C V Z) تطيح على المقطع.","red-collage":"كولاج أحمر: أنت مقصوص بالأبيض والأسود، تنقيط، وعنوان على ملصق.","comment-box":"تعليق انستقرام يطلع تحت مع لايكاته.","cover-star":"غلاف نجم: اسمك عنوان أحمر ضخم خلف راسك.","headline-wall":"أوراق ملاحظات صفراء بعناوينك ملصوقة فوق.","phone-fan":"3 جوالات بشكل مروحة: مقطعك بالنص وريلاتك على الجنب.","rabbit-hole":"مقطعك داخل نفسه بزوم لا نهائي.","profile-wall":"بروفايلك وشبكة ريلاتك فوق، ومقطعك تحت.","noise":"كاميرا قديمة: حبيبات، ألوان باهتة، تظليل، REC وتاريخ.","the-bill":"فاتورة تنزلق: 36 مؤثر بصفر ريال.","split-headline":"النص الفوقاني أبيض بعنوان وكلمة مظلّلة، ومقطعك تحت.","pastel-word":"خلفية باستيل وكلمة ضخمة خلفك.","tier-list":"تير ليست S إلى D على الجنب تتعبّى.","polaroid":"مقطعك داخل بولارويد يتمايل بتعليق بخط اليد.","filmstrip":"مقطعك داخل شريط فيلم 35mm يمشي.","comic-book":"ستايل كوميك: ألوان مشبعة، تنقيط، إطار أسود وفقاعة «بوم!».","glitch":"خلل رقمي: إزاحة ألوان، شرائح تنط، وكلمة تتخربط.","duotone":"لونين بس، وكلمة كبيرة تحت.","scanline":"شاشة خضراء قديمة: خطوط مسح، شريط ضوء، ونص تيرمنال.","cinema":"أشرطة سينما، تلوين تيل وبرتقالي، ترجمة وعنوان فصل.","breaking-news":"شريط قناة أخبار: مباشر، عنوان، شريط متحرك، والساعة.","quote-card":"اقتباس كبير على كرت باسمك وصورتك.","countdown":"عدّ تنازلي 3، 2، 1 قبل ما يبدأ مقطعك.","progress-ring":"شريط تقدّم مثل الستوري فوق، وحلقة نسبة.","emoji-burst":"إيموجيات تنفجر حول وجهك.","neon-frame":"إطار نيون يطقطق وكلمة مضيئة.","typewriter":"نصك ينكتب حرف حرف بنافذة تيرمنال.","zoom-punch":"زومات حادة على وجهك على الإيقاع مع كلمة تضرب."};
@@ -312,7 +343,7 @@ const CUT36 = ['documentary','orbit','spotlight','red-collage','cover-star','pas
 const FC = [['over-the-shoulder','الكاميرا تدفّ فوق كتفك لكرت «قبل» وتلف لـ«بعد».'],['kallaway-split','يبدأ ملء الشاشة ثم ينزل لكرت مدوّر تحت ورسم فوق.'],['glass-graph','كرت زجاج على الصدر، الرقم يعدّ ورسم برتقالي ينرسم معه.'],['glass-widgets','ويدجتات زجاج حول راسك: عدّاد، رسم مشاهدات، كرت متابعة.'],['tier-list','تير ليست تحت الذقن، العناصر تطيح وحدة وحدة.'],['text-behind','كلمة ضخمة تطلع من ورا جسمك وتثبت خلف راسك.'],['backdrop-word','كلمة عملاقة تنزل حرف حرف خلفك وتثبت والكاميرا تتحرك.'],['kinetic-caption','كلمات تنزل وحدة وحدة من ضباب لحدّة.'],['lean-in','ضربة زوم قوية على كلمة وحدة مع ضبابية حركة.'],['slow-push','دفّة بطيئة سينمائية والغرفة تنعم خلفك.'],['spotlight','الإضاءة تطفي وأنت تبقى منوّر بحافة دافية.'],['color-grade','شكل LOG باهت وخط ضوء يمسح ويخلّي تلوين سينمائي، مع قبل وبعد.'],['grade','تلوين للغرفة ولك مع تظليل الأطراف.'],['locked-on','أقواس تقفل على وجهك مع بطاقة وقراءة، والكاميرا تتبعك.'],['prop-3d','مجسم ثلاثي الأبعاد ينزل جنب راسك.'],['carousel-spin','ريلاتك تلف حولك بكاروسيل 3D حقيقي.'],['orbit','ريلاتك تدور حول راسك: خلفك فوق، وقدّامك تحت.'],['freeze-frame','اللقطة تتجمّد، الغرفة تصير رمادي، ملصق أبيض واسم.'],['name-tag','اسمك ودورك بكبسولة تنزلق من الطرف.'],['silhouette-intro','أول لحظات تطلع ظل فوق الغرفة الحقيقية، ثم يدخل التصوير.'],['window-cards','نوافذ ديسكتوب قديمة فيها ريلاتك تنزلق تحت الذقن.'],['bottom-fade','أسفل الكادر يغمق تحت الكابشن.'],['chat-render','محادثة تنكتب على الشاشة.'],['editorial-hook','هوك تحريري بعنوان ضخم.'],['podcast-hook','هوك بودكاست بلقطتين وعنوان.']];
 const NV = [['split-screen','النص الفوقاني رسوم وحركة (رقم الخطوة، عنوان، نافذة)، وأنت تحت.'],['explainer','أنت تحت بلوحة مدوّرة على خلفية فاتحة، وراسك طالع فوقها.'],['storytelling','ثلاث بطاقات صور فوق، وعنوان بصندوق أسود وسطر أبيض.'],['ranking-list','جدول من S إلى F على صدرك، كل عنصر يطلع لما ينذكر.'],['behind-the-person','الرسوم خلفك وأنت مقصوص قدّامها (شبكة بوستات، رسم بياني).'],['trial-reels','مقطع واحد يطلع 3 ريلات بأشكال مختلفة، عشان تعرف أي شكل يكسب.'],['orbit-reel','بطاقات صور تدور حولك بحلقة ثلاثية الأبعاد.'],['picture-stack','مجموعة صور تطفو فوقك، ثم وحدة تاخذ التركيز.'],['scene-switch','خلفيات فوتوغرافية تتبدّل خلفك وأنت ثابت.'],['shape-shift','انتقال يطابق أشكال دائرية على نفس النقطة.'],['visual-notes','صورة فوقك تتحول من الصورة الكاملة لتفصيلة مقرّبة.']];
 const GH = [['clean-os','كأنه إعلان أبل داخل جوالك: بطاقات كلمات ونوافذ iOS.'],['whiteboard','سبورة ترسم كل فكرة فوق المتحدث.'],['news-package','تقرير إخباري كامل.'],['caption-news','كابشن بأسلوب الأخبار ومسح للكلمات المهمة.'],['kinetic-doc','وثائقي بكلمات متحركة.'],['data-story','قصة بالأرقام والرسوم البيانية.'],['explainer-vector','قصة مرسومة حيّة بعالم واحد متصل.'],['halftone-dossier','ملف سري بتنقيط وطباعة قديمة.'],['hologram-hud','واجهة هولوغرام وأقفال تقول «شوف هنا».'],['pov-montage','لقطات من منظورك تنقص لقصة مع طبقة موشن تحريرية.'],['product-page','صفحة منتج متحركة.'],['result-podcast','بودكاست دافي بورق وفيلم وخط يد.'],['seoul-list','قائمة بصوت فوق لقطات سريعة، ملصقات جوال، وخاتمة رسائل.'],['stan-style','شرح أداة وأنت جالس، وتسجيل الشاشة فوق.'],['step-deck','خطوات كشرائح.'],['swiss-grid','شبكة سويسرية نظيفة.'],['tactile-paper','ورق ملموس.'],['telestrator','رسم على اللقطة مثل محللي المباريات.']];
-const CAPS = [['card','الافتراضي','background:#141112;color:#fff;padding:4px 14px;border-radius:10px'],['brand','سطر واحد بخلفية من ألوان الفيديو','background:#E2382B;color:#fff;padding:4px 14px;border-radius:8px;font-weight:600'],['karaoke','الكلمة المنطوقة باللون','color:#fff;-webkit-text-stroke:5px #111;paint-order:stroke','<i style="font-style:normal;color:#FFD23F">مونتاج</i> عربي سريع'],['pop','الكلمة تكبر وتتلوّن','color:#fff;-webkit-text-stroke:5px #111;paint-order:stroke','مونتاج <i style="font-style:normal;color:#FFD23F;font-size:1.18em">عربي</i> سريع'],['outline','حدود، والمنطوقة تتعبّى','color:transparent;-webkit-text-stroke:2px #fff','<i style="font-style:normal;color:#fff;-webkit-text-stroke:0">مونتاج</i> عربي سريع'],['glow','الكلمة المنطوقة تتوهّج','color:#fff;text-shadow:0 0 18px #FFD23F'],['pill','السطر بكبسولة','background:rgba(12,12,14,.62);color:#fff;padding:4px 18px;border-radius:99px'],['marker','قلم تظليل تحت المهم','color:#fff;-webkit-text-stroke:4px #111;paint-order:stroke','مونتاج <i style="font-style:normal;background:linear-gradient(transparent 55%,#E2382B 55% 90%,transparent 90%)">عربي</i> سريع'],['bar','الكلمة بشريط لون','color:#fff;-webkit-text-stroke:4px #111;paint-order:stroke','مونتاج <i style="font-style:normal;background:#E2382B;padding:0 8px;border-radius:6px;-webkit-text-stroke:0">عربي</i> سريع'],['underline','خط تحت الكلمة','color:#fff;text-decoration:underline 6px #FFD23F;text-underline-offset:10px'],['big','كلمة وحدة ضخمة','color:#fff;font-size:2.1em;-webkit-text-stroke:5px #111;paint-order:stroke','عربي']];
+const CAPS = [['card','الافتراضي','background:#141112;color:#fff;padding:4px 14px;border-radius:10px'],['brand','سطر واحد بخلفية من ألوان الفيديو','background:#2563EB;color:#fff;padding:4px 14px;border-radius:8px;font-weight:600'],['karaoke','الكلمة المنطوقة باللون','color:#fff;-webkit-text-stroke:5px #111;paint-order:stroke','<i style="font-style:normal;color:#60a5fa">مونتاج</i> عربي سريع'],['pop','الكلمة تكبر وتتلوّن','color:#fff;-webkit-text-stroke:5px #111;paint-order:stroke','مونتاج <i style="font-style:normal;color:#60a5fa;font-size:1.18em">عربي</i> سريع'],['outline','حدود، والمنطوقة تتعبّى','color:transparent;-webkit-text-stroke:2px #fff','<i style="font-style:normal;color:#fff;-webkit-text-stroke:0">مونتاج</i> عربي سريع'],['glow','الكلمة المنطوقة تتوهّج','color:#fff;text-shadow:0 0 18px #60a5fa'],['pill','السطر بكبسولة','background:rgba(12,12,14,.62);color:#fff;padding:4px 18px;border-radius:99px'],['marker','قلم تظليل تحت المهم','color:#fff;-webkit-text-stroke:4px #111;paint-order:stroke','مونتاج <i style="font-style:normal;background:linear-gradient(transparent 55%,#2563EB 55% 90%,transparent 90%)">عربي</i> سريع'],['bar','الكلمة بشريط لون','color:#fff;-webkit-text-stroke:4px #111;paint-order:stroke','مونتاج <i style="font-style:normal;background:#2563EB;padding:0 8px;border-radius:6px;-webkit-text-stroke:0">عربي</i> سريع'],['underline','خط تحت الكلمة','color:#fff;text-decoration:underline 6px #60a5fa;text-underline-offset:10px'],['big','كلمة وحدة ضخمة','color:#fff;font-size:2.1em;-webkit-text-stroke:5px #111;paint-order:stroke','عربي']];
 
 const HFC = {other:'أخرى',transition:'انتقالات',type:'كتابة',camera:'كاميرا',social:'سوشال',data:'بيانات',fx:'مؤثرات',captions:'كابشن',lower:'شريط سفلي',ui:'واجهات',bg:'خلفيات'};
 const MVC = {card:'كروت',text:'نص',transition:'انتقالات',camera:'كاميرا',rule:'توقيت'};
@@ -392,6 +423,7 @@ let hi = 0; const hv = $('#heroV');
 const nextHero = () => { hv.src = P + HERO[hi++ % HERO.length]; hv.play?.().catch(() => {}); };
 hv.loop = false; hv.addEventListener('ended', nextHero); nextHero();
 
+$('#itab').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; for (const x of $('#itab').children) x.setAttribute('aria-selected', x === b); for (const p of document.querySelectorAll('.ipane')) p.classList.toggle('on', p.id === 'p-' + b.dataset.p); });
 render();
 fetch('data.json').then(r => r.json()).then(j => { D = j; render(); }).catch(() => { $('#cbody').innerHTML = '<p>تعذّر تحميل الكتالوج.</p>'; });
 }

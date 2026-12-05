@@ -2,6 +2,8 @@
 name: review-video
 description: يمنتج ريل مراجعة منتج 9:16 — تعليق صوتي فوق لقطات المنتج، خطوط تتبع القطعة لحظة ذكرها، زومات ناعمة، كروت مواصفات، كرت خصم، شعار المتجر والبراند، وكفر المنتج مقصوص. Use when user says "مراجعة منتج"، "ريل مراجعة"، "فتح علبة"، "انبوكسنق"، "شورت تقني"، "إعلان منتج بصوتي"، "عرض وخصم"، "خطوط على القطعة"، or sends product footage plus a voice note or script. Not for talking-head video only (use video-ad-editor) or clips with no speech (use montage-video).
 ---
+> **مسار السكل:** لو `${CLAUDE_SKILL_DIR}` مو معرّف (Codex وغيره)، فهو المجلد الحقيقي لهالملف (`realpath` بعد فك أي رابط).
+
 
 # ريل مراجعة منتج
 

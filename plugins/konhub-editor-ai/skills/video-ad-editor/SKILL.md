@@ -2,6 +2,8 @@
 name: video-ad-editor
 description: يمنتج فيديو كلام للكاميرا إلى ريل أو إعلان 9:16 — يشيل السكتات، كابشن عربي بتوقيت الكلمة، وموشن قرافيكس بألوانه. Use when user says "منتج هذا المقطع"، "سو من هذا الفيديو إعلان"، "شيّل السكتات"، "حوّل الفيديو لريل"، "ركّب كابشن عربي"، "اقص الصمت"، or sends a talking-head video. Also "انسخ هالستايل"، "اسرق ستايل هالفيديو"، "احفظ الستايل بريسيت" + a video link. Not for carousels or video covers.
 ---
+> **مسار السكل:** لو `${CLAUDE_SKILL_DIR}` مو معرّف (Codex وغيره)، فهو المجلد الحقيقي لهالملف (`realpath` بعد فك أي رابط).
+
 
 > **داخل Konhub Editor AI:** ملفات هالسكل (`scripts/` · `references/` · `motion/` · `studio/` · `img/`) بـ`STUDIO=${CLAUDE_SKILL_DIR}/../../studio` — شغّل الأوامر من هناك (`cd $STUDIO`). إضافات Konhub بآخر الملف.
 
