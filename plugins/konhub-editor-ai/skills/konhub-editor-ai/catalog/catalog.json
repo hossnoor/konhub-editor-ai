@@ -154,6 +154,28 @@
    "tags": "صوت أصوات مؤثرات صوتية معنى whoosh pop ميمز"
   },
   {
+   "id": "P-25",
+   "name": "مكتبة حركات majed (109)",
+   "cat": "P",
+   "what": "حركات موشن مرقّمة (كابشن، نص، انتقال، كاميرا، كرت، توقيت) بمعاينات — FX.<id>",
+   "when": "داخل مشاهد video-ad-editor / motion-video",
+   "avoid": "",
+   "how": "studio/references/moves.md · studio/motion/moves/catalog.json (+ previews/)",
+   "engine": "Studio",
+   "tags": "حركة حركات moves موشن انتقال كابشن majed"
+  },
+  {
+   "id": "P-26",
+   "name": "ستايلات majed (19)",
+   "cat": "P",
+   "what": "أسطح وكروت وخطوط (paper · kraft · riso · newspaper · blueprint · glass · hairline …)",
+   "when": "شكل المشاهد كامل",
+   "avoid": "",
+   "how": "studio/references/styles.md · studio/motion/styles/catalog.json",
+   "engine": "Studio",
+   "tags": "ستايل ستايلات styles ورق جريدة بلوبرنت majed"
+  },
+  {
    "id": "I-10",
    "name": "مكتبة الخطوط العربية (41)",
    "cat": "I",
@@ -1805,17 +1827,28 @@
   },
   {
    "id": "R-06",
-   "name": "دافنشي/كاب كت",
+   "name": "مراجعة منتج",
    "cat": "R",
-   "what": "دافنشي/كاب كت",
-   "when": "يبي يعدّل بيده",
+   "what": "مراجعة منتج",
+   "when": "تعليق صوتي فوق لقطات المنتج",
    "avoid": "",
-   "how": "davinci-video",
+   "how": "review-video",
    "engine": "Hoss",
-   "tags": "مسار route davinci-video"
+   "tags": "مسار route review-video"
   },
   {
    "id": "R-07",
+   "name": "كاب كت",
+   "cat": "R",
+   "what": "كاب كت",
+   "when": "يبي يعدّل بيده (capcut.md)",
+   "avoid": "",
+   "how": "video-ad-editor",
+   "engine": "Hoss",
+   "tags": "مسار route video-ad-editor"
+  },
+  {
+   "id": "R-08",
    "name": "شاشة مقسومة",
    "cat": "R",
    "what": "شاشة مقسومة",
@@ -1881,24 +1914,13 @@
    "tags": "16:9 يوتيوب عرض"
   },
   {
-   "id": "E-06",
-   "name": "تايملاين دافنشي",
-   "cat": "E",
-   "what": "كل شي على مساره",
-   "when": "تعديل يدوي",
-   "avoid": "",
-   "how": "davinci-video",
-   "engine": "Studio",
-   "tags": "davinci"
-  },
-  {
    "id": "E-07",
    "name": "مشروع كاب كت",
    "cat": "E",
    "what": "تكمّل بالجوال",
    "when": "تعديل يدوي",
    "avoid": "",
-   "how": "davinci-video (40_capcut.py)",
+   "how": "video-ad-editor (40_capcut.py · capcut.md)",
    "engine": "Studio",
    "tags": "capcut"
   },
@@ -1969,7 +1991,7 @@
    "tags": "هوية افتراضي"
   },
   {
-   "id": "P-05",
+   "id": "P-07",
    "name": "director",
    "cat": "P",
    "what": "وصفة أسلوب من facecammaxxing",
@@ -1980,7 +2002,7 @@
    "tags": "وصفة recipe style director facecammaxxing"
   },
   {
-   "id": "P-06",
+   "id": "P-08",
    "name": "effects",
    "cat": "P",
    "what": "وصفة أسلوب من facecammaxxing",
@@ -1991,7 +2013,7 @@
    "tags": "وصفة recipe style effects facecammaxxing"
   },
   {
-   "id": "P-07",
+   "id": "P-09",
    "name": "motion rules",
    "cat": "P",
    "what": "وصفة أسلوب من facecammaxxing",
@@ -2002,7 +2024,7 @@
    "tags": "وصفة recipe style motion-rules facecammaxxing"
   },
   {
-   "id": "P-08",
+   "id": "P-10",
    "name": "broll",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2013,7 +2035,7 @@
    "tags": "وصفة recipe style broll ghost-editor"
   },
   {
-   "id": "P-09",
+   "id": "P-11",
    "name": "cutout fx",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2024,7 +2046,7 @@
    "tags": "وصفة recipe style cutout-fx ghost-editor"
   },
   {
-   "id": "P-10",
+   "id": "P-12",
    "name": "caption news README",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2035,7 +2057,7 @@
    "tags": "وصفة recipe style caption-news-README ghost-editor"
   },
   {
-   "id": "P-11",
+   "id": "P-13",
    "name": "caption news SYSTEM",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2046,7 +2068,7 @@
    "tags": "وصفة recipe style caption-news-SYSTEM ghost-editor"
   },
   {
-   "id": "P-12",
+   "id": "P-14",
    "name": "clean os README",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2057,7 +2079,7 @@
    "tags": "وصفة recipe style clean-os-README ghost-editor"
   },
   {
-   "id": "P-13",
+   "id": "P-15",
    "name": "clean os SYSTEM",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2068,7 +2090,7 @@
    "tags": "وصفة recipe style clean-os-SYSTEM ghost-editor"
   },
   {
-   "id": "P-14",
+   "id": "P-16",
    "name": "data story README",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2079,7 +2101,7 @@
    "tags": "وصفة recipe style data-story-README ghost-editor"
   },
   {
-   "id": "P-15",
+   "id": "P-17",
    "name": "data story SYSTEM",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2090,7 +2112,7 @@
    "tags": "وصفة recipe style data-story-SYSTEM ghost-editor"
   },
   {
-   "id": "P-16",
+   "id": "P-18",
    "name": "explainer vector README",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2101,7 +2123,7 @@
    "tags": "وصفة recipe style explainer-vector-README ghost-editor"
   },
   {
-   "id": "P-17",
+   "id": "P-19",
    "name": "halftone dossier README",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2112,7 +2134,7 @@
    "tags": "وصفة recipe style halftone-dossier-README ghost-editor"
   },
   {
-   "id": "P-18",
+   "id": "P-20",
    "name": "halftone dossier SYSTEM",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2123,7 +2145,7 @@
    "tags": "وصفة recipe style halftone-dossier-SYSTEM ghost-editor"
   },
   {
-   "id": "P-19",
+   "id": "P-21",
    "name": "hologram hud README",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2134,7 +2156,7 @@
    "tags": "وصفة recipe style hologram-hud-README ghost-editor"
   },
   {
-   "id": "P-20",
+   "id": "P-22",
    "name": "hologram hud SYSTEM",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2145,7 +2167,7 @@
    "tags": "وصفة recipe style hologram-hud-SYSTEM ghost-editor"
   },
   {
-   "id": "P-21",
+   "id": "P-23",
    "name": "kinetic doc README",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2156,7 +2178,7 @@
    "tags": "وصفة recipe style kinetic-doc-README ghost-editor"
   },
   {
-   "id": "P-22",
+   "id": "P-24",
    "name": "kinetic doc SYSTEM",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2167,7 +2189,7 @@
    "tags": "وصفة recipe style kinetic-doc-SYSTEM ghost-editor"
   },
   {
-   "id": "P-23",
+   "id": "P-25",
    "name": "news package README",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2178,7 +2200,7 @@
    "tags": "وصفة recipe style news-package-README ghost-editor"
   },
   {
-   "id": "P-24",
+   "id": "P-26",
    "name": "news package SYSTEM",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2189,7 +2211,7 @@
    "tags": "وصفة recipe style news-package-SYSTEM ghost-editor"
   },
   {
-   "id": "P-25",
+   "id": "P-27",
    "name": "pov montage README",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2200,7 +2222,7 @@
    "tags": "وصفة recipe style pov-montage-README ghost-editor"
   },
   {
-   "id": "P-26",
+   "id": "P-28",
    "name": "product page README",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2211,7 +2233,7 @@
    "tags": "وصفة recipe style product-page-README ghost-editor"
   },
   {
-   "id": "P-27",
+   "id": "P-29",
    "name": "product page SYSTEM",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2222,7 +2244,7 @@
    "tags": "وصفة recipe style product-page-SYSTEM ghost-editor"
   },
   {
-   "id": "P-28",
+   "id": "P-30",
    "name": "result podcast README",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2233,7 +2255,7 @@
    "tags": "وصفة recipe style result-podcast-README ghost-editor"
   },
   {
-   "id": "P-29",
+   "id": "P-31",
    "name": "result podcast SYSTEM",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2244,7 +2266,7 @@
    "tags": "وصفة recipe style result-podcast-SYSTEM ghost-editor"
   },
   {
-   "id": "P-30",
+   "id": "P-32",
    "name": "seoul list README",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2255,7 +2277,7 @@
    "tags": "وصفة recipe style seoul-list-README ghost-editor"
   },
   {
-   "id": "P-31",
+   "id": "P-33",
    "name": "seoul list SYSTEM",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2266,7 +2288,7 @@
    "tags": "وصفة recipe style seoul-list-SYSTEM ghost-editor"
   },
   {
-   "id": "P-32",
+   "id": "P-34",
    "name": "stan style README",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2277,7 +2299,7 @@
    "tags": "وصفة recipe style stan-style-README ghost-editor"
   },
   {
-   "id": "P-33",
+   "id": "P-35",
    "name": "stan style SYSTEM",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2288,7 +2310,7 @@
    "tags": "وصفة recipe style stan-style-SYSTEM ghost-editor"
   },
   {
-   "id": "P-34",
+   "id": "P-36",
    "name": "step deck README",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2299,7 +2321,7 @@
    "tags": "وصفة recipe style step-deck-README ghost-editor"
   },
   {
-   "id": "P-35",
+   "id": "P-37",
    "name": "step deck SYSTEM",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2310,7 +2332,7 @@
    "tags": "وصفة recipe style step-deck-SYSTEM ghost-editor"
   },
   {
-   "id": "P-36",
+   "id": "P-38",
    "name": "swiss grid README",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2321,7 +2343,7 @@
    "tags": "وصفة recipe style swiss-grid-README ghost-editor"
   },
   {
-   "id": "P-37",
+   "id": "P-39",
    "name": "swiss grid SYSTEM",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2332,7 +2354,7 @@
    "tags": "وصفة recipe style swiss-grid-SYSTEM ghost-editor"
   },
   {
-   "id": "P-38",
+   "id": "P-40",
    "name": "tactile paper README",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2343,7 +2365,7 @@
    "tags": "وصفة recipe style tactile-paper-README ghost-editor"
   },
   {
-   "id": "P-39",
+   "id": "P-41",
    "name": "tactile paper SYSTEM",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2354,7 +2376,7 @@
    "tags": "وصفة recipe style tactile-paper-SYSTEM ghost-editor"
   },
   {
-   "id": "P-40",
+   "id": "P-42",
    "name": "telestrator README",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2365,7 +2387,7 @@
    "tags": "وصفة recipe style telestrator-README ghost-editor"
   },
   {
-   "id": "P-41",
+   "id": "P-43",
    "name": "telestrator SYSTEM",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2376,7 +2398,7 @@
    "tags": "وصفة recipe style telestrator-SYSTEM ghost-editor"
   },
   {
-   "id": "P-42",
+   "id": "P-44",
    "name": "whiteboard README",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2387,7 +2409,7 @@
    "tags": "وصفة recipe style whiteboard-README ghost-editor"
   },
   {
-   "id": "P-43",
+   "id": "P-45",
    "name": "whiteboard SYSTEM",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2398,7 +2420,7 @@
    "tags": "وصفة recipe style whiteboard-SYSTEM ghost-editor"
   },
   {
-   "id": "P-44",
+   "id": "P-46",
    "name": "reference study prompt",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2409,7 +2431,7 @@
    "tags": "وصفة recipe style reference-study-prompt ghost-editor"
   },
   {
-   "id": "P-45",
+   "id": "P-47",
    "name": "sound and memes",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2420,7 +2442,7 @@
    "tags": "وصفة recipe style sound-and-memes ghost-editor"
   },
   {
-   "id": "P-46",
+   "id": "P-48",
    "name": "styles",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2431,7 +2453,7 @@
    "tags": "وصفة recipe style styles ghost-editor"
   },
   {
-   "id": "P-47",
+   "id": "P-49",
    "name": "take selection",
    "cat": "P",
    "what": "وصفة أسلوب من ghost-editor",
@@ -2442,7 +2464,7 @@
    "tags": "وصفة recipe style take-selection ghost-editor"
   },
   {
-   "id": "P-48",
+   "id": "P-50",
    "name": "griffin talking head editor",
    "cat": "P",
    "what": "وصفة أسلوب من griffin-talking-head-editor",
@@ -2453,7 +2475,7 @@
    "tags": "وصفة recipe style griffin-talking-head-editor griffin-talking-head-editor"
   },
   {
-   "id": "P-49",
+   "id": "P-51",
    "name": "malenaaza video editor",
    "cat": "P",
    "what": "وصفة أسلوب من malenaaza-video-editor",
@@ -2464,7 +2486,7 @@
    "tags": "وصفة recipe style malenaaza-video-editor malenaaza-video-editor"
   },
   {
-   "id": "P-50",
+   "id": "P-52",
    "name": "behind the person",
    "cat": "P",
    "what": "وصفة أسلوب من novitckii",
@@ -2475,7 +2497,7 @@
    "tags": "وصفة recipe style behind-the-person novitckii"
   },
   {
-   "id": "P-51",
+   "id": "P-53",
    "name": "explainer",
    "cat": "P",
    "what": "وصفة أسلوب من novitckii",
@@ -2486,7 +2508,7 @@
    "tags": "وصفة recipe style explainer novitckii"
   },
   {
-   "id": "P-52",
+   "id": "P-54",
    "name": "orbit reel",
    "cat": "P",
    "what": "وصفة أسلوب من novitckii",
@@ -2497,7 +2519,7 @@
    "tags": "وصفة recipe style orbit-reel novitckii"
   },
   {
-   "id": "P-53",
+   "id": "P-55",
    "name": "picture stack",
    "cat": "P",
    "what": "وصفة أسلوب من novitckii",
@@ -2508,7 +2530,7 @@
    "tags": "وصفة recipe style picture-stack novitckii"
   },
   {
-   "id": "P-54",
+   "id": "P-56",
    "name": "ranking list",
    "cat": "P",
    "what": "وصفة أسلوب من novitckii",
@@ -2519,7 +2541,7 @@
    "tags": "وصفة recipe style ranking-list novitckii"
   },
   {
-   "id": "P-55",
+   "id": "P-57",
    "name": "scene switch",
    "cat": "P",
    "what": "وصفة أسلوب من novitckii",
@@ -2530,7 +2552,7 @@
    "tags": "وصفة recipe style scene-switch novitckii"
   },
   {
-   "id": "P-56",
+   "id": "P-58",
    "name": "shape shift",
    "cat": "P",
    "what": "وصفة أسلوب من novitckii",
@@ -2541,7 +2563,7 @@
    "tags": "وصفة recipe style shape-shift novitckii"
   },
   {
-   "id": "P-57",
+   "id": "P-59",
    "name": "split screen",
    "cat": "P",
    "what": "وصفة أسلوب من novitckii",
@@ -2552,7 +2574,7 @@
    "tags": "وصفة recipe style split-screen novitckii"
   },
   {
-   "id": "P-58",
+   "id": "P-60",
    "name": "storytelling",
    "cat": "P",
    "what": "وصفة أسلوب من novitckii",
@@ -2563,7 +2585,7 @@
    "tags": "وصفة recipe style storytelling novitckii"
   },
   {
-   "id": "P-59",
+   "id": "P-61",
    "name": "trial reels",
    "cat": "P",
    "what": "وصفة أسلوب من novitckii",
@@ -2574,7 +2596,7 @@
    "tags": "وصفة recipe style trial-reels novitckii"
   },
   {
-   "id": "P-60",
+   "id": "P-62",
    "name": "visual notes",
    "cat": "P",
    "what": "وصفة أسلوب من novitckii",

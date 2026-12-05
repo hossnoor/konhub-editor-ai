@@ -23,7 +23,7 @@
   const col = n => ({ BG: () => typeof BG !== 'undefined' ? BG : (G.BG || '#0B0B0C'), INK: () => typeof INK !== 'undefined' ? INK : (G.INK || '#FFFFFF'),
     ACC: () => typeof ACC !== 'undefined' ? ACC : (G.ACC || '#D97757'), CLAY: () => typeof CLAY !== 'undefined' ? CLAY : (G.CLAY || '#BD5D3A'),
     MUT: () => typeof MUT !== 'undefined' ? MUT : (G.MUT || '#8A847A') })[n]();
-  const font = (w, s) => w + ' ' + s + 'px ' + (typeof FONT !== 'undefined' ? FONT : (G.FONT || 'KonhubBase'));
+  const font = (w, s) => w + ' ' + s + 'px ' + (typeof FONT !== 'undefined' ? FONT : (G.FONT || 'Cairo'));
   const rrp = (x, y, w, h, r) => { const X = C(); X.beginPath(); X.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); };
   const fmt = n => Math.round(n).toLocaleString('en-US');
   const kfmt = v => v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1000 ? (v / 1000).toFixed(1) + 'K' : String(Math.round(v));

@@ -98,14 +98,14 @@ const FLAT_B='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2
   await p.goto(fileURL(W+'compose.html'),{waitUntil:'networkidle0'});
   /* 🪝 الهوك: نفس تركيب 04_render_frames.js — لو compose.html ما فيه hook-card.js والثيم فيه hook، نركّبه عشان نفحص اللي ينرسم فعلاً */
   if(THEME.hook&&!(await p.evaluate(()=>!!window.HookCard))){ const hc=[path.join(__dirname,'hook-card.js'),W+'hook-card.js'].find(f=>fs.existsSync(f)); if(hc) await p.addScriptTag({path:hc}); }
-  const FF=THEME.font||'KonhubBase';
+  const FF=THEME.font||'Cairo';
   await p.evaluate(()=>new Promise(r=>{const l=document.getElementById('LOGO');
     if(!l||l.complete)return r(); l.onload=r; l.onerror=r; setTimeout(r,3000);}));
   /* نفس حمولة 04 — بدون studio يرسم المحرّك تخطيطاً غير اللي بالفيديو وتفوت الملصقات والبي-رول.
      صورة الشخص المقصوص الحقيقية ما نحطها (بكسلاته ثابتة بين اللونين فتنحسب «رسماً» غلط) — نحط بدالها صورة شفافة
      بمدى behind.json، عشان «ورا الراس/طبقات» ينرسمون وينفحصون (قبل 28 سبتمبر كانوا مخفيين عن الفحص). */
   await p.evaluate((c,o,t,b,st)=>window.init({cards:c.cards,total:c.total,outro:o,theme:t,behind:b,studio:st}),caps,OUT_D,THEME,BEHIND,STUDIO);
-  /* ⚠️ بعد init لا قبلها — الخط اللي مو KonhubBase يُحقن داخل init (نفس علّة 04) */
+  /* ⚠️ بعد init لا قبلها — الخط اللي مو Cairo يُحقن داخل init (نفس علّة 04) */
   await p.evaluate(async f=>{
     const W=['400','600','700','800','900'];
     await Promise.all(W.map(w=>document.fonts.load(w+' 60px '+f,'عربي ـ 123')));   /* نص عربي إلزامي — بدونه ينزل الجزء اللاتيني بس */

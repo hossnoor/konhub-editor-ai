@@ -44,13 +44,13 @@ Apache-2.0: see http://www.apache.org/licenses/LICENSE-2.0. Material adapted fro
 
 | Component | Where | License | Notes |
 |---|---|---|---|
-| majed-video (Majed Alzaabi) — `video-ad-editor` engine and the podcast, montage, motion, thumbnail, DaVinci skills | `studio/` (engine, references, scripts, motion) · route skills `skills/podcast-video`, `montage-video`, `motion-video`, `thumbnail-video`, `davinci-video` | MIT, © 2026 Majed Alzaabi — `studio/LICENSE-majed-video-MIT.txt` | Engine copied without `img/` and `onboarding/`; its SKILL.md kept as `studio/ENGINE-GUIDE.md`. Route SKILL.md files adapted (Hoss rules, paths). Thmanyah font files added to `studio/motion/fonts/`. |
+| majed-video (Majed Alzaabi) — `video-ad-editor` engine (v6.11.0: 109 motion moves, 19 styles, SFX bank) and the podcast, montage, motion, thumbnail, review skills | `studio/` (engine, references, scripts, motion) · route skills `skills/podcast-video`, `montage-video`, `motion-video`, `thumbnail-video`, `davinci-video` | MIT, © 2026 Majed Alzaabi — `studio/LICENSE-majed-video-MIT.txt` | Engine copied without `img/` and `onboarding/`; its SKILL.md kept as `studio/ENGINE-GUIDE.md`. Route SKILL.md files adapted (Hoss rules, paths). Thmanyah font files added to `studio/motion/fonts/`. |
 | Style & effect recipes | `skills/konhub-editor-ai/catalog/recipes/` | MIT — ghost-editor (© kurbaitaev), facecammaxxing (© aaksa), claude-editing-skills (© Artem Novitckii), talking-head-editor (© Griffin Wooldridge), video-editor-skill (© malenaaza) | Copied as inspiration references with a header note; commands inside refer to the original projects. |
 
 ## V5.2
 | Component | Where | License |
 |---|---|---|
-| facecammaxxing (© 2026 aaksa) — Pro engine: Remotion + GSAP + Three.js talking-head effects, tracker, props, demos. Fonts switched to local Arabic fonts (KonhubBase/Cairo, OFL), Arabic word-splitting, Linux GL option | `pro/facecam/` | MIT (`pro/facecam/LICENSE`) |
+| facecammaxxing (© 2026 aaksa) — Pro engine: Remotion + GSAP + Three.js talking-head effects, tracker, props, demos. Fonts switched to local Arabic fonts (Cairo/Cairo, OFL), Arabic word-splitting, Linux GL option | `pro/facecam/` | MIT (`pro/facecam/LICENSE`) |
 | Source skills kept for reference/reuse (media files excluded): Dryxio effects, Novitckii claude-editing-skills, Griffin talking-head-editor, jacobksamuelson talking-head-video, kevinbadi kevs-talking-head-editor & open-edits, kurbaitaev ghost-editor, naive-kun, malenaaza | `pro/sources/` | MIT each (LICENSE in each folder) |
 
 ## V5.6 — مفعّلة بالكامل

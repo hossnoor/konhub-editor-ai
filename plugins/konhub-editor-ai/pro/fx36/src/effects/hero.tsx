@@ -131,7 +131,7 @@ export const Documentary: React.FC = () => {
       <div style={{ position: "absolute", left: 50, top: 1490, padding: "10px 24px", background: pink, color: "#fff", fontFamily: inter, fontWeight: 900, fontSize: 44, letterSpacing: 2 }}>{p.name.toUpperCase()}</div>
       <div style={{ position: "absolute", left: 56, top: 1572, color: "#f4d9e6", fontFamily: inter, fontSize: 30 }}>{p.handle}</div>
       <div style={{ position: "absolute", left: 690, top: 1220, width: 300, height: 92, borderRadius: 18, background: clicked ? "#fff" : "#1f8fff", color: clicked ? "#111" : "#fff", fontFamily: inter, fontWeight: 800, fontSize: 40, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 10px 30px rgba(0,0,0,0.4)", transform: `scale(${f >= 13 && f < 17 ? 0.92 : 1})` }}>
-        {clicked ? "متابَع" : "Suivre"}
+        {clicked ? "متابَع" : "متابعة"}
       </div>
       <svg width={60} height={80} viewBox="0 0 24 32" style={{ position: "absolute", left: curX, top: curY, opacity: interpolate(f, [40, 50], [1, 0], clamp) }}>
         <path d="M2 2 L2 26 L8 20 L12 30 L16 28 L12 18 L20 18 Z" fill="#fff" stroke="#000" strokeWidth={1.6} />

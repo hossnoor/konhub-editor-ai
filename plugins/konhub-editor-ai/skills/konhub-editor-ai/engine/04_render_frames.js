@@ -53,7 +53,7 @@ const CHROME=findChrome();
   await p.setViewport({width:1080,height:1920,deviceScaleFactor:1});
   await p.setCacheEnabled(false);   // لا تقرأ نسخة مخبّأة من compose.html
   await p.goto(fileURL(W+'compose.html'),{waitUntil:'networkidle0'});
-  const FF=THEME.font||'KonhubBase';
+  const FF=THEME.font||'Cairo';
   await p.evaluate(()=>new Promise(r=>{const l=document.getElementById('LOGO');l.complete?r():l.onload=r;}));
   /* 🪝 v3.8.1: الهوك المكتوب (theme.json ← hook) — لو compose.html ما فيه hook-card.js (انسخ من المرجع من جديد / apply قبل وجوده)
      نركّبه هني بدل ما يختفي الهوك بصمت. hook-card.js يمنع التركيب المزدوج وحده. */
@@ -64,7 +64,7 @@ const CHROME=findChrome();
   }
   const STUDIO=fs.existsSync(W+'studio.json')?JSON.parse(fs.readFileSync(W+'studio.json','utf8')):null;   // 📱 تعديلات استوديو الجوال
   await p.evaluate((c,o,t,b,st)=>window.init({cards:c.cards,total:c.total,outro:o,theme:t,behind:b,studio:st}),caps,OUT_D,THEME,BEHIND,STUDIO);
-  /* ⚠️ انتظار الخط لازم يجي **بعد** init: الخط اللي مو KonhubBase يُحقن داخل init نفسها،
+  /* ⚠️ انتظار الخط لازم يجي **بعد** init: الخط اللي مو Cairo يُحقن داخل init نفسها،
      فانتظاره قبلها = انتظار لا شي، والنتيجة أول الفيديو بخط بديل ثم ينقلب بالنص.
      وكل الأوزان تُحمّل — الوزن 600 كان ناقصاً فيطلع بخط بديل لحاله. */
   const fontOK=await p.evaluate(async f=>{

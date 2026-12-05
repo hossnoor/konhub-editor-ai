@@ -253,14 +253,15 @@ class Comp:
         (self.dir / 'hyperframes.json').write_text(json.dumps({'$schema': 'https://hyperframes.heygen.com/schema/hyperframes.json',
                                                                'media': {'autoProxy': True}}, indent=2))
         # Hoss: العربي — ثمانية لكل حرف عربي تحت أي عائلة خط (unicode-range) + اتجاه RTL لو النص عربي
-        _AR = 'unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+0660-0669;'
+        # الافتراضي عربي: Cairo لكل النص — HOSS_LATIN_FONTS=original يخلّي خطوط Novitckii الأصلية للاتيني والعربي بس Cairo
+        _AR = ('unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+0660-0669;' if os.environ.get('HOSS_LATIN_FONTS') == 'original' else '')
         _fam = ['Inter', 'Archivo Black', 'DM Serif Display', 'Instrument Serif', 'Pixelify Sans', 'TikTok Sans']
-        _arcss = ''.join(f"@font-face{{font-family:'{f}';font-weight:{w};{'font-style:italic;' if it else ''}src:url(fonts/base-{tw}.ttf);{_AR}}}"
+        _arcss = ''.join(f"@font-face{{font-family:'{f}';font-weight:{w};{'font-style:italic;' if it else ''}src:url(fonts/cairo-{tw}.ttf);{_AR}}}"
                          for f in _fam for w, tw in (('100 449', 400), ('450 649', 500), ('650 849', 700), ('850 1000', 900)) for it in (0, 1))
         _rtl = re.search('[\u0600-\u06FF]', ''.join(self.body)) is not None
         _arcss += '#root{direction:rtl}#root *{letter-spacing:0 !important}' if _rtl else ''
         (self.dir / 'index.html').write_text(f'''<!doctype html>
-<html lang="{'ar' if _rtl else 'en'}"><head><meta charset="utf-8"><style>{_arcss}{''.join(self.css)}</style></head>
+<html lang="{'ar' if _rtl else 'en'}"><head><meta charset="utf-8"><style>{''.join(self.css)}{_arcss}</style></head>
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="{self.dur:.3f}" data-fps="{FPS}" data-width="{W}" data-height="{H}">
 {chr(10).join(self.body)}

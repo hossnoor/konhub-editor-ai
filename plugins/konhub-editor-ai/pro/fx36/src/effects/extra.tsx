@@ -181,7 +181,7 @@ export const BreakingNews: React.FC = () => {
       <Cam />
       <div style={{ position: "absolute", left: 50, top: 90, display: "flex", gap: 14, fontFamily: inter, fontWeight: 900, fontSize: 32 }}>
         <span style={{ background: "#d5122b", color: "#fff", padding: "10px 20px", borderRadius: 6 }}>
-          <span style={{ opacity: f % 30 < 18 ? 1 : 0.3 }}>●</span> EN DIRECT
+          <span style={{ opacity: f % 30 < 18 ? 1 : 0.3 }}>●</span> مباشر
         </span>
         <span style={{ background: "rgba(0,0,0,0.6)", color: "#fff", padding: "10px 20px", borderRadius: 6 }}>{clock}</span>
       </div>

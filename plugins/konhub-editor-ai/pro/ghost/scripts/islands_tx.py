@@ -25,7 +25,7 @@ def read16k(path):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("audio"); ap.add_argument("--vad", required=True); ap.add_argument("--lang", default="ru")
+    ap.add_argument("audio"); ap.add_argument("--vad", required=True); ap.add_argument("--lang", default="ar")
     ap.add_argument("--out", default="build/islands.json"); ap.add_argument("--mlx-model", default=transcribe.MLX_MODEL)
     a = ap.parse_args()
     transcribe.ensure_mlx(__file__)

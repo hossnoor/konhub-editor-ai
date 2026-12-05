@@ -125,4 +125,4 @@ if ! ls "$FL"/th-*.otf >/dev/null 2>&1; then
     done
   done
 fi
-ls "$FL"/th-*.otf >/dev/null 2>&1 && echo "✅ خط ثمانية (مثبّت عندك)" || echo "ℹ️ خط ثمانية مو مثبّت — اختياري: نزّله من thmanyah.com وعيد setup (الافتراضي KonhubBase/Cairo)"
+ls "$FL"/th-*.otf >/dev/null 2>&1 && echo "✅ خط ثمانية (مثبّت عندك)" || echo "ℹ️ خط ثمانية مو مثبّت — اختياري: نزّله من thmanyah.com وعيد setup (الافتراضي Cairo/Cairo)"

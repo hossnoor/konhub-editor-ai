@@ -49,7 +49,7 @@ def pack(w, video=None):
     frames = []
     for i, (t, lab) in enumerate(ts.items()):
         p = os.path.join(R, "f", f"{i:03d}.jpg"); grab(video, t, p, hdr); frames.append((t, lab, p))
-    try: font = ImageFont.truetype(os.path.join(HERE, "..", "engine", "fonts", "base-500.ttf"), 22, layout_engine=ImageFont.Layout.RAQM)
+    try: font = ImageFont.truetype(os.path.join(HERE, "..", "engine", "fonts", "cairo-500.ttf"), 22, layout_engine=ImageFont.Layout.RAQM)
     except Exception: font = ImageFont.load_default()
     sheets = []
     for s in range(0, len(frames), 12):

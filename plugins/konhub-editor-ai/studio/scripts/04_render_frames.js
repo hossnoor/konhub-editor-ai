@@ -2,14 +2,17 @@
    node 04_render_frames.js <workdir> all                       ← يكمّل من وين وقف (يتخطّى الموجود)
    node 04_render_frames.js <workdir> all --force               ← يعيد الرسم من الصفر
    node 04_render_frames.js <workdir> range 12.0 18.5           ← يعيد رسم نافذة وحدة بس (بعد تعديل مشهد)
-   node 04_render_frames.js <workdir> preview 4.6 12.3 31.0     */
+   node 04_render_frames.js <workdir> preview 4.6 12.3 31.0
+   node 04_render_frames.js <workdir> cues                      ← 🔊 6.5: يمر على كل الفريمات بلا تصوير ويجمع MV.cue ← cues.json (لـ05_sfx.py) */
 const path=require('path'), fs=require('fs');
 const W=path.resolve(process.argv[2])+path.sep;
 const CFG=JSON.parse(fs.readFileSync(W+'sfx.json','utf8'));       // فيه outro
 const THEME=fs.existsSync(W+'theme.json')?JSON.parse(fs.readFileSync(W+'theme.json','utf8')):{};
 const BEHIND=fs.existsSync(W+'behind.json')?JSON.parse(fs.readFileSync(W+'behind.json','utf8')):null;  // الكلام ورا الشخص
 const HASCOVER=fs.existsSync(W+'cover');   // خلفية باهتة: cover/NNNNN.png لكل فريم (يبنيها 14_backdrop.py) — اختيارية
-const OUT_D=CFG.outro, FPS=30;
+/* 6.0: sfx.json بلا "outro" كان يطلّع المدة NaN و«0 فريم من NaN» ويخرج نجاح بصمت — الافتراضي 0 (بلا كرت ختام) */
+const OUT_D=(CFG.outro===undefined||CFG.outro===null)?0:Number(CFG.outro), FPS=30;
+if(CFG.outro===undefined) console.log('ℹ️ sfx.json بلا "outro" — أعتبره 0 (بلا كرت ختام)');
 function resolvePuppeteer(){
   for(const p of [process.env.PUPPETEER_PATH,'puppeteer-core','puppeteer',
       path.join(process.cwd(),'node_modules/puppeteer-core')]) {
@@ -37,12 +40,32 @@ function findChrome(){
   throw new Error('ما لقيت كروم — حدّد CHROME_PATH');
 }
 const CHROME=findChrome();
+/* 🎞️ معرض الحركات: compose.html يطلب moves.js + moves-compose.js من مجلد الشغل — لو ناقصين ننسخهم من السكل قبل الفتح
+   (بدونهم FX ما يتعرّف والمشهد يتخطّى). وcompose قديم بلا الوسمين: نركّبهم بعد الفتح عشان FX/MV يشتغلون وقت الرسم. */
+const MOVES_SRC={'moves.js':path.join(__dirname,'..','motion','moves.js'),'moves-compose.js':path.join(__dirname,'moves-compose.js'),'styles.js':path.join(__dirname,'..','motion','styles.js'),'depth.js':path.join(__dirname,'depth.js')};   /* depth.js (6.5): العمق — references/depth.md */
+function movesCopy(){ const h=fs.readFileSync(W+'compose.html','utf8');
+  for(const [f,src] of Object.entries(MOVES_SRC)) if(h.includes('src="'+f+'"')&&!fs.existsSync(W+f)&&fs.existsSync(src)){ fs.copyFileSync(src,W+f); console.log('🎞️ نسخت '+f+' لمجلد الشغل'); }
+  /* 🎨 ستايلات المستخدم المسروقة (35_moves.py steal): نسخة styles.js بمجلد الشغل تنكتب من جديد مسبوقة فيها — وإلا useStyle('<مسروق>') ما يلقاه */
+  if(h.includes('src="styles.js"')&&fs.existsSync(MOVES_SRC['styles.js'])){ try{ fs.writeFileSync(W+'styles.js',require(MOVES_SRC['styles.js']).bundle()); }catch(e){ console.log('⚠ styles bundle: '+e.message); } }
+  /* 74 آية بسكينة: الخط العثماني يتحمّل من مجلد الشغل (MV.needFont) */
+  const QF=path.join(__dirname,'..','motion','fonts','AmiriQuran-Regular.ttf'); if(h.includes('ayahCalm')&&!fs.existsSync(W+'AmiriQuran-Regular.ttf')&&fs.existsSync(QF)){ fs.copyFileSync(QF,W+'AmiriQuran-Regular.ttf'); console.log('🎞️ نسخت خط Amiri Quran لمجلد الشغل'); }
+  /* 101 قائمة تنكشف: عنوانها بخط الرقعة (Aref Ruqaa) من مجلد الشغل */
+  if(fs.readdirSync(W).some(f=>/\.(html|js)$/.test(f)&&!/^moves/.test(f)&&fs.readFileSync(W+f,'utf8').includes('pixelList'))){ for(const f of ['ArefRuqaa-Bold.ttf','ArefRuqaa-Regular.ttf']){ const src=path.join(__dirname,'..','motion','fonts',f); if(!fs.existsSync(W+f)&&fs.existsSync(src)) fs.copyFileSync(src,W+f); } }
+  /* 🎨 بنك الستايلات: MV.useStyle يحمّل خطوط الستايل من مجلد الشغل */
+  if(h.includes('useStyle')){ const FD=path.join(__dirname,'..','motion','fonts'); for(const f of fs.readdirSync(FD).filter(f=>/\.ttf$/.test(f)&&!/Quran/.test(f))) if(!fs.existsSync(W+f)) fs.copyFileSync(path.join(FD,f),W+f); } }
+async function movesInject(p){ if(await p.evaluate(()=>!!(window.FX&&window.MV&&window.STYLES))) return;
+  for(const f of ['styles.js','moves.js','moves-compose.js']){ const src=[W+f,MOVES_SRC[f]].find(x=>fs.existsSync(x)); if(!src) continue;
+    if(f==='styles.js'&&src===MOVES_SRC[f]){ try{ await p.addScriptTag({content:require(src).bundle()}); continue; }catch(e){} } await p.addScriptTag({path:src}); } }
 (async()=>{
   const puppeteer=resolvePuppeteer();
   const mode=process.argv[3]||'all';
   const caps=JSON.parse(fs.readFileSync(W+'caps.json','utf8'));
   const NVF=fs.readdirSync(W+'vfr').filter(f=>f.endsWith('.jpg')).length;
-  const dur=caps.total+OUT_D;
+  const dur=Number(caps.total)+OUT_D;
+  /* 6.0: مدة مو رقم أو صفر = رسم فاضي ينجح بصمت — نوقف بصوت عالي قبل ما نفتح كروم */
+  if(!isFinite(dur)||Math.round(dur*FPS)<=0){
+    console.error('❌ المدة غلط ('+dur+') — caps.total='+caps.total+' · outro='+CFG.outro+'. افحص caps.json وsfx.json قبل الرسم.');
+    process.exit(1); }
   const b=await puppeteer.launch({executablePath:CHROME,headless:'new',
     args:['--no-sandbox','--allow-file-access-from-files','--font-render-hinting=none','--force-color-profile=srgb']});
   const p=await b.newPage();
@@ -52,7 +75,9 @@ const CHROME=findChrome();
   p.on('console',m=>{ if(m.type()==='error') perr(m.text()); });
   await p.setViewport({width:1080,height:1920,deviceScaleFactor:1});
   await p.setCacheEnabled(false);   // لا تقرأ نسخة مخبّأة من compose.html
+  movesCopy();
   await p.goto(fileURL(W+'compose.html'),{waitUntil:'networkidle0'});
+  await movesInject(p);
   const FF=THEME.font||'Cairo';
   await p.evaluate(()=>new Promise(r=>{const l=document.getElementById('LOGO');l.complete?r():l.onload=r;}));
   /* 🪝 v3.8.1: الهوك المكتوب (theme.json ← hook) — لو compose.html ما فيه hook-card.js (انسخ من المرجع من جديد / apply قبل وجوده)
@@ -90,10 +115,22 @@ const CHROME=findChrome();
       await p.evaluate((s,f)=>window.setPerson(s,f), ok?fileURL(pf):null, (BEHIND.faces&&BEHIND.faces[i])||null);
     }
     if(HASCOVER){const cf=W+'cover/'+id+'.png';await p.evaluate(s=>window.setCover?window.setCover(s):0, fs.existsSync(cf)?('file://'+cf):null);}
-    const d=await p.evaluate((t,q)=>{window.draw(t);return window.shot(q);},t,q);
+    /* 62–73: MV.frameAt/personAt (فريم بوقت ثاني) يحمّل أول ما ينطلب — ننتظره ونعيد الرسم عشان اللقطة ما تطلع بالبديل */
+    const d=await p.evaluate(async(t,q)=>{window.draw(t);if(window.MV&&MV.pending&&MV.pending()){await MV.settle();window.draw(t);}return window.shot(q);},t,q);
     fs.writeFileSync(file,Buffer.from(d.split(',')[1],'base64'));
   };
-  if(mode==='preview'){
+  if(mode==='cues'){
+    /* كل صوت = حركة صارت فعلاً: المشاهد تسجّل MV.cue وقت رسمها — نرسم كل فريم (بلا لقطة) ونجمعها */
+    const n=Math.round(dur*FPS);
+    for(let i=0;i<n;i++){ const t=i/FPS, id=String(Math.min(NVF,Math.max(1,i+1))).padStart(5,'0');
+      if(BEHIND){ const inR=BEHIND.ranges.some(r=>i+1>=r[0]&&i+1<=r[1]), pf=W+'bt/person/'+id+'.png';
+        await p.evaluate((s,f)=>window.setPerson(s,f), inR&&fs.existsSync(pf)?fileURL(pf):null, (BEHIND.faces&&BEHIND.faces[i+1])||null); }
+      await p.evaluate(t=>{ try{ window.draw(t); }catch(e){} },t); }
+    const cues=await p.evaluate(()=>Object.values(window.__CUES||{}).sort((a,b)=>a.t-b.t));
+    fs.writeFileSync(W+'cues.json',JSON.stringify(cues,null,0).replace(/\},\{/g,'},\n{'));
+    const by={}; cues.forEach(c=>by[c.k]=(by[c.k]||0)+1);
+    console.log('🔊 cues.json:',cues.length,'صوت مربوط بحركة —',Object.entries(by).map(([k,v])=>k+' '+v).join(' · ')||'ولا واحد (المشاهد ما تنادي MV.cue)');
+  }else if(mode==='preview'){
     fs.mkdirSync(W+'prev',{recursive:true});
     for(const t of process.argv.slice(4).map(Number)){await grab(t,W+'prev/t'+t.toFixed(2)+'.jpg',0.9);console.log('معاينة',t);}
   }else{
@@ -134,9 +171,10 @@ const CHROME=findChrome();
     console.log('تم',drawn,'فريم مرسوم من',n,'— المدة',dur.toFixed(3));
     if(mode!=='range'){                  // ناقص فريم = تجميع مكسور، لازم ينكشف الحين
       let miss=0; for(let i=0;i<n;i++) if(!done(W+'out/'+String(i).padStart(5,'0')+'.jpg')) miss++;
-      if(miss)console.log('⚠️ ناقص',miss,'فريماً — أعد التشغيل قبل 06_encode.sh');
+      if(miss){ console.error('❌ ناقص',miss,'فريماً — أعد التشغيل قبل 06_encode.sh'); process.exitCode=1; }
+      if(drawn+skipped===0){ console.error('❌ صفر فريم انرسم — شي غلط بالمدة أو مجلد vfr'); process.exitCode=1; }
     }
   }
   await b.close();
-  setTimeout(()=>process.exit(0),300);   // (16 سبتمبر) كروم أحياناً ما يقفل فيتعلّق السكربت بعد ما يخلص الرسم — نخرج بأنفسنا
+  setTimeout(()=>process.exit(process.exitCode||0),300);   // (16 سبتمبر) كروم أحياناً ما يقفل فيتعلّق السكربت بعد ما يخلص الرسم — نخرج بأنفسنا
 })();

@@ -12,7 +12,7 @@
 ## السحابة (بيئة Claude بلا ماك)
 - huggingface غالباً محجوب: التفريغ = whisper.cpp (نسخة جاهزة داخل البلقن `bin/linux-x64` — تنبني بس لو ما اشتغلت) +
   `ggml-large-v3-q8_0.bin` من GitHub releases (أدق موديل — لا تنزل لموديل أخف). عزل الصوت = RNNoise من GitHub. `setup.sh` يسويهم.
-- الخط: `KonhubBase` (Cairo ثابت 300–900، OFL) بـ`engine/fonts/base-*.ttf` + مكتبة 41 خط بـ`fonts/` (`theme.json ← font`). ثمانية اختياري لو مثبّت عند المستخدم.
+- الخط: `Cairo` (Cairo ثابت 300–900، OFL) بـ`engine/fonts/base-*.ttf` + مكتبة 41 خط بـ`fonts/` (`theme.json ← font`). ثمانية اختياري لو مثبّت عند المستخدم.
 - كروم: `/opt/pw-browsers/...` أو حزمة npm.
 - ⛔ لا `filter_complex` بعشرات `trim` (يموت من الذاكرة) — `cut` يقص كل مقطع لحاله.
 - الأوامر الطويلة (`transcribe`, `cut`, `render`) بـ`nohup … &` وتابع اللوق. **مرحلة ثقيلة وحدة بكل وقت** (الجهاز صغير، والتوازي يضعف ويخرّب).

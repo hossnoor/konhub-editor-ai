@@ -31,8 +31,8 @@ function findChrome() { if (process.env.CHROME_PATH) return process.env.CHROME_P
 /* توقيت الكلمات: W(جملة, كلمة) بنفس ترقيم W_ بالمحرّك (من صفر، مثل caps.json) — بالثواني من بداية المشهد */
 const WORDS = (CAPS.cards || []).map(c => (c.w || []).map(x => ({ t: x.t, s: x.s, e: x.e })));
 const fileURL = p => require('url').pathToFileURL(p).href;
-const FONTS = ['300', '400', '500', '700', '900'].map(w => `@font-face{font-family:'KonhubBase';font-weight:${w};src:url(${fileURL(W + 'fonts/th-' + w + '.otf')})}`).join('')
-  + `@font-face{font-family:'KonhubBase';font-weight:600;src:url(${fileURL(W + 'fonts/base-500.ttf')})}@font-face{font-family:'KonhubBase';font-weight:800;src:url(${fileURL(W + 'fonts/base-700.ttf')})}`;
+const FONTS = ['300', '400', '500', '700', '900'].map(w => `@font-face{font-family:'Cairo';font-weight:${w};src:url(${fileURL(W + 'fonts/th-' + w + '.otf')})}`).join('')
+  + `@font-face{font-family:'Cairo';font-weight:600;src:url(${fileURL(W + 'fonts/cairo-500.ttf')})}@font-face{font-family:'Cairo';font-weight:800;src:url(${fileURL(W + 'fonts/cairo-700.ttf')})}`;
 
 (async () => {
   const puppeteer = resolvePuppeteer();
@@ -68,7 +68,7 @@ const FONTS = ['300', '400', '500', '700', '900'].map(w => `@font-face{font-fami
       /* مكتبة الشيدرز المشتركة لبلوكات HyperFrames (نسخة وحدة بالبلاقن بدل 30 نسخة) */
       if (u.startsWith('file:') && /shaders\.iife\.js$/.test(u)) { const fp = decodeURIComponent(new URL(u).pathname); if (!fs.existsSync(fp)) { const sh = path.join(__dirname, 'html', 'registry', '_shared', 'shaders.iife.js'); if (fs.existsSync(sh)) return r.respond({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(sh) }); } }
       r.continue(); });
-    const tok = { keepFont: !!h.keepFont, rtl: h.rtl, acc: THEME.acc || '#4D8BFF', acc2: THEME.acc2 || null, bg: THEME.bg || '#0B0B0C', ink: '#FFFFFF', cap: THEME.cap || null, font: THEME.font || 'KonhubBase', w: box.w, h: box.h };
+    const tok = { keepFont: !!h.keepFont, rtl: h.rtl, acc: THEME.acc || '#4D8BFF', acc2: THEME.acc2 || null, bg: THEME.bg || '#0B0B0C', ink: '#FFFFFF', cap: THEME.cap || null, font: THEME.font || 'Cairo', w: box.w, h: box.h };
     const words = WORDS.map(c => c.map(x => ({ t: x.t, s: +(x.s - h.s).toFixed(3), e: +(x.e - h.s).toFixed(3) })));
     await p.evaluateOnNewDocument((tok, words, FONTS, vars) => {
       window.HUSSAM = tok; window.WORDS = words;
@@ -96,7 +96,7 @@ const FONTS = ['300', '400', '500', '700', '900'].map(w => `@font-face{font-fami
       const root = document.querySelector('body [data-composition-id]'); if (root) Object.assign(root.style, { position: 'absolute', inset: '0' });
     }, h.vars || null);
     await p.evaluate(async (fit) => {
-      await document.fonts.ready; await Promise.all(['400', '500', '700', '900'].map(w => document.fonts.load(w + ' 60px KonhubBase', 'عربي 123')));
+      await document.fonts.ready; await Promise.all(['400', '500', '700', '900'].map(w => document.fonts.load(w + ' 60px Cairo', 'عربي 123')));
       await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
       /* بلوك HyperFrames بمقاس ثاني (1920×1080 مثلاً) ← يتصغّر/يتوسّط داخل الصندوق */
       const root = document.querySelector('body [data-composition-id][data-width]');

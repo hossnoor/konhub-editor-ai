@@ -23,6 +23,7 @@ QUESTIONS = [
     ("brand", "عندك هوية جاهزة؟ (ألوان HEX، شعار، خط) ولا نسحب الألوان من كل فيديو؟"),
     ("font", "الخط المفضل (ثمانية افتراضي — أو أي خط من مكتبة Hoss: Cairo، Tajawal، Almarai، Lalezar…)"),
     ("caption", "شكل الكابشن: سطر/سطرين، وزن، مع خلفية ولا بدون، ستايل (brand · karaoke · pop · pill · marker…)"),
+    ("route", "فيه أسلوب أو سكل تحبها أكثر من غيرها للكلام للكاميرا؟ (Hoss · video-ad-editor · facecam · kevs · Novitckii · ghost) — أو المخرج يختار كل مرة"),
     ("intensity", "مستوى المونتاج اللي تحبه: هادي ورسمي / متوسط / سريع يزغلل العين — أو حسب كل فيديو"),
     ("platforms", "المنصات والمقاسات (ريلز، تيك توك، شورتس، يوتيوب عرضي، لينكدإن…)"),
     ("audience", "جمهورك ونبرة المحتوى (بيزنس رسمي، تعليمي، ترفيهي، سرد قصص…)"),
@@ -66,13 +67,14 @@ def init(slug, name, answers=None, profile=None):
     d = gdir(slug); os.makedirs(os.path.join(d, "references", "files"), exist_ok=True)
     a = J(answers, {}) if answers else {}
     ident = {"name": name, "slug": slug, "created": TODAY(), "version": 1,
-             "brand": a.get("brand") or None, "font": a.get("font") or "KonhubBase", "caption": a.get("caption") or None,
+             "brand": a.get("brand") or None, "font": a.get("font") or "Cairo", "caption": a.get("caption") or None,
              "intensity": a.get("intensity") or "حسب الفيديو", "platforms": a.get("platforms") or None,
              "audience": a.get("audience") or None, "sound": a.get("sound") or "همس", "music": a.get("music") or "بطلب فقط"}
     eng = a.get("engine") or {}
     if a.get("font") and "font" not in eng: eng["font"] = a["font"]
     if a.get("captionStyle") and "caption" not in eng: eng["caption"] = {"style": a["captionStyle"]}
     if a.get("sfxGain") is not None and "sfxGain" not in eng: eng["sfxGain"] = a["sfxGain"]
+    if a.get("route") and "route" not in eng: eng["route"] = a["route"]
     if eng: ident["engine"] = eng
     WJ(os.path.join(d, "identity.json"), ident)
     lines = [f"# ذوق {name}", "", "> كل سطر قاعدة بتاريخها ومصدرها. الأحدث يغلب.", ""]

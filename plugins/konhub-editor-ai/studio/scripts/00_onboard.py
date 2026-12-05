@@ -69,7 +69,7 @@ def split_small(txt):
     return best[1], best[2]
 
 
-CAP_STYLES = {"card", "shadow", "big", "underline", "bar", "type"}
+CAP_STYLES = {"card", "shadow", "big", "underline", "bar", "type", "chunk"}
 HEX = re.compile(r"^#[0-9A-Fa-f]{6}$")
 
 
@@ -91,6 +91,18 @@ def on_accent(acc, ink, bg):
     if contrast(best, acc) >= 4.5:
         return best
     return max((ink, bg, "#FFFFFF", "#111111"), key=lambda c: contrast(c, acc))
+
+
+def ensure_previews(moves_dir):
+    """ملف البلقن (رفع تطبيق كلود، حد 200 ملف) يحمل المعاينات zip واحد — نفكّه أول مرة."""
+    import zipfile
+    d, z = moves_dir / "previews", moves_dir / "previews.zip"
+    if z.exists():                                        # يفك الناقص بس (تحديث البنك يضيف معاينات جديدة لمجلد مفكوك من قبل)
+        d.mkdir(parents=True, exist_ok=True)
+        with zipfile.ZipFile(z) as f:
+            for n in f.namelist():
+                if n.endswith(".mp4") and "/" not in n.strip("/").replace("previews/", "", 1) and not (d / Path(n).name).exists():
+                    (d / Path(n).name).write_bytes(f.read(n))
 
 
 def log(*a):
@@ -169,6 +181,9 @@ def clean(obj):
 
 
 def save(obj, work):
+    old = load_profile() or {}
+    if "moves" in old and "moves" not in obj:      # اختيار معرض الحركات (35_moves.py) ما ينمسح لو عاد صفحة التعارف
+        obj["moves"] = old["moves"]
     text = json.dumps(obj, ensure_ascii=False, indent=2)
     atomic_write(PROFILE, text)
     paths = [str(PROFILE)]
@@ -230,6 +245,17 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, PAGE.read_bytes(), "text/html; charset=utf-8")
         if u.path == "/favicon.ico":
             return self._send(204, b"", "image/x-icon")
+        if u.path.startswith("/moves/"):            # بنك الحركات للفرجة (motion/moves) — قراءة بس
+            base = (SKILL / "motion" / "moves").resolve()
+            ensure_previews(base)
+            f = (base / (u.path[len("/moves/"):] or "index.html")).resolve()
+            ct = {".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8", ".mp4": "video/mp4"}.get(f.suffix)
+            if ct and (base == f.parent or base in f.parents) and f.is_file():
+                return self._send(200, f.read_bytes(), ct)
+            return self._send(404, {"ok": False})
+        if u.path == "/api/state":                 # لصفحة بنك الحركات (نفس شكل 35_moves.py)
+            p = load_profile() or {}
+            return self._send(200, {"moves": p.get("moves") or {"on": [], "off": []}, "colors": ((p.get("identity") or {}).get("colors")) or {}})
         if u.path == "/api/ping":
             return self._send(200, {"ok": True})
         if u.path == "/api/profile":
@@ -256,6 +282,23 @@ class Handler(BaseHTTPRequestHandler):
         return self._send(404, {"ok": False})
 
     def do_POST(self):
+        if urlparse(self.path).path == "/api/save":          # اختيار الحركات من صفحة البنك — يدمج بالبروفايل وما يسكّر السيرفر
+            ctype = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
+            origin, host = self.headers.get("Origin"), self.headers.get("Host") or ""
+            if ctype != "application/json" or (origin and origin != "http://" + host):
+                return self._send(403, {"ok": False, "error": "forbidden"})
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                o = json.loads(self.rfile.read(min(n, 65536)).decode("utf-8"))
+                ids = {m["id"] for m in json.loads((SKILL / "motion" / "moves" / "catalog.json").read_text(encoding="utf-8"))["moves"]}
+                on = [i for i in dict.fromkeys(o.get("on") or []) if i in ids]
+                off = [i for i in dict.fromkeys(o.get("off") or []) if i in ids and i not in on]
+                p = load_profile() or {}
+                p["moves"] = {"on": on, "off": off}
+                atomic_write(PROFILE, json.dumps(p, ensure_ascii=False, indent=2))
+            except Exception as e:
+                return self._send(400, {"ok": False, "error": str(e)})
+            return self._send(200, {"ok": True})
         if urlparse(self.path).path != "/api/submit":
             return self._send(404, {"ok": False})
         # صفحة ثانية مفتوحة بالمتصفح ما تقدر ترسل لنا: لازم JSON (يجبر المتصفح على فحص مسبق)

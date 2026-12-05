@@ -1,6 +1,6 @@
 # كتالوج Hoss — كل الأدوات والمؤثرات والأصوات
 
-227 أداة بـ17 فئة. **بحث:** `python3 catalog/find.py <كلمة>` (أو `reel.py find - <كلمة>`) — يدوّر هني وبمكتبة HyperFrames (444) والأصوات (103).
+229 أداة بـ17 فئة. **بحث:** `python3 catalog/find.py <كلمة>` (أو `reel.py find - <كلمة>`) — يدوّر هني وبمكتبة HyperFrames (444) والأصوات (103).
 استخدم **الرقم** (مثل `L-04`) بخطة `plan.md`. المحرّك: **Hoss** = هذا السكل · **Studio** = `$STUDIO` (المسارات الثانية) · **إلهام** = وصفة من سكل ثاني.
 
 | الفئة | | |
@@ -256,8 +256,9 @@ _أنواع الشغل اللي لها مسار كامل_
 | `R-03` | مونتاج على الإيقاع | مقاطع بلا كلام | `montage-video` | Hoss |
 | `R-04` | فيلم/إعلان موشن | بلا تصوير، ديمو تطبيق | `motion-video` | Hoss |
 | `R-05` | كفر وثمبنيل | صور | `thumbnail-video` | Hoss |
-| `R-06` | دافنشي/كاب كت | يبي يعدّل بيده | `davinci-video` | Hoss |
-| `R-07` | شاشة مقسومة | تسجيل شاشة + وجه | `split` | Hoss |
+| `R-06` | مراجعة منتج | تعليق صوتي فوق لقطات المنتج | `review-video` | Hoss |
+| `R-07` | كاب كت | يبي يعدّل بيده (capcut.md) | `video-ad-editor` | Hoss |
+| `R-08` | شاشة مقسومة | تسجيل شاشة + وجه | `split` | Hoss |
 
 ## E · التصدير والفحص
 _المقاسات، الفحص، التايملاين_
@@ -270,8 +271,7 @@ _المقاسات، الفحص، التايملاين_
 | `E-03` | الرندر | آخر خطوة | `reel.py render <work> --force` | Hoss |
 | `E-04` | نسخة 4:5 / 1:1 | فيد انستقرام/لينكدإن | `reel.py export <work> 4:5|1:1` | Hoss |
 | `E-05` | حلقة 16:9 كاملة | مصدر عرضي | `podcast-video` | Studio |
-| `E-06` | تايملاين دافنشي | تعديل يدوي | `davinci-video` | Studio |
-| `E-07` | مشروع كاب كت | تعديل يدوي | `davinci-video (40_capcut.py)` | Studio |
+| `E-07` | مشروع كاب كت | تعديل يدوي | `video-ad-editor (40_capcut.py · capcut.md)` | Studio |
 | `E-09` | بيانات الأصل (آيفون/HDR) | كل ناتج من فيديو آيفون/HDR — إلزامي | `تلقائي بـrender و export · Studio: reel.py finish - <الناتج> --src <الأصل> [--from --to]` | Hoss |
 | `E-08` | ورقة لقطات/سكوبات | شك بالإضاءة | `$STUDIO/scripts/25_scopes.py` | Studio |
 
@@ -295,59 +295,61 @@ _أساليب كاملة من سكيلز ثانية — تتنفّذ بأدوا�
 | `P-22` | شريط المتحدث + مسرح موشن (kevs) | شرح خطوات، أرقام، قوائم — الشدة 1 | `reel.py band <work> band.json` | band |
 | `P-23` | 11 أسلوب Novitckii | حسب نوع المحتوى | `reel.py style <work> <name> <spec.json>` | novitckii |
 | `P-24` | وصفات ghost-editor (18) | فيديو كامل بأسلوب جاهز متكامل | `python3 pro/ghost/recipes/<r>/<builder>.py --api` | ghost |
-| `P-05` | director | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/facecammaxxing/director.md` | إلهام |
-| `P-06` | effects | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/facecammaxxing/effects.md` | إلهام |
-| `P-07` | motion rules | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/facecammaxxing/motion-rules.md` | إلهام |
-| `P-08` | broll | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/broll.md` | إلهام |
-| `P-09` | cutout fx | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/cutout-fx.md` | إلهام |
-| `P-10` | caption news README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/caption-news-README.md` | إلهام |
-| `P-11` | caption news SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/caption-news-SYSTEM.md` | إلهام |
-| `P-12` | clean os README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/clean-os-README.md` | إلهام |
-| `P-13` | clean os SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/clean-os-SYSTEM.md` | إلهام |
-| `P-14` | data story README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/data-story-README.md` | إلهام |
-| `P-15` | data story SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/data-story-SYSTEM.md` | إلهام |
-| `P-16` | explainer vector README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/explainer-vector-README.md` | إلهام |
-| `P-17` | halftone dossier README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/halftone-dossier-README.md` | إلهام |
-| `P-18` | halftone dossier SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/halftone-dossier-SYSTEM.md` | إلهام |
-| `P-19` | hologram hud README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/hologram-hud-README.md` | إلهام |
-| `P-20` | hologram hud SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/hologram-hud-SYSTEM.md` | إلهام |
-| `P-21` | kinetic doc README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/kinetic-doc-README.md` | إلهام |
-| `P-22` | kinetic doc SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/kinetic-doc-SYSTEM.md` | إلهام |
-| `P-23` | news package README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/news-package-README.md` | إلهام |
-| `P-24` | news package SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/news-package-SYSTEM.md` | إلهام |
-| `P-25` | pov montage README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/pov-montage-README.md` | إلهام |
-| `P-26` | product page README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/product-page-README.md` | إلهام |
-| `P-27` | product page SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/product-page-SYSTEM.md` | إلهام |
-| `P-28` | result podcast README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/result-podcast-README.md` | إلهام |
-| `P-29` | result podcast SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/result-podcast-SYSTEM.md` | إلهام |
-| `P-30` | seoul list README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/seoul-list-README.md` | إلهام |
-| `P-31` | seoul list SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/seoul-list-SYSTEM.md` | إلهام |
-| `P-32` | stan style README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/stan-style-README.md` | إلهام |
-| `P-33` | stan style SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/stan-style-SYSTEM.md` | إلهام |
-| `P-34` | step deck README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/step-deck-README.md` | إلهام |
-| `P-35` | step deck SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/step-deck-SYSTEM.md` | إلهام |
-| `P-36` | swiss grid README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/swiss-grid-README.md` | إلهام |
-| `P-37` | swiss grid SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/swiss-grid-SYSTEM.md` | إلهام |
-| `P-38` | tactile paper README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/tactile-paper-README.md` | إلهام |
-| `P-39` | tactile paper SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/tactile-paper-SYSTEM.md` | إلهام |
-| `P-40` | telestrator README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/telestrator-README.md` | إلهام |
-| `P-41` | telestrator SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/telestrator-SYSTEM.md` | إلهام |
-| `P-42` | whiteboard README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/whiteboard-README.md` | إلهام |
-| `P-43` | whiteboard SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/whiteboard-SYSTEM.md` | إلهام |
-| `P-44` | reference study prompt | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/reference-study-prompt.md` | إلهام |
-| `P-45` | sound and memes | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/sound-and-memes.md` | إلهام |
-| `P-46` | styles | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/styles.md` | إلهام |
-| `P-47` | take selection | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/take-selection.md` | إلهام |
-| `P-48` | griffin talking head editor | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/griffin-talking-head-editor.md` | إلهام |
-| `P-49` | malenaaza video editor | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/malenaaza-video-editor.md` | إلهام |
-| `P-50` | behind the person | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/novitckii/behind-the-person.md` | إلهام |
-| `P-51` | explainer | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/novitckii/explainer.md` | إلهام |
-| `P-52` | orbit reel | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/novitckii/orbit-reel.md` | إلهام |
-| `P-53` | picture stack | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/novitckii/picture-stack.md` | إلهام |
-| `P-54` | ranking list | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/novitckii/ranking-list.md` | إلهام |
-| `P-55` | scene switch | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/novitckii/scene-switch.md` | إلهام |
-| `P-56` | shape shift | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/novitckii/shape-shift.md` | إلهام |
-| `P-57` | split screen | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/novitckii/split-screen.md` | إلهام |
-| `P-58` | storytelling | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/novitckii/storytelling.md` | إلهام |
-| `P-59` | trial reels | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/novitckii/trial-reels.md` | إلهام |
-| `P-60` | visual notes | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/novitckii/visual-notes.md` | إلهام |
+| `P-25` | مكتبة حركات majed (109) | داخل مشاهد video-ad-editor / motion-video | `studio/references/moves.md · studio/motion/moves/catalog.json (+ previews/)` | Studio |
+| `P-26` | ستايلات majed (19) | شكل المشاهد كامل | `studio/references/styles.md · studio/motion/styles/catalog.json` | Studio |
+| `P-07` | director | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/facecammaxxing/director.md` | إلهام |
+| `P-08` | effects | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/facecammaxxing/effects.md` | إلهام |
+| `P-09` | motion rules | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/facecammaxxing/motion-rules.md` | إلهام |
+| `P-10` | broll | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/broll.md` | إلهام |
+| `P-11` | cutout fx | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/cutout-fx.md` | إلهام |
+| `P-12` | caption news README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/caption-news-README.md` | إلهام |
+| `P-13` | caption news SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/caption-news-SYSTEM.md` | إلهام |
+| `P-14` | clean os README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/clean-os-README.md` | إلهام |
+| `P-15` | clean os SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/clean-os-SYSTEM.md` | إلهام |
+| `P-16` | data story README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/data-story-README.md` | إلهام |
+| `P-17` | data story SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/data-story-SYSTEM.md` | إلهام |
+| `P-18` | explainer vector README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/explainer-vector-README.md` | إلهام |
+| `P-19` | halftone dossier README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/halftone-dossier-README.md` | إلهام |
+| `P-20` | halftone dossier SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/halftone-dossier-SYSTEM.md` | إلهام |
+| `P-21` | hologram hud README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/hologram-hud-README.md` | إلهام |
+| `P-22` | hologram hud SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/hologram-hud-SYSTEM.md` | إلهام |
+| `P-23` | kinetic doc README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/kinetic-doc-README.md` | إلهام |
+| `P-24` | kinetic doc SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/kinetic-doc-SYSTEM.md` | إلهام |
+| `P-25` | news package README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/news-package-README.md` | إلهام |
+| `P-26` | news package SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/news-package-SYSTEM.md` | إلهام |
+| `P-27` | pov montage README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/pov-montage-README.md` | إلهام |
+| `P-28` | product page README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/product-page-README.md` | إلهام |
+| `P-29` | product page SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/product-page-SYSTEM.md` | إلهام |
+| `P-30` | result podcast README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/result-podcast-README.md` | إلهام |
+| `P-31` | result podcast SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/result-podcast-SYSTEM.md` | إلهام |
+| `P-32` | seoul list README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/seoul-list-README.md` | إلهام |
+| `P-33` | seoul list SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/seoul-list-SYSTEM.md` | إلهام |
+| `P-34` | stan style README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/stan-style-README.md` | إلهام |
+| `P-35` | stan style SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/stan-style-SYSTEM.md` | إلهام |
+| `P-36` | step deck README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/step-deck-README.md` | إلهام |
+| `P-37` | step deck SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/step-deck-SYSTEM.md` | إلهام |
+| `P-38` | swiss grid README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/swiss-grid-README.md` | إلهام |
+| `P-39` | swiss grid SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/swiss-grid-SYSTEM.md` | إلهام |
+| `P-40` | tactile paper README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/tactile-paper-README.md` | إلهام |
+| `P-41` | tactile paper SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/tactile-paper-SYSTEM.md` | إلهام |
+| `P-42` | telestrator README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/telestrator-README.md` | إلهام |
+| `P-43` | telestrator SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/telestrator-SYSTEM.md` | إلهام |
+| `P-44` | whiteboard README | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/whiteboard-README.md` | إلهام |
+| `P-45` | whiteboard SYSTEM | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/recipes/whiteboard-SYSTEM.md` | إلهام |
+| `P-46` | reference study prompt | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/reference-study-prompt.md` | إلهام |
+| `P-47` | sound and memes | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/sound-and-memes.md` | إلهام |
+| `P-48` | styles | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/styles.md` | إلهام |
+| `P-49` | take selection | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/ghost-editor/take-selection.md` | إلهام |
+| `P-50` | griffin talking head editor | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/griffin-talking-head-editor.md` | إلهام |
+| `P-51` | malenaaza video editor | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/malenaaza-video-editor.md` | إلهام |
+| `P-52` | behind the person | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/novitckii/behind-the-person.md` | إلهام |
+| `P-53` | explainer | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/novitckii/explainer.md` | إلهام |
+| `P-54` | orbit reel | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/novitckii/orbit-reel.md` | إلهام |
+| `P-55` | picture stack | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/novitckii/picture-stack.md` | إلهام |
+| `P-56` | ranking list | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/novitckii/ranking-list.md` | إلهام |
+| `P-57` | scene switch | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/novitckii/scene-switch.md` | إلهام |
+| `P-58` | shape shift | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/novitckii/shape-shift.md` | إلهام |
+| `P-59` | split screen | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/novitckii/split-screen.md` | إلهام |
+| `P-60` | storytelling | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/novitckii/storytelling.md` | إلهام |
+| `P-61` | trial reels | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/novitckii/trial-reels.md` | إلهام |
+| `P-62` | visual notes | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/novitckii/visual-notes.md` | إلهام |

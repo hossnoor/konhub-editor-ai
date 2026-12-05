@@ -12,7 +12,7 @@ plan.json:
   "src": "clean.mp4",               # فيديو مقصوص — الصوت منه أو من "audio" (نفس الزمن)
   "caps": "caps.json",              # اختياري: [{s,e,text}] أو قائمة كلمات [{w,s,e}] بزمن الفيديو
   "faceY": 0.36,                    # مركز الوجه (نسبة من الارتفاع) لقص الشريط
-  "font": null (Oswald/Luckiest Guy لللاتيني — عربي: KonhubBase/Lalezar), "accent": "#FF7A18" (ORANGE), "bg": "#30323A" (CHAR), "ink": "#FFFFFF",
+  "font": null (Cairo افتراضي — "latinFonts": "original" يرجّع Oswald/Luckiest Guy للاتيني), "accent": "#FF7A18" (ORANGE), "bg": "#30323A" (CHAR), "ink": "#FFFFFF",
   "beats": [
     {"t": 0.4, "end": 3.0, "kind": "title",   "text": "كيف تبدأ مشروعك", "sub": "بثلاث خطوات"},
     {"t": 3.2, "end": 6.0, "kind": "counter", "value": 1500000, "label": "ريال", "suffix": ""},
@@ -52,9 +52,9 @@ _ARX = __import__("re").compile("[\u0600-\u06FF]")
 
 
 def font_path(fam, weight=700):
-    if not fam or fam == "KonhubBase":
+    if not fam or fam == "Cairo":
         w = min((300, 400, 500, 700, 900), key=lambda x: abs(x - weight))
-        return os.path.join(FONTS, "arabic", f"base-{w}.ttf")
+        return os.path.join(FONTS, "arabic", f"cairo-{w}.ttf")
     try:
         import glob
         lib = json.load(open(os.path.join(FONTS, "fonts.json"), encoding="utf-8"))
@@ -63,21 +63,20 @@ def font_path(fam, weight=700):
         pick = next((p for p in files if "Bold" in p), files[0])
         return pick
     except Exception:
-        return font_path("KonhubBase", weight)
+        return font_path("Cairo", weight)
 
 
 _FC = {}
 def F(size, weight=700, role="ar", txt=""):
-    """kevs: AR=Oswald Bold للعناوين والبطاقات · CAP=Luckiest Guy للكابشن — والنص العربي: خط الخطة أو KonhubBase (عناوين) / Lalezar (كابشن)"""
+    """الافتراضي عربي: كل النص بـCairo (أو خط الخطة/الـGuideline) — الكابشن بوزن 900.
+    خطوط kevs الأصلية للاتيني (Oswald Bold للعناوين · Luckiest Guy للكابشن) بس لو "latinFonts": "original"."""
     arabic = bool(_ARX.search(txt or ""))
     k = (size, weight, role, arabic)
     if k not in _FC:
-        if not arabic:
+        if not arabic and PLAN.get("latinFonts") == "original":
             p = os.path.join(KEVF, "LuckiestGuy-Regular.ttf" if role == "cap" else "Oswald-Bold.ttf")
-        elif role == "cap" and not PLAN.get("font"):
-            p = font_path("Lalezar", 400)
         else:
-            p = font_path(PLAN.get("font"), weight)
+            p = font_path(PLAN.get("font"), 900 if role == "cap" else weight)
         f = ImageFont.truetype(p, size, layout_engine=ImageFont.Layout.RAQM)
         if "wght" in os.path.basename(p):
             try: f.set_variation_by_axes([weight])
@@ -264,7 +263,7 @@ def main():
         ImageDraw.Draw(frame).rounded_rectangle([BAND_X + 40, BAND_Y - 8, BAND_X + BAND_W - 40, BAND_Y - 2], 3, fill=ACC)
         c = next((c for c in caps if c["s"] - 0.02 <= t <= c["e"] + 0.04), None)
         if c:
-            txt = c["text"] if _ARX.search(c["text"]) else c["text"].upper()
+            txt = c["text"] if (_ARX.search(c["text"]) or PLAN.get("latinFonts") != "original") else c["text"].upper()
             sz = int(96 * (1.18 if c.get("hot") else 1.0) * (1.0 + 0.15 * max(0.0, 1 - (t - c["s"]) / 0.12)))
             f = F(sz, 400, "cap", txt); d = ImageDraw.Draw(frame)
             d.text((540, BAND_Y - 18), txt, font=f, fill=ACC if c.get("hot") else INKC, anchor="ms", stroke_width=7, stroke_fill=(0, 0, 0, 255))

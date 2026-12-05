@@ -1,9 +1,9 @@
 [
  {
-  "family": "KonhubBase",
-  "files": "base-*.ttf",
-  "style": "Cairo (static 300/400/500/700/900) — the default UI/caption font",
-  "use": "default for captions, titles and motion",
+  "family": "Cairo",
+  "files": "cairo-*.ttf",
+  "style": "Cairo — الخط الافتراضي (ثابت 300/400/500/700/900، عربي + لاتيني)",
+  "use": "الافتراضي لكل شي: كابشن، عناوين، موشن",
   "license": "SIL OFL 1.1 (OFL-base.txt)"
  },
  {
@@ -14,13 +14,6 @@
   "license": "Thmanyah license — free incl. commercial use, but the files may NOT be redistributed. Download from the official page (thmanyah.com); setup.sh copies an installed copy into fonts/arabic as th-<weight>.otf",
   "optional": true,
   "install": "https://thmanyah.com"
- },
- {
-  "family": "Cairo",
-  "files": "Cairo[slnt,wght].ttf",
-  "style": "sans",
-  "use": "كابشن ونصوص عامة — واضح وعصري",
-  "license": "OFL"
  },
  {
   "family": "Tajawal",

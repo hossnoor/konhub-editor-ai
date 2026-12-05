@@ -920,7 +920,9 @@ const capHtml = chest ? chest.html : cap.style === "none" || edit || tpl ? "" : 
 }).join("\n      ");
 
 const cyr = /[\u0400-\u04FF]/.test(JSON.stringify(spec.beats || []) + words.map((w) => w.word).join(" "));
-const UI_FONT = brand.font || (cyr ? "Inter" : "Geist");
+// Konhub: العربي افتراضي — نص عربي ← Cairo + اتجاه RTL (الخطوط الأصلية تبقى للاتيني/السيريلي)
+const arab = /[\u0600-\u06FF]/.test(JSON.stringify(spec.beats || []) + words.map((w) => w.word).join(" "));
+const UI_FONT = brand.font || (arab ? "Cairo" : cyr ? "Inter" : "Geist");
 const capCss = cap.style === "mini"
   ? `.cap-group { font-family: '${cap.font ?? UI_FONT}', ${UI_FONT}, system-ui, sans-serif; font-size: ${cap.size ?? 40}px; font-weight: ${cap.weight ?? 800}; color: #fff; letter-spacing: ${cap.tracking ?? "1px"}; ${cap.upper ? "text-transform: uppercase;" : ""} ${cap.stroke ? `-webkit-text-stroke: ${cap.stroke}px rgba(0,0,0,.85); paint-order: stroke fill;` : ""} text-shadow: 0 2px 10px rgba(0,0,0,.7), 0 1px 2px rgba(0,0,0,.8); max-width: 940px; }`
   : cap.style === "clean"
@@ -964,7 +966,7 @@ const fxHtml = fxSpecs.map((o, i) => shaderLayerHtml({ id: `look-fx${i}`, z: o.o
 const shaderScript = fxSpecs.length || motionCtx.usesShaders ? installShaderRuntime(proj) : "";
 
 const html = `<!doctype html>
-<html lang="en">
+<html lang="${arab ? "ar" : "en"}"${arab ? ' dir="rtl"' : ""}>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=${W}, height=${H}" />
@@ -972,6 +974,8 @@ const html = `<!doctype html>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
 <style>
   @font-face { font-family: Geist; src: url(assets/fonts/geist-latin.woff2) format("woff2"); font-weight: 100 900; }
+  ${[300, 400, 500, 700, 900].map((w) => `@font-face { font-family: Cairo; src: url(assets/fonts/cairo-${w}.ttf) format("truetype"); font-weight: ${w}; }`).join("\n  ")}
+  ${arab ? `@font-face { font-family: KonhubAr; src: url(assets/fonts/cairo-700.ttf) format("truetype"); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; } body, body * { letter-spacing: 0 !important; }` : ""}
   @font-face { font-family: GeistMono; src: url(assets/fonts/geist-mono-latin.woff2) format("woff2"); }
   @font-face { font-family: Inter; src: url(assets/fonts/inter-cyrillic.woff2) format("woff2"); font-weight: 100 900; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
   @font-face { font-family: Inter; src: url(assets/fonts/inter-latin.woff2) format("woff2"); font-weight: 100 900; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }

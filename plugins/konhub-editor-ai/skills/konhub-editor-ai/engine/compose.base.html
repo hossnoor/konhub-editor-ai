@@ -1,5 +1,5 @@
 <!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8">
-<style>@font-face{font-family:'KonhubBase';font-weight:300;src:url(fonts/base-300.ttf) format('truetype');}@font-face{font-family:'KonhubBase';font-weight:400;src:url(fonts/base-400.ttf) format('truetype');}@font-face{font-family:'KonhubBase';font-weight:500;src:url(fonts/base-500.ttf) format('truetype');}@font-face{font-family:'KonhubBase';font-weight:600;src:url(fonts/base-500.ttf) format('truetype');}@font-face{font-family:'KonhubBase';font-weight:700;src:url(fonts/base-700.ttf) format('truetype');}@font-face{font-family:'KonhubBase';font-weight:800;src:url(fonts/base-700.ttf) format('truetype');}@font-face{font-family:'KonhubBase';font-weight:900;src:url(fonts/base-900.ttf) format('truetype');}</style>
+<style>@font-face{font-family:'Cairo';font-weight:300;src:url(fonts/cairo-300.ttf) format('truetype');}@font-face{font-family:'Cairo';font-weight:400;src:url(fonts/cairo-400.ttf) format('truetype');}@font-face{font-family:'Cairo';font-weight:500;src:url(fonts/cairo-500.ttf) format('truetype');}@font-face{font-family:'Cairo';font-weight:600;src:url(fonts/cairo-500.ttf) format('truetype');}@font-face{font-family:'Cairo';font-weight:700;src:url(fonts/cairo-700.ttf) format('truetype');}@font-face{font-family:'Cairo';font-weight:800;src:url(fonts/cairo-700.ttf) format('truetype');}@font-face{font-family:'Cairo';font-weight:900;src:url(fonts/cairo-900.ttf) format('truetype');}</style>
 <style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body>
 <canvas id="cv" width="1080" height="1920"></canvas>
 <img id="LOGO" src="logo.png"><img id="VF"><img id="PRS"><img id="CVR">
@@ -8,7 +8,7 @@ const C=document.getElementById('cv'),X=C.getContext('2d');
 const LOGO=document.getElementById('LOGO'), VF=document.getElementById('VF');
 const W=1080,H=1920; let WHITE='#FFFFFF';
 /* ── الألوان والخط تجي من theme.json — لا تكتب لوناً ثابتاً هني ── */
-let BG='#F3EFEA',INK='#1F1F1D',ACC='#D97757',CLAY='#BD5D3A',MUT='#8A847A',ACC2=null,FONT='KonhubBase',CAPBG=null,CAPINK='#FFFFFF',HANDLE='@handle';
+let BG='#F3EFEA',INK='#1F1F1D',ACC='#D97757',CLAY='#BD5D3A',MUT='#8A847A',ACC2=null,FONT='Cairo',CAPBG=null,CAPINK='#FFFFFF',HANDLE='@handle';
 let CARD_TOP=null, CARD_ZOOM=1;   /* studio.json ← cardTop (23_headcrop.py) · theme.json ← cardZoom */
 let CUTOUT_H=900;
 let FACE_ANCH=0.30;   /* أين يقع وجه المتحدث داخل كرت الفيديو: 0 = فوق · 1 = تحت (theme.json ← faceAnchor) */

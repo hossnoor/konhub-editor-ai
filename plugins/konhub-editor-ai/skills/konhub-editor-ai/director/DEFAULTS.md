@@ -23,7 +23,8 @@
 ## قيم تقنية بالمحرّك (تتغيّر من الـGuideline أو reel.json)
 | | القيمة الافتراضية بالكود | وين تتغيّر |
 |---|---|---|
-| الخط | `KonhubBase` (Cairo، OFL) — مكتبة 41 خط بـ`fonts/` | `theme.json ← font` |
+| اللغة | **عربي** (التفريغ، الاتجاه RTL، النصوص الافتراضية) | الطلب / الـGuideline |
+| الخط | **Cairo** لكل المحركات (عربي ولاتيني) — مكتبة 40 خط بـ`fonts/` · خطوط السكل الأصلية للاتيني بالطلب (`latinFonts: "original"`) | `theme.json ← font` · الـGuideline |
 | الكابشن | `card` (ستايل المحرّك الأصلي) — 11 ستايل متاح | `reel.json ← caption.style` |
 | الألوان | ألوان المحرّك، أو `palette` من الفيديو | `reel.json ← colors` · `palette --pick N` |
 | علو المؤثرات | `sfxGain` 1.0 (مستويات كل حدث بـ`engine/sfx/semantic.json`) | `reel.json ← sfxGain` |

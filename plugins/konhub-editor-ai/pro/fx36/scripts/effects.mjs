@@ -160,8 +160,8 @@ function buildProps(effect, prep, cut, opt) {
     face: prep.face,
     accent: pick("accent") ?? "#ff2d87",
     grade: pick("grade") ?? "warm",
-    name: pick("name") ?? "Ton nom",
-    handle: pick("handle") ?? "@toncompte",
+    name: pick("name") ?? "اسمك",
+    handle: pick("handle") ?? "@حسابك",
   };
   for (const k of ["headline", "title", "word", "comment", "kicker", "followers", "notes", "steps", "chart"]) {
     const v = pick(k);
@@ -177,13 +177,13 @@ async function bundleFor(job) {
   // Hoss: الخطوط (ثمانية + خط المكتبة) داخل مجلد الشغل، والخط المختار --font أو HOSS_FONT
   const FD = path.join(job, "fonts"); fs.mkdirSync(FD, { recursive: true });
   const LIB = path.join(ROOT, "..", "..", "fonts"); let choice = { family: "", files: [] };
-  for (const n of fs.readdirSync(path.join(LIB, "arabic"))) if (/^base-\d+\.ttf$/.test(n)) fs.copyFileSync(path.join(LIB, "arabic", n), path.join(FD, n));
+  for (const n of fs.readdirSync(path.join(LIB, "arabic"))) if (/^cairo-\d+\.ttf$/.test(n)) fs.copyFileSync(path.join(LIB, "arabic", n), path.join(FD, n));
   const fam = process.env.HOSS_FONT;
-  if (fam && fam !== "KonhubBase") { try { const lib = JSON.parse(fs.readFileSync(path.join(LIB, "fonts.json"), "utf8")); const f = lib.find((x) => x.family.toLowerCase() === fam.toLowerCase());
+  if (fam && fam !== "Cairo") { try { const lib = JSON.parse(fs.readFileSync(path.join(LIB, "fonts.json"), "utf8")); const f = lib.find((x) => x.family.toLowerCase() === fam.toLowerCase());
     if (f) { const rx = new RegExp("^" + f.files.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$");
       choice = { family: f.family, files: fs.readdirSync(path.join(LIB, "arabic")).filter((n) => rx.test(n)).map((n) => { const s2 = n.replace(/[\[\],]/g, "_"); fs.copyFileSync(path.join(LIB, "arabic", n), path.join(FD, s2));
         return { file: s2, weight: /wght/.test(n) ? "100 900" : (([["Black", "900"], ["ExtraBold", "800"], ["Bold", "700"], ["Medium", "500"], ["Light", "300"]].find(([k]) => n.includes(k)) || [0, "400"])[1]) }; }) }; } } catch (e) {} }
-  fs.writeFileSync(path.join(ROOT, "src", "fontchoice.generated.ts"), "export const CHOICE: { family: string; files: { file: string; weight: string }[] } = " + JSON.stringify(choice) + ";\nexport const OFFLINE = " + (process.env.HOSS_OFFLINE_FONTS === "1") + ";\n");
+  fs.writeFileSync(path.join(ROOT, "src", "fontchoice.generated.ts"), "export const CHOICE: { family: string; files: { file: string; weight: string }[] } = " + JSON.stringify(choice) + ";\nexport const ORIGINAL = " + (process.env.HOSS_LATIN_FONTS === "original") + ";\n");
   return bundle({ entryPoint: path.join(ROOT, "src/index.tsx"), publicDir: job, onProgress: () => {} });
 }
 

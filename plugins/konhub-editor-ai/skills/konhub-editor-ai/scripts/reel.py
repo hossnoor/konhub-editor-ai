@@ -427,7 +427,7 @@ def cmd_palette(w, args):
         o.update({"ink": "#FFFFFF", "mut": "#A7A7A7", "clay": o["acc"]})
         o["capInk"] = o.get("capInk") or (_ink_for(o["cap"]) if o["cap"] != "outline" else "#FFFFFF")
         th = J(w, "theme.json", {}) or {}
-        th.update({"font": "KonhubBase", "handle": " ", "logo": "logo.png", "grade": False, "badgeUntil": 0, "hookZoom": 0, "grid": False,
+        th.update({"font": "Cairo", "handle": " ", "logo": "logo.png", "grade": False, "badgeUntil": 0, "hookZoom": 0, "grid": False,
                    "capStyle": "card", "sdr": o})
         conv = _hlg if hdr else (lambda x: x)
         for k in ("bg", "ink", "acc", "clay", "mut"): th[k] = conv(o[k])
@@ -1078,13 +1078,13 @@ def _apply_font(w):
     """theme.json ← font (أي خط من المكتبة: Cairo · Tajawal · Almarai · Lalezar …) ← ينسخ ملفاته ويحقن @font-face بـcompose.html"""
     import glob as _g
     th = J(w, "theme.json", {}) or {}; fam = th.get("font")
-    if not fam or fam == "KonhubBase": return
+    if not fam or fam == "Cairo": return
     root, lib = _fonts_lib(); f = next((x for x in lib if x["family"].lower() == fam.lower()), None)
     if not f: print(f"⚠️ الخط «{fam}» مو بالمكتبة (fonts/fonts.json) — يبقى ثمانية"); return
     pat = f["files"] if "*" in f["files"] else _g.escape(f["files"]); files = sorted(_g.glob(os.path.join(root, "arabic", pat)))
     if not files:
-        print(f"⚠️ الخط «{fam}» مو مثبّت ({f.get('install') or 'fonts/arabic'}) — يرجع للخط الافتراضي KonhubBase")
-        th["font"] = "KonhubBase"; WJ(w, "theme.json", th); return
+        print(f"⚠️ الخط «{fam}» مو مثبّت ({f.get('install') or 'fonts/arabic'}) — يرجع للخط الافتراضي Cairo")
+        th["font"] = "Cairo"; WJ(w, "theme.json", th); return
     os.makedirs(os.path.join(w, "fonts"), exist_ok=True); faces = []
     for fp in files:
         nm = os.path.basename(fp).replace("[", "_").replace("]", "_").replace(",", "_"); shutil.copy(fp, os.path.join(w, "fonts", nm))
@@ -1140,7 +1140,7 @@ def _apply_guideline(w):
     if "sfxGain" in e and "sfxGain" not in reel: reel["sfxGain"] = e["sfxGain"]; ch = True
     if e.get("colors") and not reel.get("colors"): reel["colors"] = e["colors"]; ch = True
     if ch: WJ(w, "reel.json", reel)
-    if e.get("font") and th.get("font") in (None, "KonhubBase") and not th.get("_fontLocked"):
+    if e.get("font") and th.get("font") in (None, "Cairo") and not th.get("_fontLocked"):
         th["font"] = e["font"]; WJ(w, "theme.json", th)
     print("📘 Guideline: " + " · ".join(f"{k}={v}" for k, v in e.items() if k != "notes"))
 

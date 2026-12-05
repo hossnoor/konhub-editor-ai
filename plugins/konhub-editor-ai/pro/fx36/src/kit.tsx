@@ -1,24 +1,26 @@
 import React from "react";
 import { Img, OffthreadVideo, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-// الخطوط الأصلية لـDryxio (Anton · Lora · Inter · JetBrains Mono · Caveat) كما هي + احتياطي عربي للحروف العربية.
-// بدون نت (HOSS_OFFLINE_FONTS=1) الأصلية ما تنحمّل والعربي يغطي.
+// الافتراضي عربي: كل النصوص بخط Cairo (أو خط الـGuideline بـHOSS_FONT).
+// خطوط Dryxio الأصلية (Anton · Lora · Inter · JetBrains Mono · Caveat) للاتيني بس لو HOSS_LATIN_FONTS=original (تحتاج نت).
 import { loadFont as loadAnton } from "@remotion/google-fonts/Anton";
 import { loadFont as loadLora } from "@remotion/google-fonts/Lora";
 import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
 import { loadFont as loadMono } from "@remotion/google-fonts/JetBrainsMono";
 import { loadFont as loadCaveat } from "@remotion/google-fonts/Caveat";
 import { loadFont } from "@remotion/fonts";
-import { CHOICE, OFFLINE } from "./fontchoice.generated";
+import { CHOICE, ORIGINAL } from "./fontchoice.generated";
 
-for (const [w, f] of [["300", "base-300"], ["400", "base-400"], ["500", "base-500"], ["600", "base-500"], ["700", "base-700"], ["800", "base-900"], ["900", "base-900"]]) loadFont({ family: "KonhubBase", url: staticFile(`fonts/${f}.ttf`), weight: w, format: "truetype" });
+for (const [w, f] of [["300", "cairo-300"], ["400", "cairo-400"], ["500", "cairo-500"], ["600", "cairo-500"], ["700", "cairo-700"], ["800", "cairo-900"], ["900", "cairo-900"]]) loadFont({ family: "Cairo", url: staticFile(`fonts/${f}.ttf`), weight: w, format: "truetype" });
 for (const f of CHOICE.files) loadFont({ family: CHOICE.family, url: staticFile(`fonts/${f.file}`), weight: f.weight, format: "truetype" });
-const AR = (CHOICE.family ? `'${CHOICE.family}', ` : "") + "KonhubBase, system-ui, sans-serif";
-const st = (fam: string | null) => (fam ? `${fam}, ${AR}` : AR);
-export const anton = st(OFFLINE ? null : loadAnton("normal", { weights: ["400"], subsets: ["latin", "latin-ext"] }).fontFamily);
-export const lora = st(OFFLINE ? null : loadLora("italic", { weights: ["500", "600"], subsets: ["latin", "latin-ext"] }).fontFamily);
-export const inter = st(OFFLINE ? null : loadInter("normal", { weights: ["400", "600", "700", "800", "900"], subsets: ["latin", "latin-ext"] }).fontFamily);
-export const mono = st(OFFLINE ? null : loadMono("normal", { weights: ["400", "700"], subsets: ["latin", "latin-ext"] }).fontFamily);
-export const hand = st(OFFLINE ? null : loadCaveat("normal", { weights: ["700"], subsets: ["latin", "latin-ext"] }).fontFamily);
+loadFont({ family: "CairoDisplay", url: staticFile("fonts/cairo-900.ttf"), weight: "100 900", format: "truetype" });   // بديل Anton (عناوين ثقيلة)
+const AR = (CHOICE.family ? `'${CHOICE.family}', ` : "") + "Cairo, system-ui, sans-serif";
+const ARD = (CHOICE.family ? `'${CHOICE.family}', ` : "") + "CairoDisplay, Cairo, system-ui, sans-serif";
+const st = (fam: string | null, d = false) => (fam ? `${fam}, ${d ? ARD : AR}` : d ? ARD : AR);
+export const anton = st(!ORIGINAL ? null : loadAnton("normal", { weights: ["400"], subsets: ["latin", "latin-ext"] }).fontFamily, true);
+export const lora = st(!ORIGINAL ? null : loadLora("italic", { weights: ["500", "600"], subsets: ["latin", "latin-ext"] }).fontFamily);
+export const inter = st(!ORIGINAL ? null : loadInter("normal", { weights: ["400", "600", "700", "800", "900"], subsets: ["latin", "latin-ext"] }).fontFamily);
+export const mono = st(!ORIGINAL ? null : loadMono("normal", { weights: ["400", "700"], subsets: ["latin", "latin-ext"] }).fontFamily);
+export const hand = st(!ORIGINAL ? null : loadCaveat("normal", { weights: ["700"], subsets: ["latin", "latin-ext"] }).fontFamily);
 
 export const W = 1080;
 export const H = 1920;
@@ -63,8 +65,8 @@ export const defaultProps: FxProps = {
   face: { x: 0.5, y: 0.33, size: 0.32, top: 0.18 },
   accent: "#ff2d87",
   grade: "warm",
-  name: "Ton nom",
-  handle: "@toncompte",
+  name: "اسمك",
+  handle: "@حسابك",
 };
 
 const Ctx = React.createContext<FxProps>(defaultProps);

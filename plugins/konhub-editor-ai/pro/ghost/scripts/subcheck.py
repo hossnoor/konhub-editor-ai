@@ -23,7 +23,7 @@ def norm(t): return re.sub(r"[^а-яёa-z0-9 ]", "", t.lower().replace("ё", "е
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("plan", help="project dir (build/plan.json) or a plan.json"); ap.add_argument("pieces", nargs="*", type=int)
-    ap.add_argument("--audio"); ap.add_argument("--words"); ap.add_argument("--lang", default="ru")
+    ap.add_argument("--audio"); ap.add_argument("--words"); ap.add_argument("--lang", default="ar")
     ap.add_argument("--mlx-model", default=transcribe.MLX_MODEL)
     A = ap.parse_args()
     transcribe.ensure_mlx(__file__)

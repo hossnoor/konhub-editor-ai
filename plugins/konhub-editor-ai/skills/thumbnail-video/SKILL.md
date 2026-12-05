@@ -8,7 +8,7 @@ description: يصمم كفر الريل (أول فريم بالفيديو، كل
 **المحرّك مشترك** مع سكل الريل. كل `scripts/` و`references/` من هني:
 `${CLAUDE_SKILL_DIR}/../../studio`
 
-**اقرأ أول شي:** `references/thumbnails.md` — الأحجام الدنيا ومصادرها. الشبكة تصغّر الكفر لـ12٪، فاللي تحت الحد ما ينقرا.
+**أول شي:** نفّذ «Step -1 — Model suggestion» من `references/start.md` (سطرين، مرة بالجلسة، بلا إيقاف الشغل). بعدها اقرأ `references/thumbnails.md` — الأحجام الدنيا ومصادرها. الشبكة تصغّر الكفر لـ12٪، فاللي تحت الحد ما ينقرا.
 
 ## قبل ما تبدأ — سؤال واحد
 **«آخذ صورتك من الفيديو، ولا عندك صور تعطيني؟»**
@@ -53,7 +53,7 @@ python3 scripts/34_phone_preview.py <work>/thumb_A_1280.jpg --youtube
 ## 🧩 داخل Konhub Editor AI (إضافة — ما تغيّر أسلوب السكل فوق)
 - **المحرّك:** ملفات majed-video كاملة بـ`${CLAUDE_SKILL_DIR}/../../studio` — أي `scripts/` أو `references/` أو `motion/` فوق = `$STUDIO/...` (`STUDIO=${CLAUDE_SKILL_DIR}/../../studio`).
 - **الـGuideline أولاً:** `python3 ${CLAUDE_SKILL_DIR}/../konhub-editor-ai/scripts/guideline.py show` — لو عند المستخدم Guideline، أجوبة الذوق والهوية (خطوة 0.5 و1 من `start.md`) تجي منه وما تنسأل. ما فيه؟ نفّذ التعارف مثل ما هو، واحفظ الأجوبة بـ`guideline.py init` (← `konhub-editor-ai/director/GUIDELINE.md`). قواعد الـGuideline تغلب الافتراضيات اللي فوق، وطلب المستخدم يغلب الكل.
-- **العربي:** النص يمين لليسار بكل الرسوم والمؤثرات، والأرقام والأسماء بالضبط.
+- **العربي افتراضي:** اللغة عربي، النص يمين لليسار بكل الرسوم والمؤثرات، والخط الافتراضي **Cairo** (إلا لو الـGuideline أو الطلب حدد غيره)، والأرقام والأسماء بالضبط.
 - **إصلاحات Konhub (جودة، مو ذوق):**
   - مصدر HDR (آيفون): المحرّك يحوّل لـSDR على الماك — بعد التصدير `python3 ${CLAUDE_SKILL_DIR}/../konhub-editor-ai/scripts/reel.py finish - <الناتج> --src <الأصل>` يرجّع بيانات أبل وDolby Vision وamve. ناتج SDR من أصل HDR بدون سبب = راجعه قبل التسليم.
   - قبل التسليم: المراجع الداخلي (`konhub-editor-ai/scripts/review.py pack <work>` ← وكيل `konhub-editor-ai:hoss-reviewer`) يفحص على قواعد هالسكل + الـGuideline.

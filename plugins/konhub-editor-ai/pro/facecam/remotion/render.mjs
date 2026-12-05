@@ -88,7 +88,7 @@ for (const f of fs.readdirSync(path.join(here, '..', 'fonts'))) fs.copyFileSync(
 // Hoss: خط من المكتبة (أول خطة فيها "font")
 { let fam = null; try { fam = JSON.parse(fs.readFileSync(path.resolve(String(args.plan).split(',')[0]), 'utf8')).font; } catch (e) {}
   let choice = { family: '', files: [] };
-  if (fam && fam !== 'KonhubBase') {
+  if (fam && fam !== 'Cairo') {
     const libRoot = path.join(here, '..', '..', '..', 'fonts'); let lib = [];
     try { lib = JSON.parse(fs.readFileSync(path.join(libRoot, 'fonts.json'), 'utf8')); } catch (e) {}
     const f = lib.find((x) => x.family.toLowerCase() === String(fam).toLowerCase());
@@ -101,7 +101,7 @@ for (const f of fs.readdirSync(path.join(here, '..', 'fonts'))) fs.copyFileSync(
         return { file: safe, weight: wt }; }) };
     } else console.log('font not in library: ' + fam);
   }
-  fs.writeFileSync(path.join(here, 'src', 'lib', 'fontchoice.generated.ts'), 'export const CHOICE: { family: string; files: { file: string; weight: string }[] } = ' + JSON.stringify(choice) + ';\nexport const OFFLINE = ' + (process.env.HOSS_OFFLINE_FONTS === '1') + ';\n');
+  fs.writeFileSync(path.join(here, 'src', 'lib', 'fontchoice.generated.ts'), 'export const CHOICE: { family: string; files: { file: string; weight: string }[] } = ' + JSON.stringify(choice) + ';\nexport const ORIGINAL = ' + (process.env.HOSS_LATIN_FONTS === 'original' || (() => { try { return JSON.parse(fs.readFileSync(path.resolve(String(args.plan).split(',')[0]), 'utf8')).latinFonts === 'original'; } catch (e) { return false; } })()) + ';\n');
 }
 const serveUrl = await bundle({ entryPoint: path.join(here, 'src/index.ts'), publicDir: job, onProgress: () => {} });
 console.log(secs());

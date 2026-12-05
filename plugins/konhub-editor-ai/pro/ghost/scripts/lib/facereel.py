@@ -507,7 +507,7 @@ class Reel:
   tl.fromTo(P, {{u: 0}}, {{u: 1, duration: {self.T}, ease: "none", onUpdate: paint, immediateRender: false}}, 0); }})();""")
 
     def write_page(self, css, body, fonts, lang=None):
-        lang = lang or ("ru" if self.RU else "en")
+        lang = lang or ("ru" if self.RU else ("ar" if sum(1 for x in self.words if re.search("[\u0600-\u06FF]", x["raw"])) * 2 > len(self.words) else "en"))
         html = f"""<!doctype html>
 <html lang="{lang}"><head><meta charset="utf-8">
 <script src="{GSAP}"></script>
