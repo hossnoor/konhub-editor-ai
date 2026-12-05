@@ -1,0 +1,34 @@
+name: "🐞 مشكلة / خطأ"
+description: شي ما اشتغل، أو طلع غلط بالفيديو
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "شكراً! كل تفصيلة تساعدنا نصلّحها أسرع. **لا ترفع فيديوهات فيها معلومات خاصة.**"
+  - type: dropdown
+    id: route
+    attributes:
+      label: المسار / السكل
+      options: [كلام للكاميرا (Hoss), video-ad-editor, podcast-video, montage-video, motion-video, thumbnail-video, review-video, facecammaxxing (Pro), 36 مؤثر (Dryxio), شريط kevs, أساليب Novitckii, ghost-editor, التثبيت/الإعداد, الـGuideline, ما أدري]
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: وش صار؟
+      description: وش طلبت، ووش طلع، ووش كنت متوقع
+    validations: { required: true }
+  - type: textarea
+    id: log
+    attributes:
+      label: رسالة الخطأ (لو فيه)
+      render: shell
+  - type: input
+    id: env
+    attributes:
+      label: الجهاز والتطبيق
+      placeholder: "مثال: ماك M2 · Claude Code — أو جوال · تطبيق Claude"
+  - type: input
+    id: version
+    attributes:
+      label: الإصدار
+      placeholder: "1.0.0"

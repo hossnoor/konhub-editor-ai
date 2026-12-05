@@ -1,0 +1,15 @@
+name: "💡 اقتراح / ميزة"
+description: فكرة تخلي الأداة أقوى
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: الفكرة
+      description: وش تبي الأداة تسوي؟ وليش تفيدك؟
+    validations: { required: true }
+  - type: textarea
+    id: example
+    attributes:
+      label: مثال أو مرجع
+      description: رابط فيديو/ريل يوضّح اللي تقصده (اختياري)

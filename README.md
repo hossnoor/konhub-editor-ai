@@ -3,6 +3,9 @@
 مخرج ومونتير فيديو بالذكاء الاصطناعي، عربي أولاً، لكل أنواع الفيديو — يشتغل كبلاقن لـ Claude (Claude Code و Claude app).
 An Arabic-first AI video director and editor for every kind of video, packaged as a Claude plugin.
 
+🌐 **الموقع:** https://hossnoor.github.io/konhub-editor-ai/ — نبذة، الأساليب، والكتالوج الكامل (حركات، قوالب، مؤثرات، كابشن، أصوات، خطوط).
+💬 **ملاحظات:** [مشكلة](https://github.com/hossnoor/konhub-editor-ai/issues/new?template=bug.yml) · [اقتراح](https://github.com/hossnoor/konhub-editor-ai/issues/new?template=idea.yml) · [طلب أسلوب](https://github.com/hossnoor/konhub-editor-ai/issues/new?template=style.yml)
+
 ## التثبيت · Install
 
 ```

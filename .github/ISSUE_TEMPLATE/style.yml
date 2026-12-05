@@ -1,0 +1,20 @@
+name: "🎨 طلب أسلوب أو قالب موشن"
+description: أسلوب مونتاج، حركة، مؤثر أو سكل تبيها تنضاف
+labels: ["style-request"]
+body:
+  - type: input
+    id: ref
+    attributes:
+      label: رابط المرجع
+      description: ريل/فيديو فيه الأسلوب، أو رابط السكل (مفتوحة المصدر)
+    validations: { required: true }
+  - type: textarea
+    id: desc
+    attributes:
+      label: وش يعجبك فيه بالضبط؟
+    validations: { required: true }
+  - type: dropdown
+    id: type
+    attributes:
+      label: النوع
+      options: [كلام للكاميرا, بودكاست, مونتاج على الإيقاع, موشن بلا تصوير, كابشن, مؤثر صوتي, كفر/ثمبنيل, ثاني]

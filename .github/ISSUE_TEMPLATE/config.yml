@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 💬 أسئلة ونقاش
+    url: https://github.com/hossnoor/konhub-editor-ai/discussions
+    about: سؤال عن الاستخدام، شارك شغلك، أو نقاش عام
+  - name: 🌐 موقع الأداة
+    url: https://hossnoor.github.io/konhub-editor-ai/
+    about: كل شي عن الأداة والأساليب والكتالوج
