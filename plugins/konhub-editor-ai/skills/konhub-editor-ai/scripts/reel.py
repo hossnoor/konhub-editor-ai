@@ -924,7 +924,7 @@ def cmd_export(w, args):
     reel = J(w, "reel.json", {}) or {}; src = args[1] if len(args) > 1 else os.path.join(w, f"{reel.get('name') or 'reel'}.mp4")
     if not os.path.exists(src): sys.exit(f"❌ ما لقيت {src} — render أول")
     fmt = args[0] if args else "4:5"; crops = {"4:5": (1080, 1350, 285), "1:1": (1080, 1080, 420)}
-    if fmt not in crops: sys.exit("المقاسات: 4:5 · 1:1  (للعرض 16:9 من فيديو عرضي ← hoss-podcast «الحلقة كاملة بالعرض»)")
+    if fmt not in crops: sys.exit("المقاسات: 4:5 · 1:1  (للعرض 16:9 من فيديو عرضي ← podcast-video «الحلقة كاملة بالعرض»)")
     cw, ch, y = crops[fmt]
     st = json.loads(out(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name,color_transfer,color_primaries,color_space", "-of", "json", src]))["streams"][0]
     hdr = st.get("color_transfer") in ("arib-std-b67", "smpte2084")

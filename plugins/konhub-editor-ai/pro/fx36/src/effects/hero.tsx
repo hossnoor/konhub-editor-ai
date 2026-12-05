@@ -21,7 +21,7 @@ export const GlassWidgets: React.FC = () => {
     <div style={{ ...fill, overflow: "hidden" }}>
       <Cam />
       <Glass x={40} y={70} w={290} h={330} k={k(0)}>
-        <div style={{ fontSize: 26, opacity: 0.85 }}>Hoss</div>
+        <div style={{ fontSize: 26, opacity: 0.85 }}>Claude</div>
         <div style={{ fontSize: 150, fontWeight: 800, lineHeight: 1, marginTop: 6 }}>36</div>
         <div style={{ fontSize: 28, lineHeight: 1.15, marginTop: 8, opacity: 0.9 }}>
           مؤثر
@@ -90,7 +90,7 @@ export const GlassWidgets: React.FC = () => {
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 1700, display: "flex", justifyContent: "center", opacity: op(k(7)) }}>
         <span style={{ padding: "16px 34px", borderRadius: 999, background: "rgba(40,30,25,0.45)", backdropFilter: "blur(14px)", border: "2px solid rgba(255,255,255,0.4)", color: "#fff", fontFamily: inter, fontSize: 38, fontWeight: 600 }}>
-          مونتاج <span style={{ color: "#ffb08f", fontWeight: 800 }}>Hoss</span>
+          مونتاج <span style={{ color: "#ffb08f", fontWeight: 800 }}>Claude</span>
         </span>
       </div>
     </div>
@@ -112,7 +112,7 @@ export const Documentary: React.FC = () => {
   const ghost = (p.word ?? "كل يوم").toUpperCase().split(" ");
   return (
     <div style={{ ...fill, overflow: "hidden", background: "radial-gradient(90% 60% at 40% 45%, #4a0f33 0%, #22071a 55%, #0e0309 100%)" }}>
-      <div style={{ position: "absolute", left: 50, top: 110, right: 50, fontFamily: inter, fontWeight: 700, fontSize: 26, letterSpacing: 4, color: "#f4d9e6" }}>{p.kicker ?? "عدد خاص · مونتاج Hoss"}</div>
+      <div style={{ position: "absolute", left: 50, top: 110, right: 50, fontFamily: inter, fontWeight: 700, fontSize: 26, letterSpacing: 4, color: "#f4d9e6" }}>{p.kicker ?? "عدد خاص · مونتاج Claude"}</div>
       <div style={{ position: "absolute", left: 40, top: 520, width: 640, height: 640, borderRadius: 320, background: `radial-gradient(circle, transparent 52%, ${pink} 60%, ${pink}40 70%, transparent 78%)`, transform: `scale(${0.85 + 0.15 * m1(t)})` }} />
       <div style={{ position: "absolute", left: 40, top: 520, width: 640, height: 640, borderRadius: 320, background: `radial-gradient(circle, ${pink}59, transparent 62%)` }} />
       <div style={{ position: "absolute", right: -40, top: 1180, fontFamily: anton, fontSize: 300, lineHeight: 0.9, color: "transparent", WebkitTextStroke: "3px rgba(255,255,255,0.12)", textAlign: "right", whiteSpace: "nowrap" }}>
@@ -255,7 +255,7 @@ export const Checklist: React.FC = () => {
       <Cam />
       <div style={{ position: "absolute", left: 50, right: 50, top: 1130, borderRadius: 34, background: "rgba(28,26,24,0.82)", backdropFilter: "blur(16px)", border: "2px solid rgba(255,255,255,0.12)", padding: "26px 34px", fontFamily: inter, color: "#fff", opacity: op(k), transform: `translateY(${(1 - m1(k)) * 80}px)` }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 36, fontWeight: 800, marginBottom: 16 }}>
-          <Spark size={34} color={ORANGE} /> Hoss يمنتج مقطعك
+          <Spark size={34} color={ORANGE} /> Claude يمنتج مقطعك
           <span style={{ marginLeft: "auto", fontSize: 24, color: "#a19f97", fontWeight: 600 }}>
             {Math.min(steps.length, done + 1)} من {steps.length}
           </span>
@@ -295,7 +295,7 @@ export const Timeline: React.FC = () => {
   return (
     <div style={{ ...fill, overflow: "hidden", background: "#efe9df", fontFamily: inter }}>
       <div style={{ position: "absolute", left: 0, right: 0, top: 60, textAlign: "center", fontSize: 72, fontWeight: 800, color: "#1d1b18" }}>
-        <Rich text={p.title ?? "Hoss *يمنتجه*"} color="#c8402f" style={{ fontFamily: lora, fontStyle: "italic", fontWeight: 500 }} />
+        <Rich text={p.title ?? "Claude *يمنتجه*"} color="#c8402f" style={{ fontFamily: lora, fontStyle: "italic", fontWeight: 500 }} />
       </div>
       <div style={{ position: "absolute", left: 40, top: 170, width: 1000, height: 680, borderRadius: 30, background: "#2a1533", border: "4px solid #5b2c66", boxShadow: "0 20px 50px rgba(0,0,0,0.3)", padding: 24, boxSizing: "border-box", opacity: op(k), transform: `scale(${0.92 + 0.08 * m1(k)})` }}>
         <div style={{ display: "flex", justifyContent: "space-between", fontFamily: mono, fontSize: 20, color: "#f0a3c8", marginBottom: 16 }}>

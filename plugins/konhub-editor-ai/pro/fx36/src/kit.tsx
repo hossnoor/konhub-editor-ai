@@ -1,17 +1,24 @@
 import React from "react";
 import { Img, OffthreadVideo, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
-// Hoss: خطوط محلية بلا نت — ثمانية + خط من مكتبة Hoss (fontchoice.generated) لكل الأنماط
+// الخطوط الأصلية لـDryxio (Anton · Lora · Inter · JetBrains Mono · Caveat) كما هي + احتياطي عربي للحروف العربية.
+// بدون نت (HOSS_OFFLINE_FONTS=1) الأصلية ما تنحمّل والعربي يغطي.
+import { loadFont as loadAnton } from "@remotion/google-fonts/Anton";
+import { loadFont as loadLora } from "@remotion/google-fonts/Lora";
+import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
+import { loadFont as loadMono } from "@remotion/google-fonts/JetBrainsMono";
+import { loadFont as loadCaveat } from "@remotion/google-fonts/Caveat";
 import { loadFont } from "@remotion/fonts";
-import { CHOICE } from "./fontchoice.generated";
-for (const [w, f] of [["300", "base-300"], ["400", "base-400"], ["500", "base-500"], ["600", "base-500"], ["700", "base-700"], ["800", "base-700"], ["900", "base-900"]]) loadFont({ family: "KonhubBase", url: staticFile(`fonts/${f}.ttf`), weight: w, format: "truetype" });
+import { CHOICE, OFFLINE } from "./fontchoice.generated";
+
+for (const [w, f] of [["300", "base-300"], ["400", "base-400"], ["500", "base-500"], ["600", "base-500"], ["700", "base-700"], ["800", "base-900"], ["900", "base-900"]]) loadFont({ family: "KonhubBase", url: staticFile(`fonts/${f}.ttf`), weight: w, format: "truetype" });
 for (const f of CHOICE.files) loadFont({ family: CHOICE.family, url: staticFile(`fonts/${f.file}`), weight: f.weight, format: "truetype" });
-const TH = "KonhubBase, system-ui, sans-serif";
-const CH = CHOICE.family ? `'${CHOICE.family}', ${TH}` : TH;
-export const anton = CH;
-export const lora = CH;
-export const inter = CH;
-export const mono = TH;
-export const hand = CH;
+const AR = (CHOICE.family ? `'${CHOICE.family}', ` : "") + "KonhubBase, system-ui, sans-serif";
+const st = (fam: string | null) => (fam ? `${fam}, ${AR}` : AR);
+export const anton = st(OFFLINE ? null : loadAnton("normal", { weights: ["400"], subsets: ["latin", "latin-ext"] }).fontFamily);
+export const lora = st(OFFLINE ? null : loadLora("italic", { weights: ["500", "600"], subsets: ["latin", "latin-ext"] }).fontFamily);
+export const inter = st(OFFLINE ? null : loadInter("normal", { weights: ["400", "600", "700", "800", "900"], subsets: ["latin", "latin-ext"] }).fontFamily);
+export const mono = st(OFFLINE ? null : loadMono("normal", { weights: ["400", "700"], subsets: ["latin", "latin-ext"] }).fontFamily);
+export const hand = st(OFFLINE ? null : loadCaveat("normal", { weights: ["700"], subsets: ["latin", "latin-ext"] }).fontFamily);
 
 export const W = 1080;
 export const H = 1920;

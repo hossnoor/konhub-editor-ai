@@ -56,7 +56,7 @@ def main():
         try: font = json.load(open(os.path.join(wd, "theme.json"))).get("font")
         except Exception: font = None
     if font: E["HOSS_FONT"] = font
-    if "--grade" not in passthru: passthru += ["--grade", "none"]    # Hoss: لا لمس للألوان افتراضيًا
+    # التلوين (grade): افتراضي Dryxio نفسه (warm) — الـGuideline أو المخرج يمرّر --grade none|cool|bw
     P = probe(video); tmp = tempfile.mkdtemp(prefix="fx36_")
     seg = os.path.join(tmp, "seg.mp4")
     vf = "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920"

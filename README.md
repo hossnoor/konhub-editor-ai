@@ -33,6 +33,19 @@ Requirements: macOS or Linux, Python 3.10+, Node 22+, and about 6 GB of disk for
 | **الخطوط** | 41 خط عربي مفتوح (OFL) — الافتراضي KonhubBase (Cairo) |
 | **المراجع الداخلي** | وكيل مستقل يراجع الفيديو النهائي (التوقيت، المناطق الآمنة، الشدة، الجمال) ويصلّح قبل التسليم |
 
+## كل سكل بطريقة صاحبها
+
+الأداة تجمع سكيلز مونتاج مفتوحة المصدر. كل سكل تشتغل **بطريقة صاحبها الأصلية**: خطواتها، أدواتها، أسلوبها، وبرومبتاتها. المتغيّر بس ثلاث أشياء: التكيّف العربي (RTL وخط عربي احتياطي)، إصلاحات الأعطال، وتعليماتك الخاصة.
+الخريطة الكاملة: [`director/SOURCES.md`](plugins/konhub-editor-ai/skills/konhub-editor-ai/director/SOURCES.md).
+- majed-video (video-ad-editor · podcast · montage · motion · thumbnail · davinci)
+- facecammaxxing
+- Dryxio effects
+- kevs split-animated
+- open-edits
+- Novitckii (11 أسلوب)
+- ghost-editor
+- griffin · jacob · naive · malenaaza
+
 ## الـGuideline — تعليماتك الخاصة (مو بجيت هب)
 
 الأداة ما فيها ذوق مفروض. **ذوقك وهويتك وقواعدك** تنحفظ في بلاقن صغيرة خاصة فيك اسمها `konhub-editor-ai-guideline`، وتعيش داخل Claude حقك بس. ما تحتاج أي صلاحية على المستودع.

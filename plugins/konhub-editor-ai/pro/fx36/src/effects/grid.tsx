@@ -138,7 +138,7 @@ export const CoverStar: React.FC = () => {
 export const HeadlineWall: React.FC = () => {
   const p = useP();
   const f = useCurrentFrame();
-  const notes = (p.notes ?? ["36 مؤثر", "بلا تطبيقات", "مقطع واحد", "مونتاج Hoss"]).slice(0, 4);
+  const notes = (p.notes ?? ["36 مؤثر", "بلا تطبيقات", "مقطع واحد", "مونتاج Claude"]).slice(0, 4);
   const colors = ["#ffe14d", "#ffd23f", "#fff27a", "#ffe14d"];
   return (
     <div style={{ ...fill, overflow: "hidden" }}>
@@ -234,7 +234,7 @@ export const ProfileWall: React.FC = () => {
               <b>{p.followers ?? "71K"}</b> متابع
             </span>
           </div>
-          <div style={{ fontSize: 26, marginTop: 10, color: "#444" }}>{p.name} · مونتاج Hoss</div>
+          <div style={{ fontSize: 26, marginTop: 10, color: "#444" }}>{p.name} · مونتاج Claude</div>
         </div>
       </div>
       <div style={{ position: "absolute", left: 0, right: 0, top: 270, display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 4 }}>
@@ -297,7 +297,7 @@ export const TheBill: React.FC = () => {
     ["36 مؤثر", "0 ر.س"],
     ["برنامج مونتاج", "0 ر.س"],
     ["ساعات ضايعة", "0 س"],
-    ["Hoss", "مشمول"],
+    ["Claude", "مشمول"],
   ];
   const zig = "linear-gradient(135deg, #fffdf3 25%, transparent 25%) -14px 0/28px 28px, linear-gradient(225deg, #fffdf3 25%, transparent 25%) -14px 0/28px 28px";
   return (
@@ -333,7 +333,7 @@ export const TheBill: React.FC = () => {
 export const SplitHeadline: React.FC = () => {
   const p = useP();
   const f = useCurrentFrame();
-  const title = p.title ?? "Hoss *يمنتج* ريلاتي.";
+  const title = p.title ?? "Claude *يمنتج* ريلاتي.";
   const wipe = interpolate(f, [10, 24], [0, 100], clamp);
   const parts = title.split(/(\*[^*]+\*)/);
   const camTop = Math.max(1180 - H, Math.min(0, 0.3 * 1180 - p.face.y * H));

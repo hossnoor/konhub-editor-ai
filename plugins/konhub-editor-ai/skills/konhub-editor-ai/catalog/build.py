@@ -27,15 +27,15 @@ def add(i, name, cat, what, when, how, eng="Hoss", tags="", avoid=""):
     E.append({"id": i, "name": name, "cat": cat, "what": what, "when": when, "avoid": avoid, "how": how, "engine": eng, "tags": tags})
 
 # ── V5.6
-add("V-01", "36 مؤثر Dryxio (معرّبة)", "V", "pastel-word · spotlight · glitch · comic-book · breaking-news · polaroid · tier-list · countdown · neon-frame … على مقطع من الفيديو، تحفظ HDR", "لحظة وحدة ملفتة — الشدة 1–2", "reel.py fx36 <work> <video> <effect> <start> <dur> --word ..", eng="fx36", tags="مؤثر مؤثرات 36 dryxio كلمة خلف ورا glitch كوميك أخبار عاجل بولارويد", avoid="الشدة 0 والفيديو الرسمي")
-add("V-02", "شريط المتحدث + مسرح موشن (kevs)", "V", "المتحدث بشريط مدوّر ثابت تحت، فوقه عناوين/عدّاد آبل/شرائح/قوائم/صور/اقتباس بتوقيت الكلمة", "شرح خطوات، أرقام، قوائم — الشدة 1", "reel.py band <work> band.json", eng="band", tags="شريط سبلت kevs عدّاد آبل قائمة شرائح نص")
-add("V-03", "11 أسلوب Novitckii", "V", "split-screen · explainer · storytelling · ranking-list · behind-the-person · trial-reels · orbit-reel · picture-stack · scene-switch · shape-shift · visual-notes", "حسب نوع المحتوى", "reel.py style <work> <name> <spec.json>", eng="novitckii", tags="أسلوب ستايل قالب سبلت شرح قصة ترتيب تير صور مدار")
-add("V-04", "وصفات ghost-editor (18)", "V", "clean-os · whiteboard · news-package · kinetic-doc · data-story · step-deck · hologram-hud …", "فيديو كامل بأسلوب جاهز متكامل", "python3 pro/ghost/recipes/<r>/<builder>.py --api", eng="ghost", tags="ghost وصفة clean os وايتبورد أخبار وثائقي")
+add("P-21", "36 مؤثر Dryxio (معرّبة)", "P", "pastel-word · spotlight · glitch · comic-book · breaking-news · polaroid · tier-list · countdown · neon-frame … على مقطع من الفيديو، تحفظ HDR", "لحظة وحدة ملفتة — الشدة 1–2", "reel.py fx36 <work> <video> <effect> <start> <dur> --word ..", eng="fx36", tags="مؤثر مؤثرات 36 dryxio كلمة خلف ورا glitch كوميك أخبار عاجل بولارويد", avoid="الشدة 0 والفيديو الرسمي")
+add("P-22", "شريط المتحدث + مسرح موشن (kevs)", "P", "المتحدث بشريط مدوّر ثابت تحت، فوقه عناوين/عدّاد آبل/شرائح/قوائم/صور/اقتباس بتوقيت الكلمة", "شرح خطوات، أرقام، قوائم — الشدة 1", "reel.py band <work> band.json", eng="band", tags="شريط سبلت kevs عدّاد آبل قائمة شرائح نص")
+add("P-23", "11 أسلوب Novitckii", "P", "split-screen · explainer · storytelling · ranking-list · behind-the-person · trial-reels · orbit-reel · picture-stack · scene-switch · shape-shift · visual-notes", "حسب نوع المحتوى", "reel.py style <work> <name> <spec.json>", eng="novitckii", tags="أسلوب ستايل قالب سبلت شرح قصة ترتيب تير صور مدار")
+add("P-24", "وصفات ghost-editor (18)", "P", "clean-os · whiteboard · news-package · kinetic-doc · data-story · step-deck · hologram-hud …", "فيديو كامل بأسلوب جاهز متكامل", "python3 pro/ghost/recipes/<r>/<builder>.py --api", eng="ghost", tags="ghost وصفة clean os وايتبورد أخبار وثائقي")
 add("C-20", "ستايلات كابشن حديثة", "C", "karaoke · pop · outline · glow · pill · marker (بلا ظل)", "بطلب أو Guideline أو شدة 2", "reel.json ← caption.style", tags="كابشن ستايل كاريوكي بوب حدود توهج كبسولة ماركر")
 add("S-20", "أصوات بالمعنى (auto)", "S", "حدث بصري ← صوت ومستوى وتوقيت (semantic.json) + سقف بالدقيقة حسب الشدة", "كل فيديو فيه موشن", "sfx.json ← auto: [[t, \"card-in\"], …]", tags="صوت أصوات مؤثرات صوتية معنى whoosh pop ميمز")
-add("F-01", "مكتبة الخطوط العربية (41)", "F", "Cairo · Tajawal · Almarai · IBM Plex · Lalezar · Rakkas · Amiri · Reem Kufi · El Messiri …", "بطلب أو Guideline أو سبب إخراجي", "theme.json ← font (fonts/specimen.jpg)", tags="خط خطوط عربي فونت")
-add("Q-01", "المراجع الداخلي", "Q", "وكيل مستقل يفحص اللقطات والتوقيت والمناطق الآمنة والشدة ويرجع إصلاحات", "كل فيديو قبل التسليم — إلزامي", "review.py pack ← hoss-reviewer ← review.py apply", tags="مراجعة مراجع فحص جودة reviewer")
-add("G-01", "Guideline المستخدم", "G", "ذوق وهوية ومراجع كل مستخدم بلاقن صغيرة «<الاسم> Guideline» تتحدّث دوريًا", "أول كل مشروع", "guideline.py show / init / learn / refs add / package", tags="ذوق هوية guideline مراجع مستخدم")
+add("I-10", "مكتبة الخطوط العربية (41)", "I", "Cairo · Tajawal · Almarai · IBM Plex · Lalezar · Rakkas · Amiri · Reem Kufi · El Messiri …", "بطلب أو Guideline أو سبب إخراجي", "theme.json ← font (fonts/specimen.jpg)", tags="خط خطوط عربي فونت")
+add("E-20", "المراجع الداخلي", "E", "وكيل مستقل يفحص اللقطات والتوقيت والمناطق الآمنة والشدة ويرجع إصلاحات", "كل فيديو قبل التسليم — إلزامي", "review.py pack ← hoss-reviewer ← review.py apply", tags="مراجعة مراجع فحص جودة reviewer")
+add("A-21", "Guideline المستخدم", "A", "ذوق وهوية ومراجع كل مستخدم بلاقن صغيرة «<الاسم> Guideline» تتحدّث دوريًا", "أول كل مشروع", "guideline.py show / init / learn / refs add / package", tags="ذوق هوية guideline مراجع مستخدم")
 add("A-20", "محاذاة دقيقة بالنموذج", "A", "MMS forced alignment لكل كلمة (لو مثبت) ثم ضبط الطاقة", "تلقائي داخل sync", "reel.py sync <work>", tags="توقيت محاذاة align")
 
 # ── A التحليل والتخطيط
@@ -136,13 +136,13 @@ for i, (r, n, w) in enumerate([("collage", "كولاج: الشاشة ورقة و
                                ("one-take", "ونشوت بلا قص", "إعلان تطبيق/خطوات"), ("web-app-explainer", "شرح موقع/تطبيق بلقطات حقيقية", "ديمو")], 1):
     add(f"B-{i:02d}", n, "B", n, w, f"$STUDIO/references/{r}.md", "Studio", f"studio {r}")
 # ── V الكفر
-add("V-01", "كفر الريل", "V", "أول فريم، المهم بمربع 1:1", "كل ريل", "hoss-thumbnail (28_cover.py)", "Studio", "كفر غلاف cover")
-add("V-02", "ثمبنيل يوتيوب", "V", "3 أفكار 16:9", "يوتيوب", "hoss-thumbnail (33_thumb.py)", "Studio", "ثمبنيل thumbnail")
+add("V-01", "كفر الريل", "V", "أول فريم، المهم بمربع 1:1", "كل ريل", "thumbnail-video (28_cover.py)", "Studio", "كفر غلاف cover")
+add("V-02", "ثمبنيل يوتيوب", "V", "3 أفكار 16:9", "يوتيوب", "thumbnail-video (33_thumb.py)", "Studio", "ثمبنيل thumbnail")
 add("V-03", "معاينة بحجم الجوال", "V", "يبين الكفر بحجمه الحقيقي", "قبل التسليم", "$STUDIO/scripts/34_phone_preview.py", "Studio", "معاينة جوال")
 # ── R المسارات
-for i, (s_, n, w) in enumerate([("konhub-editor-ai", "كلام للكاميرا", "شخص يتكلم — أي مقاس ← ريل"), ("hoss-podcast", "بودكاست ومقابلات", "قصقصة حلقة، كاميرتين، حلقة 16:9"),
-                                 ("hoss-montage", "مونتاج على الإيقاع", "مقاطع بلا كلام"), ("hoss-motion-film", "فيلم/إعلان موشن", "بلا تصوير، ديمو تطبيق"),
-                                 ("hoss-thumbnail", "كفر وثمبنيل", "صور"), ("hoss-timeline-export", "دافنشي/كاب كت", "يبي يعدّل بيده"),
+for i, (s_, n, w) in enumerate([("konhub-editor-ai", "كلام للكاميرا", "شخص يتكلم — أي مقاس ← ريل"), ("podcast-video", "بودكاست ومقابلات", "قصقصة حلقة، كاميرتين، حلقة 16:9"),
+                                 ("montage-video", "مونتاج على الإيقاع", "مقاطع بلا كلام"), ("motion-video", "فيلم/إعلان موشن", "بلا تصوير، ديمو تطبيق"),
+                                 ("thumbnail-video", "كفر وثمبنيل", "صور"), ("davinci-video", "دافنشي/كاب كت", "يبي يعدّل بيده"),
                                  ("split", "شاشة مقسومة", "تسجيل شاشة + وجه")], 1):
     add(f"R-{i:02d}", n, "R", n, w, s_, tags=f"مسار route {s_}")
 # ── E التصدير والفحص
@@ -150,9 +150,9 @@ add("E-01", "معاينة لقطات", "E", "sheet.jpg من لحظات تختا�
 add("E-02", "فحص المساحات الآمنة", "E", "يعدّ البكسلات بالمناطق المحظورة", "قبل التسليم — إلزامي", "reel.py check <work>", tags="check آمنة safe")
 add("E-03", "الرندر", "E", "يرسم ويفحص ويجمّع (HDR محفوظ)", "آخر خطوة", "reel.py render <work> --force", tags="render")
 add("E-04", "نسخة 4:5 / 1:1", "E", "قص من الريل للفيد", "فيد انستقرام/لينكدإن", "reel.py export <work> 4:5|1:1", tags="مقاس 4:5 مربع feed")
-add("E-05", "حلقة 16:9 كاملة", "E", "يوتيوب بالعرض", "مصدر عرضي", "hoss-podcast", "Studio", "16:9 يوتيوب عرض")
-add("E-06", "تايملاين دافنشي", "E", "كل شي على مساره", "تعديل يدوي", "hoss-timeline-export", "Studio", "davinci")
-add("E-07", "مشروع كاب كت", "E", "تكمّل بالجوال", "تعديل يدوي", "hoss-timeline-export (40_capcut.py)", "Studio", "capcut")
+add("E-05", "حلقة 16:9 كاملة", "E", "يوتيوب بالعرض", "مصدر عرضي", "podcast-video", "Studio", "16:9 يوتيوب عرض")
+add("E-06", "تايملاين دافنشي", "E", "كل شي على مساره", "تعديل يدوي", "davinci-video", "Studio", "davinci")
+add("E-07", "مشروع كاب كت", "E", "تكمّل بالجوال", "تعديل يدوي", "davinci-video (40_capcut.py)", "Studio", "capcut")
 add("E-09", "بيانات الأصل (آيفون/HDR)", "E", "HDR + رسائل أبل SEI + Dolby Vision + amve ترجع للناتج — بدونها يطلع أسطع بالجوال", "كل ناتج من فيديو آيفون/HDR — إلزامي", "تلقائي بـrender و export · Studio: reel.py finish - <الناتج> --src <الأصل> [--from --to]", tags="hdr dolby vision ايفون اضاءة سطوع بيانات metadata sei amve")
 add("E-08", "ورقة لقطات/سكوبات", "E", "فحص بصري للألوان والإضاءة", "شك بالإضاءة", "$STUDIO/scripts/25_scopes.py", "Studio", "scopes")
 # ── I الهوية

@@ -183,7 +183,7 @@ async function bundleFor(job) {
     if (f) { const rx = new RegExp("^" + f.files.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$");
       choice = { family: f.family, files: fs.readdirSync(path.join(LIB, "arabic")).filter((n) => rx.test(n)).map((n) => { const s2 = n.replace(/[\[\],]/g, "_"); fs.copyFileSync(path.join(LIB, "arabic", n), path.join(FD, s2));
         return { file: s2, weight: /wght/.test(n) ? "100 900" : (([["Black", "900"], ["ExtraBold", "800"], ["Bold", "700"], ["Medium", "500"], ["Light", "300"]].find(([k]) => n.includes(k)) || [0, "400"])[1]) }; }) }; } } catch (e) {} }
-  fs.writeFileSync(path.join(ROOT, "src", "fontchoice.generated.ts"), "export const CHOICE: { family: string; files: { file: string; weight: string }[] } = " + JSON.stringify(choice) + ";\n");
+  fs.writeFileSync(path.join(ROOT, "src", "fontchoice.generated.ts"), "export const CHOICE: { family: string; files: { file: string; weight: string }[] } = " + JSON.stringify(choice) + ";\nexport const OFFLINE = " + (process.env.HOSS_OFFLINE_FONTS === "1") + ";\n");
   return bundle({ entryPoint: path.join(ROOT, "src/index.tsx"), publicDir: job, onProgress: () => {} });
 }
 

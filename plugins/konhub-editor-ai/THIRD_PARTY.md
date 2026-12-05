@@ -44,7 +44,7 @@ Apache-2.0: see http://www.apache.org/licenses/LICENSE-2.0. Material adapted fro
 
 | Component | Where | License | Notes |
 |---|---|---|---|
-| majed-video (Majed Alzaabi) — `video-ad-editor` engine and the podcast, montage, motion, thumbnail, DaVinci skills | `studio/` (engine, references, scripts, motion) · route skills `skills/hoss-podcast`, `hoss-montage`, `hoss-motion-film`, `hoss-thumbnail`, `hoss-timeline-export` | MIT, © 2026 Majed Alzaabi — `studio/LICENSE-majed-video-MIT.txt` | Engine copied without `img/` and `onboarding/`; its SKILL.md kept as `studio/ENGINE-GUIDE.md`. Route SKILL.md files adapted (Hoss rules, paths). Thmanyah font files added to `studio/motion/fonts/`. |
+| majed-video (Majed Alzaabi) — `video-ad-editor` engine and the podcast, montage, motion, thumbnail, DaVinci skills | `studio/` (engine, references, scripts, motion) · route skills `skills/podcast-video`, `montage-video`, `motion-video`, `thumbnail-video`, `davinci-video` | MIT, © 2026 Majed Alzaabi — `studio/LICENSE-majed-video-MIT.txt` | Engine copied without `img/` and `onboarding/`; its SKILL.md kept as `studio/ENGINE-GUIDE.md`. Route SKILL.md files adapted (Hoss rules, paths). Thmanyah font files added to `studio/motion/fonts/`. |
 | Style & effect recipes | `skills/konhub-editor-ai/catalog/recipes/` | MIT — ghost-editor (© kurbaitaev), facecammaxxing (© aaksa), claude-editing-skills (© Artem Novitckii), talking-head-editor (© Griffin Wooldridge), video-editor-skill (© malenaaza) | Copied as inspiration references with a header note; commands inside refer to the original projects. |
 
 ## V5.2

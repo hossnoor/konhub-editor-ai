@@ -41,37 +41,40 @@ python3 $S/reel.py find - <كلمة>               # بحث بالكتالوج +
 | `engine/` · `scripts/` | محرّك Hoss (كلام للكاميرا) |
 | `../../studio/` | محرّك Studio المشترك للمسارات الثانية (من majed-video · MIT) |
 
-## المسارات (يقرّرها المخرج — ← `director/DIRECTOR.md` §4)
-| الحالة | المسار |
+## المسارات — كل مسار بسكل صاحبها الأصلية ← `director/SOURCES.md`
+**افتح `SKILL.md` الأصلي للمسار واتبعه كما هو** (خطواته، أدواته، أسلوبه، برومبتاته). التغييرات الوحيدة: التكيّف العربي + إصلاحات Konhub + الـGuideline.
+
+| الحالة | المسار (السكل الأصلية) |
 |---|---|
-| شخص يتكلم للكاميرا (أي مقاس ← ريل 9:16 + نسخ 4:5/1:1) · شاشة مقسومة | **هذا السكل** — «مسار الكلام للكاميرا» تحت |
-| بودكاست/مقابلة · كاميرتين · حلقة طويلة ← ريلات · فيديو كامل 16:9 | سكل **hoss-podcast** |
-| مقاطع بلا كلام على الإيقاع | سكل **hoss-montage** |
-| إعلان/شرح موشن بلا تصوير · ديمو تطبيق/موقع | سكل **hoss-motion-film** |
-| كفر/ثمبنيل | سكل **hoss-thumbnail** |
-| تايملاين دافنشي/كاب كت | سكل **hoss-timeline-export** |
-| كلام للكاميرا بأسلوب خاص (كولاج، خلفية بديلة، أفاتار، مشاهد مولّدة) | محرّك Studio: `../../studio/ENGINE-GUIDE.md` + الكتالوج §B (بقواعد Hoss) |
+| شخص يتكلم للكاميرا — **الافتراضي** | سكل **video-ad-editor** (majed-video) على محرّك `studio` |
+| لحظات مبهرة حول المتحدث · مؤثر واحد · شريط + مسرح · أساليب جاهزة · وصفة كاملة | facecammaxxing · Dryxio 36 · kevs split · Novitckii (11) · ghost-editor — الجدول بـ`SOURCES.md` |
+| بودكاست/مقابلة · كاميرتين · حلقة طويلة ← ريلات · 16:9 | سكل **podcast-video** |
+| مقاطع بلا كلام على الإيقاع | سكل **montage-video** |
+| إعلان/شرح موشن بلا تصوير · ديمو تطبيق/موقع | سكل **motion-video** |
+| كفر/ثمبنيل | سكل **thumbnail-video** |
+| تايملاين دافنشي/كاب كت | سكل **davinci-video** |
+| محرّك **Hoss** (تفرّع من محرّك majed + أدوات Konhub) | لو الـGuideline اختاره (`engine.route: "hoss"`) أو الخطة تحتاج اللي عنده بس — «مسار Hoss» تحت |
 
 ---
 
-## ⭐ V5.6 — بلا مراجعة من المستخدم: افهم الطلب ونفّذ، والمراجع الداخلي يفحص قبل التسليم
+## ⭐ أدوات Konhub (تنطبق على أي مسار)
 - **Guideline أول شي بكل مشروع ← `director/GUIDELINE.md`:** `python3 $S/guideline.py show` ← طبّق ذوق المستخدم وهويته (طلبه الحالي > Guideline > تعليمات المسار).
   ما فيه؟ اسأل 3–4 أسئلة بس، وسوّ بلاقن **خاصة فيه** `konhub-editor-ai-guideline` (`init` ← `package`) — **تعيش داخل Claude حقه، مو بجيت هب** — واشرح له التثبيت بسطرين.
   وبأي لحظة يقول «احفظ/دايماً/تعليماتي الخاصة» أو يعطيك هوية ← أضفها (`learn`) وأعد `package` وأرسل النسخة الجديدة.
 - **المراجع (references) لكل أنواع الفيديو:** `guideline.py refs add <slug> <ملف|رابط> --type reel|podcast|montage|motion|youtube|ad --note "ليش"` ثم `refs digest` ← أهداف قياس (إيقاع، حركة، وجه، ألوان) تقراها بالتخطيط. الرابط ينزل بـyt-dlp؛ لو تعذّر اطلب الملف.
 - **⛔ المراجع الداخلي (آخر خطوة، إلزامي):** بعد `render`: `python3 $S/review.py pack <work>` ← شغّل الوكيل `hoss-reviewer` (Agent tool، subagent_type: `konhub-editor-ai:hoss-reviewer` — أو general-purpose مع تعليمات `agents/hoss-reviewer.md`) بمسار الشغل وملخص الطلب
-  ← `review.py apply <work>` (الإصلاحات الآلية) + نفّذ إصلاحات `director` بنفسك ← render ← pack من جديد. **جولتين بالكثير**، وبعدها سلّم. المستخدم ما يراجع خطط ولا قوائم.
+  ← `review.py apply <work>` (الإصلاحات الآلية) + نفّذ إصلاحات `director` بنفسك ← render ← pack من جديد. **جولتين بالكثير**. المراجع داخلي — ما يلغي خطوات المراجعة مع المستخدم اللي بسكل المسار نفسها (إلا لو الـGuideline قال). المستخدم ما يراجع خطط ولا قوائم.
 - **الخطوط:** 41 عائلة عربية (`fonts/fonts.json` · `fonts/specimen.jpg`): `theme.json ← font: "Cairo"` (Hoss) · `pro.json ← font` (Pro) · `HOSS_FONT` (الـ36) · `band.json ← font` (الشريط). KonhubBase (Cairo) افتراضي، وثمانية يشتغل لو مثبّت عند المستخدم (رخصته تمنع إعادة نشره) — غيّره بطلب أو Guideline أو لسبب إخراجي (العناوين الحماسية: Lalezar/Rakkas/Jomhuria · الرسمي: IBM Plex/Readex/Almarai · التراثي: Amiri/Aref Ruqaa/Reem Kufi).
 - **محركات مفعّلة:**
-  - `reel.py fx36 <work> <video> <effect> <start> <dur> [--word ..]`: الـ36 مؤثر (Dryxio) معرّبة، وتحفظ HDR. `fx36.py list` يعرضها. لحظة وحدة لكل 20–30 ث، **وللشدة 1–2 فقط**.
+  - `reel.py fx36 <work> <video> <effect> <start> <dur> [--word ..]`: الـ36 مؤثر (Dryxio) معرّبة، وتحفظ HDR. `fx36.py list` يعرضها. لحظة وحدة لكل 20–30 ث، وبطريقة Dryxio نفسها (`pro/fx36/SKILL.md`).
   - `reel.py band <work> [band.json]`: قالب kevs، المتحدث بشريط مدوّر تحت ومسرح موشن فوق (title · counter عدّاد آبل · chips · list · image · quote · word + light_hit/hyperframe). شوف `pro/split/split.py` للتنسيق.
   - `reel.py style <work> <name> <spec.json>`: 11 أسلوب Novitckii (split-screen · explainer · storytelling · ranking-list · behind-the-person · trial-reels · orbit-reel · picture-stack · scene-switch · shape-shift · visual-notes). العربي RTL تلقائي، والكلمات من caps.json. SDR: حوّل مصدر HDR أول.
   - `pro/ghost` (ghost-editor كامل: 18 وصفة مثل clean-os للشرح الهادي، whiteboard، news-package، kinetic-doc…): `python3 pro/ghost/recipes/<r>/<builder>.py --api`. يحتاج openai-whisper (setup يثبّته).
-- **الكابشن:** 11 ستايل: brand (الافتراضي) · bar · underline · big · type + الجديدة karaoke · pop · outline · glow · pill · marker (بلا ظل، حدّ داكن رفيع للقراءة) ← `reel.json ← caption.style`.
+- **الكابشن (محرّك Hoss):** 11 ستايل: card (الافتراضي) · brand · bar · underline · big · type + الجديدة karaoke · pop · outline · glow · pill · marker (بلا ظل، حدّ داكن رفيع للقراءة) ← `reel.json ← caption.style`.
 - **الأصوات بالمعنى:** `sfx.json ← "auto": [[ثانية, "حدث"], …]` (card-in · layout · pop · list-item · check · number · money · reveal · punch · error · page …) ← `engine/sfx/semantic.json` يختار الصوت والمستوى، ويحط سقف بالدقيقة حسب الشدة. الميمز (wow · fail · shock …) ممنوعة بالشدة 0 وبالفيديو الرسمي. **ممنوع صوت بدون حدث بصري.**
 - **التوقيت:** `sync` صار يشغّل المحاذاة الدقيقة بالنموذج أولاً (`20_align.py`، MMS forced aligner) لو كانت مثبتة، ثم الضبط بالطاقة.
 
-# مسار الكلام للكاميرا
+# مسار Hoss — الكلام للكاميرا بمحرّك Konhub (لو انختار)
 
 السكربتات: `scripts/reel.py` (كل المراحل). `<work>` = مجلد شغل لكل فيديو. **قبل الخطوة 1:** التحليل والملخّص (فوق).
 

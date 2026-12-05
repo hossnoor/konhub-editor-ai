@@ -12,7 +12,7 @@ plan.json:
   "src": "clean.mp4",               # فيديو مقصوص — الصوت منه أو من "audio" (نفس الزمن)
   "caps": "caps.json",              # اختياري: [{s,e,text}] أو قائمة كلمات [{w,s,e}] بزمن الفيديو
   "faceY": 0.36,                    # مركز الوجه (نسبة من الارتفاع) لقص الشريط
-  "font": "KonhubBase", "accent": "#D97757", "bg": "#2A2C33", "ink": "#FFFFFF",
+  "font": null (Oswald/Luckiest Guy لللاتيني — عربي: KonhubBase/Lalezar), "accent": "#FF7A18" (ORANGE), "bg": "#30323A" (CHAR), "ink": "#FFFFFF",
   "beats": [
     {"t": 0.4, "end": 3.0, "kind": "title",   "text": "كيف تبدأ مشروعك", "sub": "بثلاث خطوات"},
     {"t": 3.2, "end": 6.0, "kind": "counter", "value": 1500000, "label": "ريال", "suffix": ""},
@@ -47,6 +47,10 @@ def hexrgb(h, a=255):
     h = h.lstrip("#"); return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (a,)
 
 
+KEVF = os.path.join(HERE, "kevs", "fonts")
+_ARX = __import__("re").compile("[\u0600-\u06FF]")
+
+
 def font_path(fam, weight=700):
     if not fam or fam == "KonhubBase":
         w = min((300, 400, 500, 700, 900), key=lambda x: abs(x - weight))
@@ -63,10 +67,17 @@ def font_path(fam, weight=700):
 
 
 _FC = {}
-def F(size, weight=700):
-    k = (size, weight)
+def F(size, weight=700, role="ar", txt=""):
+    """kevs: AR=Oswald Bold للعناوين والبطاقات · CAP=Luckiest Guy للكابشن — والنص العربي: خط الخطة أو KonhubBase (عناوين) / Lalezar (كابشن)"""
+    arabic = bool(_ARX.search(txt or ""))
+    k = (size, weight, role, arabic)
     if k not in _FC:
-        p = font_path(PLAN.get("font"), weight)
+        if not arabic:
+            p = os.path.join(KEVF, "LuckiestGuy-Regular.ttf" if role == "cap" else "Oswald-Bold.ttf")
+        elif role == "cap" and not PLAN.get("font"):
+            p = font_path("Lalezar", 400)
+        else:
+            p = font_path(PLAN.get("font"), weight)
         f = ImageFont.truetype(p, size, layout_engine=ImageFont.Layout.RAQM)
         if "wght" in os.path.basename(p):
             try: f.set_variation_by_axes([weight])
@@ -75,10 +86,10 @@ def F(size, weight=700):
     return _FC[k]
 
 
-def text_img(txt, size, fill, weight=700, maxw=960):
-    f = F(size, weight)
+def text_img(txt, size, fill, weight=700, maxw=960, role="ar"):
+    f = F(size, weight, role, txt)
     while f.getlength(txt) > maxw and size > 30:
-        size = int(size * 0.92); f = F(size, weight)
+        size = int(size * 0.92); f = F(size, weight, role, txt)
     l, t, r, b = f.getbbox(txt)
     im = Image.new("RGBA", (int(r - l) + 8, int(b - t) + 8), (0, 0, 0, 0))
     ImageDraw.Draw(im).text((4 - l, 4 - t), txt, font=f, fill=fill)
@@ -126,7 +137,9 @@ def draw_beat(layer, b, lt, k):
     elif kind == "chips":
         items = b["items"][:4]; n = len(items)
         for i, it in enumerate(items):
-            ti = text_img(it, 84, INK, 700); c = card(ti.width + 110, 150, A, 75); c.alpha_composite(ti, (30 + 55, 30 + (150 - ti.height) // 2))
+            ti = text_img(it, 84, INK, 700); c = card(ti.width + 130, 150, GRAPHITE, 24)      # kevs: بطاقة جرافيت + شريط لون
+            ImageDraw.Draw(c).rounded_rectangle([30 + ti.width + 130 - 18, 30, 30 + ti.width + 130, 30 + 150], 8, fill=A)
+            c.alpha_composite(ti, (30 + 45, 30 + (150 - ti.height) // 2))
             y = cy - 20 - (n - 1) * 95 + i * 190
             place(layer, c, cx, y, lt, t0 + i * 0.14, end, k + i)
     elif kind == "list":
@@ -165,9 +178,11 @@ def load_caps(path, dur):
     if not path or not os.path.exists(path): return []
     js = json.load(open(path, encoding="utf-8"))
     if isinstance(js, dict) and js.get("cards"):   # caps.json حق Hoss ← كلمات
-        js = [{"w": w["t"], "s": w["s"], "e": w["e"]} for c in js["cards"] for w in c["w"]]
+        js = [{"w": w["t"], "s": w["s"], "e": w["e"], "hot": bool(w.get("hot"))} for c in js["cards"] for w in c["w"]]
     if isinstance(js, dict): js = js.get("caps") or js.get("words") or []
-    if js and "w" in js[0]:     # كلمات → سطر واحد (4 كلمات بالكثير، ينكسر عند السكتة)
+    if js and "w" in js[0] and PLAN.get("captionMode", "word") == "word":   # kevs: كلمة وحدة حركية بوقتها
+        return [{"s": w["s"], "e": max(w["e"], w["s"] + 0.12), "text": w["w"], "hot": w.get("hot")} for w in js]
+    if js and "w" in js[0]:     # كلمات → سطر (captionMode: "line")
         out, cur = [], []
         for w in js:
             if cur and (len(cur) >= 4 or w["s"] - cur[-1]["e"] > 0.35):
@@ -194,8 +209,9 @@ def main():
     src = os.path.join(base, PLAN["src"]); sw, sh, dur, hdr = probe(src)
     g = 0.75 if hdr else 1.0
     gx = lambda c: tuple(int(v * g) for v in c[:3]) + c[3:]
-    ACC = gx(hexrgb(PLAN.get("accent", "#D97757"))); INKC = gx(hexrgb(PLAN.get("ink", "#FFFFFF")))
-    BG = gx(hexrgb(PLAN.get("bg", "#2A2C33")))
+    ACC = gx(hexrgb(PLAN.get("accent", "#FF7A18"))); INKC = gx(hexrgb(PLAN.get("ink", "#FFFFFF")))
+    global GRAPHITE
+    BG = gx(hexrgb(PLAN.get("bg", "#30323A"))); GRAPHITE = gx(hexrgb("#24262E"))
     caps = load_caps(os.path.join(base, PLAN["caps"]) if PLAN.get("caps") else None, dur)
     beats = sorted(PLAN.get("beats", []), key=lambda b: b["t"]); hits = PLAN.get("hits", []); cuts = PLAN.get("cuts", [])
     t_from = float(opt.get("--from", 0)); t_to = min(dur, float(opt.get("--to", dur)))
@@ -244,11 +260,14 @@ def main():
         hyperframe(frame, t, cuts, FPS, region=SLOT)
         band = Image.frombuffer("RGB", (BAND_W, BAND_H), buf, "raw", "RGB", 0, 1)
         frame.paste(band, (BAND_X, BAND_Y), mask)
-        # الكابشن: سطر واحد، وزن Medium، بلا ظل، فوق خط الشريط (افتراض Hoss)
-        c = next((c for c in caps if c["s"] - 0.03 <= t <= c["e"] + 0.05), None)
+        # kevs: خط اللون فوق الشريط، والكابشن كلمة وحدة واقفة عليه (أبيض، الكلمة المفتاحية باللون وأكبر 18٪، حد أسود 7، نبضة على بداية الكلمة)
+        ImageDraw.Draw(frame).rounded_rectangle([BAND_X + 40, BAND_Y - 8, BAND_X + BAND_W - 40, BAND_Y - 2], 3, fill=ACC)
+        c = next((c for c in caps if c["s"] - 0.02 <= t <= c["e"] + 0.04), None)
         if c:
-            ti = text_img(c["text"], 60, INKC, 500, 980)
-            frame.alpha_composite(ti, (540 - ti.width // 2, CAP_Y - ti.height))
+            txt = c["text"] if _ARX.search(c["text"]) else c["text"].upper()
+            sz = int(96 * (1.18 if c.get("hot") else 1.0) * (1.0 + 0.15 * max(0.0, 1 - (t - c["s"]) / 0.12)))
+            f = F(sz, 400, "cap", txt); d = ImageDraw.Draw(frame)
+            d.text((540, BAND_Y - 18), txt, font=f, fill=ACC if c.get("hot") else INKC, anchor="ms", stroke_width=7, stroke_fill=(0, 0, 0, 255))
         rgb = frame.convert("RGB")
         if still is not None:
             (rgb if not hdr else rgb).save(out, quality=92); print("→", out); dec.kill(); return
@@ -256,6 +275,6 @@ def main():
     enc.stdin.close(); enc.wait(); print("→", out, "· HDR" if hdr else "")
 
 
-PLAN, ACC, INKC = {}, None, None
+PLAN, ACC, INKC, GRAPHITE = {}, None, None, None
 if __name__ == "__main__":
     main()

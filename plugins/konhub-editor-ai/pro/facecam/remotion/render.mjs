@@ -101,7 +101,7 @@ for (const f of fs.readdirSync(path.join(here, '..', 'fonts'))) fs.copyFileSync(
         return { file: safe, weight: wt }; }) };
     } else console.log('font not in library: ' + fam);
   }
-  fs.writeFileSync(path.join(here, 'src', 'lib', 'fontchoice.generated.ts'), 'export const CHOICE: { family: string; files: { file: string; weight: string }[] } = ' + JSON.stringify(choice) + ';\n');
+  fs.writeFileSync(path.join(here, 'src', 'lib', 'fontchoice.generated.ts'), 'export const CHOICE: { family: string; files: { file: string; weight: string }[] } = ' + JSON.stringify(choice) + ';\nexport const OFFLINE = ' + (process.env.HOSS_OFFLINE_FONTS === '1') + ';\n');
 }
 const serveUrl = await bundle({ entryPoint: path.join(here, 'src/index.ts'), publicDir: job, onProgress: () => {} });
 console.log(secs());
