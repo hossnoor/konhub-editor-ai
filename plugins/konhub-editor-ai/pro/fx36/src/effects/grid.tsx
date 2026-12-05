@@ -21,7 +21,7 @@ export const Lineup: React.FC = () => {
           </div>
         );
       })}
-      <div style={{ position: "absolute", left: 0, right: 0, top: 410, textAlign: "center", fontFamily: inter, fontWeight: 800, fontSize: 40, color: "#fff", textShadow: "0 3px 16px rgba(0,0,0,0.6)", opacity: op(pop(f, 26)) }}>{p.title ? plain(p.title) : `5 versions de ${p.name}`}</div>
+      <div style={{ position: "absolute", left: 0, right: 0, top: 410, textAlign: "center", fontFamily: inter, fontWeight: 800, fontSize: 40, color: "#fff", textShadow: "0 3px 16px rgba(0,0,0,0.6)", opacity: op(pop(f, 26)) }}>{p.title ? plain(p.title) : `٥ نسخ من ${p.name}`}</div>
     </div>
   );
 };
@@ -92,11 +92,11 @@ export const CommentBox: React.FC = () => {
         </div>
         <div style={{ flex: 1 }}>
           <div style={{ fontSize: 30, color: "#111" }}>
-            <b>{p.handle.replace(/^@/, "")}</b> <span style={{ color: "#8e8e8e" }}>· 1 min</span>
+            <b>{p.handle.replace(/^@/, "")}</b> <span style={{ color: "#8e8e8e" }}>· قبل دقيقة</span>
           </div>
           <div style={{ fontSize: 58, color: "#111", marginTop: 6, fontWeight: 600 }}>{p.comment ?? "كون هب 🔥"}</div>
           <div style={{ fontSize: 26, color: "#8e8e8e", marginTop: 10, fontWeight: 600 }}>
-            {likes.toLocaleString("ar-SA")} J'aime · Répondre
+            {likes.toLocaleString("ar-SA")} إعجاب · رد
           </div>
         </div>
         <div style={{ fontSize: 50, color: liked ? "#ff3040" : "#8e8e8e", transform: `scale(${liked ? 1 + 0.3 * (1 - m1(pop(f, 40, 10, 300))) : 1})`, marginTop: 20 }}>{liked ? "♥" : "♡"}</div>
@@ -228,7 +228,7 @@ export const ProfileWall: React.FC = () => {
           <div style={{ fontSize: 40, fontWeight: 800 }}>{p.handle.replace(/^@/, "")}</div>
           <div style={{ display: "flex", gap: 40, marginTop: 14, fontSize: 26 }}>
             <span>
-              <b>36</b> publications
+              <b>36</b> منشور
             </span>
             <span>
               <b>{p.followers ?? "71K"}</b> متابع
