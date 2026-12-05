@@ -1,0 +1,29 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install FFmpeg and Python packages
+        # Ubuntu's package servers sometimes time out: retry each download, and the whole
+        # install up to 3 times, so a server hiccup doesn't fail the tests.
+        run: |
+          for try in 1 2 3; do
+            sudo apt-get update -q -o Acquire::Retries=5 &&
+            sudo apt-get install -y -q -o Acquire::Retries=5 --fix-missing ffmpeg fonts-dejavu-core &&
+            break
+            [ "$try" = 3 ] && exit 1
+            echo "Package install failed (try $try of 3), waiting 30 s"
+            sleep 30
+          done
+          pip install --retries 5 numpy opencv-python-headless pillow
+      - name: Run the tests
+        run: python tests/test_skill.py
