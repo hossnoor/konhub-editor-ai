@@ -33,6 +33,17 @@ const IDS = CATALOG.map((e) => e.id);
 const PY = [path.join(ROOT, ".venv/bin/python"), path.join(ROOT, ".venv/Scripts/python.exe"), path.join(ROOT, "..", "facecam", ".venv", "bin", "python"), path.join(ROOT, "..", "..", "facecam", ".venv", "bin", "python")].find((p) => fs.existsSync(p));   // Hoss: يستخدم بايثون محرّك Pro (RVM) لو ما فيه venv خاص
 const STILLS = 10;
 
+
+// خطوط المستخدم الخاصة: ~/.konhub-editor-ai/fonts أو مجلدات خطوط الجهاز (أي ملف اسمه فيه اسم الخط)
+function userFontFiles(fam) {
+  const key = String(fam).toLowerCase().replace(/[\s_-]/g, ''); const out = []; const home = os.homedir();
+  const walk = (d, depth = 0) => { let es = []; try { es = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { return; }
+    for (const e of es) { const p = path.join(d, e.name); if (e.isDirectory() && depth < 3) walk(p, depth + 1);
+      else if (/\.(otf|ttf)$/i.test(e.name) && e.name.toLowerCase().replace(/[\s_-]/g, '').includes(key)) out.push(p); } };
+  for (const d of [path.join(home, '.konhub-editor-ai', 'fonts'), path.join(home, 'Library', 'Fonts'), '/Library/Fonts', path.join(home, '.local', 'share', 'fonts'), path.join(home, '.fonts')]) walk(d);
+  return out;
+}
+const fontWeightOf = (n) => /wght/.test(n) ? '100 900' : ([['Black', '900'], ['Heavy', '900'], ['ExtraBold', '800'], ['SemiBold', '600'], ['Bold', '700'], ['Medium', '500'], ['Light', '300']].find(([k]) => n.includes(k)) || [0, '400'])[1];
 /* ---------- petits outils ---------- */
 const say = (s = "") => process.stdout.write(s + "\n");
 const fail = (s) => {
@@ -174,7 +185,7 @@ function buildProps(effect, prep, cut, opt) {
 async function bundleFor(job) {
   const { bundle } = await import("@remotion/bundler");
   say("→ Préparation du moteur de rendu…");
-  // Hoss: الخطوط (ثمانية + خط المكتبة) داخل مجلد الشغل، والخط المختار --font أو HOSS_FONT
+  // Hoss: الخطوط (Cairo + خط المكتبة أو خط المستخدم) داخل مجلد الشغل، والخط المختار --font أو HOSS_FONT
   const FD = path.join(job, "fonts"); fs.mkdirSync(FD, { recursive: true });
   const LIB = path.join(ROOT, "..", "..", "fonts"); let choice = { family: "", files: [] };
   for (const n of fs.readdirSync(path.join(LIB, "arabic"))) if (/^cairo-\d+\.ttf$/.test(n)) fs.copyFileSync(path.join(LIB, "arabic", n), path.join(FD, n));
@@ -182,7 +193,8 @@ async function bundleFor(job) {
   if (fam && fam !== "Cairo") { try { const lib = JSON.parse(fs.readFileSync(path.join(LIB, "fonts.json"), "utf8")); const f = lib.find((x) => x.family.toLowerCase() === fam.toLowerCase());
     if (f) { const rx = new RegExp("^" + f.files.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*") + "$");
       choice = { family: f.family, files: fs.readdirSync(path.join(LIB, "arabic")).filter((n) => rx.test(n)).map((n) => { const s2 = n.replace(/[\[\],]/g, "_"); fs.copyFileSync(path.join(LIB, "arabic", n), path.join(FD, s2));
-        return { file: s2, weight: /wght/.test(n) ? "100 900" : (([["Black", "900"], ["ExtraBold", "800"], ["Bold", "700"], ["Medium", "500"], ["Light", "300"]].find(([k]) => n.includes(k)) || [0, "400"])[1]) }; }) }; } } catch (e) {} }
+        return { file: s2, weight: /wght/.test(n) ? "100 900" : (([["Black", "900"], ["ExtraBold", "800"], ["Bold", "700"], ["Medium", "500"], ["Light", "300"]].find(([k]) => n.includes(k)) || [0, "400"])[1]) }; }) }; }
+    else { const uf = userFontFiles(fam); if (uf.length) choice = { family: fam, files: uf.map((fp) => { const n = path.basename(fp); const s2 = n.replace(/[\[\],\s]/g, "_"); fs.copyFileSync(fp, path.join(FD, s2)); return { file: s2, weight: fontWeightOf(n) }; }) }; } } catch (e) {} }
   fs.writeFileSync(path.join(ROOT, "src", "fontchoice.generated.ts"), "export const CHOICE: { family: string; files: { file: string; weight: string }[] } = " + JSON.stringify(choice) + ";\nexport const ORIGINAL = " + (process.env.HOSS_LATIN_FONTS === "original") + ";\n");
   return bundle({ entryPoint: path.join(ROOT, "src/index.tsx"), publicDir: job, onProgress: () => {} });
 }

@@ -21,13 +21,13 @@ TODAY = lambda: datetime.date.today().isoformat()
 
 QUESTIONS = [
     ("brand", "عندك هوية جاهزة؟ (ألوان HEX، شعار، خط) ولا نسحب الألوان من كل فيديو؟"),
-    ("font", "الخط المفضل (ثمانية افتراضي — أو أي خط من مكتبة Hoss: Cairo، Tajawal، Almarai، Lalezar…)"),
+    ("font", "الخط المفضل (Cairo افتراضي — أو أي خط من المكتبة: Tajawal، Almarai، Lalezar… — أو خطك الخاص بملفاته في ~/.konhub-editor-ai/fonts/)"),
     ("caption", "شكل الكابشن: سطر/سطرين، وزن، مع خلفية ولا بدون، ستايل (brand · karaoke · pop · pill · marker…)"),
     ("route", "فيه أسلوب أو سكل تحبها أكثر من غيرها للكلام للكاميرا؟ (Hoss · playbooks/talking-head.md · facecam · kevs · Novitckii · ghost) — أو المخرج يختار كل مرة"),
     ("intensity", "مستوى المونتاج اللي تحبه: هادي ورسمي / متوسط / سريع يزغلل العين — أو حسب كل فيديو"),
     ("platforms", "المنصات والمقاسات (ريلز، تيك توك، شورتس، يوتيوب عرضي، لينكدإن…)"),
     ("audience", "جمهورك ونبرة المحتوى (بيزنس رسمي، تعليمي، ترفيهي، سرد قصص…)"),
-    ("sound", "المؤثرات الصوتية: همس / واضحة / بدون — والميمز الصوتية مسموحة؟"),
+    ("sound", "المؤثرات الصوتية: خفيفة / واضحة / بدون — والميمز الصوتية مسموحة؟"),
     ("music", "موسيقى خلفية: أبدًا / بطلب فقط / دايمًا هادية"),
     ("never", "أشياء ما تبيها أبدًا (مثال: زوم كثير، إيموجي، ألوان نيون، كلمة خلف الراس…)"),
     ("love", "أشياء تحبها دايمًا (مثال: عدّاد للأرقام، كرت للمتحدث، قص مشدود…)"),
@@ -69,7 +69,7 @@ def init(slug, name, answers=None, profile=None):
     ident = {"name": name, "slug": slug, "created": TODAY(), "version": 1,
              "brand": a.get("brand") or None, "font": a.get("font") or "Cairo", "caption": a.get("caption") or None,
              "intensity": a.get("intensity") or "حسب الفيديو", "platforms": a.get("platforms") or None,
-             "audience": a.get("audience") or None, "sound": a.get("sound") or "همس", "music": a.get("music") or "بطلب فقط"}
+             "audience": a.get("audience") or None, "sound": a.get("sound") or "واضحة", "music": a.get("music") or "بطلب فقط"}
     eng = a.get("engine") or {}
     if a.get("font") and "font" not in eng: eng["font"] = a["font"]
     if a.get("captionStyle") and "caption" not in eng: eng["caption"] = {"style": a["captionStyle"]}

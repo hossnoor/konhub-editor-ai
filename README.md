@@ -67,9 +67,9 @@ Konhub Editor مهارة وحدة، كأنه مونتير واحد درس أقو
 
 Send a video and say what you want, for example «منتج هذا الفيديو», «طلّع ريلات من الحلقة», «سو فيلم موشن من هالنص» or «سو كفر». It analyses the video, plans the edit, executes it, reviews the result and delivers the file. You don't review plans along the way.
 
-## خط ثمانية
+## خطوطك الخاصة
 
-رخصة خط ثمانية تسمح بالاستخدام التجاري لكنها تمنع إعادة نشر ملفات الخط، فهو مو داخل المستودع. لو تبيه: نزّله من [thmanyah.com](https://thmanyah.com)، ثبّته، وشغّل `setup.sh`، وهو ينسخه للمكتبة. بعدها اختره من الـGuideline (`font: Thmanyah`).
+الخط الافتراضي Cairo، ومعه مكتبة 40 خط عربي مفتوح. تبي خط ثاني عندك؟ حط ملفاته في مجلد `~/.konhub-editor-ai/fonts/` واكتب اسمه في تعليماتك الخاصة، والأداة تستخدمه بكل المحركات.
 
 ## الرخص · Licenses
 

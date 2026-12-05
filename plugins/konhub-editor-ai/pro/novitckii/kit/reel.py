@@ -252,7 +252,7 @@ class Comp:
                 shutil.copy(src, self.dir / rel)
         (self.dir / 'hyperframes.json').write_text(json.dumps({'$schema': 'https://hyperframes.heygen.com/schema/hyperframes.json',
                                                                'media': {'autoProxy': True}}, indent=2))
-        # Hoss: العربي — ثمانية لكل حرف عربي تحت أي عائلة خط (unicode-range) + اتجاه RTL لو النص عربي
+        # Hoss: العربي — Cairo لكل حرف عربي تحت أي عائلة خط (unicode-range) + اتجاه RTL لو النص عربي
         # الافتراضي عربي: Cairo لكل النص — HOSS_LATIN_FONTS=original يخلّي خطوط Novitckii الأصلية للاتيني والعربي بس Cairo
         _AR = ('unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+0660-0669;' if os.environ.get('HOSS_LATIN_FONTS') == 'original' else '')
         _fam = ['Inter', 'Archivo Black', 'DM Serif Display', 'Instrument Serif', 'Pixelify Sans', 'TikTok Sans']

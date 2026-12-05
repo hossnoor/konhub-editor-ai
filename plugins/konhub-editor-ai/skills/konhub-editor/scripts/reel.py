@@ -1074,16 +1074,31 @@ def _fonts_lib():
     try: return root, json.load(open(os.path.join(root, "fonts.json"), encoding="utf-8"))
     except Exception: return root, []
 
+USER_FONT_DIRS = [os.path.expanduser("~/.konhub-editor-ai/fonts"), os.path.expanduser("~/Library/Fonts"), "/Library/Fonts",
+                  os.path.expanduser("~/.local/share/fonts"), os.path.expanduser("~/.fonts")]
+
+def _user_font_files(fam):
+    """خطوط المستخدم الخاصة (أي خط ما يجي مع الأداة): ملفات اسمها فيه اسم الخط بـ~/.konhub-editor-ai/fonts أو مجلدات خطوط الجهاز"""
+    import glob as _g
+    key = re.sub(r"[\s_-]", "", fam.lower()); out = []
+    for d in USER_FONT_DIRS:
+        for p in _g.glob(os.path.join(d, "**", "*"), recursive=True):
+            if p.lower().endswith((".otf", ".ttf")) and key in re.sub(r"[\s_-]", "", os.path.basename(p).lower()): out.append(p)
+    return sorted(set(out))
+
 def _apply_font(w):
     """theme.json ← font (أي خط من المكتبة: Cairo · Tajawal · Almarai · Lalezar …) ← ينسخ ملفاته ويحقن @font-face بـcompose.html"""
     import glob as _g
     th = J(w, "theme.json", {}) or {}; fam = th.get("font")
     if not fam or fam == "Cairo": return
     root, lib = _fonts_lib(); f = next((x for x in lib if x["family"].lower() == fam.lower()), None)
-    if not f: print(f"⚠️ الخط «{fam}» مو بالمكتبة (fonts/fonts.json) — يبقى ثمانية"); return
-    pat = f["files"] if "*" in f["files"] else _g.escape(f["files"]); files = sorted(_g.glob(os.path.join(root, "arabic", pat)))
+    if f:
+        pat = f["files"] if "*" in f["files"] else _g.escape(f["files"]); files = sorted(_g.glob(os.path.join(root, "arabic", pat)))
+    else:
+        files = _user_font_files(fam); f = {"family": fam}
+        if files: print(f"🔤 خط خاص بالمستخدم: {fam} ({len(files)} ملف)")
     if not files:
-        print(f"⚠️ الخط «{fam}» مو مثبّت ({f.get('install') or 'fonts/arabic'}) — يرجع للخط الافتراضي Cairo")
+        print(f"⚠️ الخط «{fam}» مو موجود — حط ملفاته بـ~/.konhub-editor-ai/fonts/ — يرجع للخط الافتراضي Cairo")
         th["font"] = "Cairo"; WJ(w, "theme.json", th); return
     os.makedirs(os.path.join(w, "fonts"), exist_ok=True); faces = []
     for fp in files:
@@ -1107,7 +1122,7 @@ def cmd_fx36(w, rest):
 def cmd_style(w, rest):
     """V5.6: قوالب Novitckii المفعّلة (11 أسلوب): style <work> <name> <spec.json>
     names: split-screen explainer storytelling ranking-list behind-the-person trial-reels orbit-reel picture-stack scene-switch shape-shift visual-notes
-    الكلمات من caps.json حق Hoss (بزمن الفيديو المقصوص) — بلا Groq. العربي: ثمانية + RTL تلقائي."""
+    الكلمات من caps.json حق Hoss (بزمن الفيديو المقصوص) — بلا Groq. العربي: Cairo + RTL تلقائي."""
     if len(rest) < 2: sys.exit(cmd_style.__doc__)
     nv = os.path.abspath(os.path.join(ENGINE, "..", "..", "..", "pro", "novitckii"))
     e = env(); e.setdefault("HOSS_WORDS", os.path.join(w, "caps.json")); e.setdefault("HOSS_HF", "hyperframes@0.8.159")

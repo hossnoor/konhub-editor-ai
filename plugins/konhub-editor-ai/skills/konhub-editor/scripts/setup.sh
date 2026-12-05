@@ -112,17 +112,5 @@ $PY -c "import ctc_forced_aligner" 2>/dev/null && echo "✅ المحاذاة ا�
 # المراجع من الروابط (يوتيوب/انستقرام/تيك توك) — اختياري
 command -v yt-dlp >/dev/null || $PY -m pip install $PIPF yt-dlp >/dev/null 2>&1 || true
 
-# خط ثمانية (اختياري): رخصته تمنع إعادة نشر الملفات، فما يجي مع الأداة. لو نزّلته من thmanyah.com وثبّته، ننسخه للمكتبة باسم th-<الوزن>.otf
-FL="$HERE/../../../fonts/arabic"
-if ! ls "$FL"/th-*.otf >/dev/null 2>&1; then
-  for d in "$HOME/Library/Fonts" "/Library/Fonts" "$HOME/.local/share/fonts" "$HOME/.fonts" "/usr/share/fonts" "$HOME/Downloads" "${HOSS_THMANYAH_DIR:-/nonexistent}"; do
-    [ -d "$d" ] || continue
-    find "$d" -maxdepth 4 -iname "*thmanyah*.otf" 2>/dev/null | while read -r f; do
-      b=$(basename "$f" | tr 'A-Z' 'a-z'); w=400
-      case "$b" in *black*|*heavy*) w=900;; *extrabold*) w=900;; *bold*) w=700;; *medium*) w=500;; *light*) w=300;; esac
-      case "$b" in *serif*|*display*) continue;; esac
-      cp -n "$f" "$FL/th-$w.otf" 2>/dev/null || true
-    done
-  done
-fi
-ls "$FL"/th-*.otf >/dev/null 2>&1 && echo "✅ خط ثمانية (مثبّت عندك)" || echo "ℹ️ خط ثمانية مو مثبّت — اختياري: نزّله من thmanyah.com وعيد setup (الافتراضي Cairo/Cairo)"
+# خطوط المستخدم الخاصة (أي خط ما يجي مع الأداة): ملفاته بـ~/.konhub-editor-ai/fonts/ — المحركات تلقاه باسمه
+mkdir -p "$HOME/.konhub-editor-ai/fonts"

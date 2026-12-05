@@ -26,7 +26,7 @@ plan.json:
 }
 HDR (HLG): يشتغل على الإشارة مباشرة بدون تحويل، والرسوم تتخفّف ×0.75 (hdrGfx) — نفس منطق Pro.
 """
-import json, math, os, subprocess, sys
+import glob, json, math, os, re, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
@@ -63,7 +63,14 @@ def font_path(fam, weight=700):
         pick = next((p for p in files if "Bold" in p), files[0])
         return pick
     except Exception:
-        return font_path("Cairo", weight)
+        # خط خاص بالمستخدم (~/.konhub-editor-ai/fonts أو خطوط الجهاز)
+        key = re.sub(r"[\s_-]", "", fam.lower()); best = None
+        for d in ("~/.konhub-editor-ai/fonts", "~/Library/Fonts", "/Library/Fonts", "~/.local/share/fonts", "~/.fonts"):
+            for p in glob.glob(os.path.join(os.path.expanduser(d), "**", "*"), recursive=True):
+                n = re.sub(r"[\s_-]", "", os.path.basename(p).lower())
+                if p.lower().endswith((".otf", ".ttf")) and key in n:
+                    if best is None or ("bold" in n) == (weight >= 700): best = p
+        return best or font_path("Cairo", weight)
 
 
 _FC = {}

@@ -82,10 +82,21 @@ const plans = String(args.plan).split(',').map((pp, k) => {
 const t0 = Date.now();
 const secs = () => `${((Date.now() - t0) / 1000).toFixed(0)}s`;
 process.stdout.write('Bundling... ');
-// Hoss: خط ثمانية داخل مجلد الشغل (publicDir)
+// Hoss: خط Cairo داخل مجلد الشغل (publicDir)
 fs.mkdirSync(path.join(job, 'fonts'), { recursive: true });
 for (const f of fs.readdirSync(path.join(here, '..', 'fonts'))) fs.copyFileSync(path.join(here, '..', 'fonts', f), path.join(job, 'fonts', f));
-// Hoss: خط من المكتبة (أول خطة فيها "font")
+
+// خطوط المستخدم الخاصة: ~/.konhub-editor-ai/fonts أو مجلدات خطوط الجهاز (أي ملف اسمه فيه اسم الخط)
+function userFontFiles(fam) {
+  const key = String(fam).toLowerCase().replace(/[\s_-]/g, ''); const out = []; const home = os.homedir();
+  const walk = (d, depth = 0) => { let es = []; try { es = fs.readdirSync(d, { withFileTypes: true }); } catch (e) { return; }
+    for (const e of es) { const p = path.join(d, e.name); if (e.isDirectory() && depth < 3) walk(p, depth + 1);
+      else if (/\.(otf|ttf)$/i.test(e.name) && e.name.toLowerCase().replace(/[\s_-]/g, '').includes(key)) out.push(p); } };
+  for (const d of [path.join(home, '.konhub-editor-ai', 'fonts'), path.join(home, 'Library', 'Fonts'), '/Library/Fonts', path.join(home, '.local', 'share', 'fonts'), path.join(home, '.fonts')]) walk(d);
+  return out;
+}
+const fontWeightOf = (n) => /wght/.test(n) ? '100 900' : ([['Black', '900'], ['Heavy', '900'], ['ExtraBold', '800'], ['SemiBold', '600'], ['Bold', '700'], ['Medium', '500'], ['Light', '300']].find(([k]) => n.includes(k)) || [0, '400'])[1];
+// خط من المكتبة (أول خطة فيها "font")
 { let fam = null; try { fam = JSON.parse(fs.readFileSync(path.resolve(String(args.plan).split(',')[0]), 'utf8')).font; } catch (e) {}
   let choice = { family: '', files: [] };
   if (fam && fam !== 'Cairo') {
@@ -99,7 +110,11 @@ for (const f of fs.readdirSync(path.join(here, '..', 'fonts'))) fs.copyFileSync(
         const safe = n.replace(/[\[\],]/g, '_'); fs.copyFileSync(path.join(libRoot, 'arabic', n), path.join(job, 'fonts', safe));
         const wt = /wght/.test(n) ? '100 900' : ([['Black', '900'], ['ExtraBold', '800'], ['SemiBold', '600'], ['Bold', '700'], ['Medium', '500'], ['Light', '300']].find(([k]) => n.includes(k)) || [0, '400'])[1];
         return { file: safe, weight: wt }; }) };
-    } else console.log('font not in library: ' + fam);
+    } else {
+      const uf = userFontFiles(fam);
+      if (uf.length) choice = { family: fam, files: uf.map((fp) => { const n = path.basename(fp); const safe = n.replace(/[\[\],\s]/g, '_'); fs.copyFileSync(fp, path.join(job, 'fonts', safe)); return { file: safe, weight: fontWeightOf(n) }; }) };
+      else console.log('font not found: ' + fam + ' (put its files in ~/.konhub-editor-ai/fonts/)');
+    }
   }
   fs.writeFileSync(path.join(here, 'src', 'lib', 'fontchoice.generated.ts'), 'export const CHOICE: { family: string; files: { file: string; weight: string }[] } = ' + JSON.stringify(choice) + ';\nexport const ORIGINAL = ' + (process.env.HOSS_LATIN_FONTS === 'original' || (() => { try { return JSON.parse(fs.readFileSync(path.resolve(String(args.plan).split(',')[0]), 'utf8')).latinFonts === 'original'; } catch (e) { return false; } })()) + ';\n');
 }

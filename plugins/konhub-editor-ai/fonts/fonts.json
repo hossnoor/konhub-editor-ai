@@ -7,15 +7,6 @@
   "license": "SIL OFL 1.1 (OFL-base.txt)"
  },
  {
-  "family": "Thmanyah",
-  "files": "th-*.otf",
-  "style": "serif display",
-  "use": "هوية Hoss الافتراضية — عناوين وكابشن",
-  "license": "Thmanyah license — free incl. commercial use, but the files may NOT be redistributed. Download from the official page (thmanyah.com); setup.sh copies an installed copy into fonts/arabic as th-<weight>.otf",
-  "optional": true,
-  "install": "https://thmanyah.com"
- },
- {
   "family": "Tajawal",
   "files": "Tajawal-*.ttf",
   "style": "sans",

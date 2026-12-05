@@ -5,7 +5,7 @@
    node 12_html_layer.js <work> --only saving   ← مشهد واحد
    العقد مع المشهد (نفس عقد HyperFrames): كل timeline من GSAP مسجّل بـ window.__timelines[id] (أو window.TL) ويكون paused —
    نحن نقدّمه للزمن بأنفسنا: t المشهد = الزمن بالفيديو − s. ويدعم: أنيميشن CSS (Web Animations) · window.seek(t) · لوتي (HL.lottie).
-   ما يحتاج نت: روابط GSAP وlottie من CDN تنخدم من ~/.konhub-editor-ai/node_modules، وخطوط قوقل تنقفل (الخط ثمانية محقون). */
+   ما يحتاج نت: روابط GSAP وlottie من CDN تنخدم من ~/.konhub-editor-ai/node_modules، وخطوط قوقل تنقفل (الخط محقون). */
 const path = require('path'), fs = require('fs'), crypto = require('crypto');
 const W = path.resolve(process.argv[2]) + path.sep;
 const args = process.argv.slice(3), FORCE = args.includes('--force');
@@ -31,7 +31,7 @@ function findChrome() { if (process.env.CHROME_PATH) return process.env.CHROME_P
 /* توقيت الكلمات: W(جملة, كلمة) بنفس ترقيم W_ بالمحرّك (من صفر، مثل caps.json) — بالثواني من بداية المشهد */
 const WORDS = (CAPS.cards || []).map(c => (c.w || []).map(x => ({ t: x.t, s: x.s, e: x.e })));
 const fileURL = p => require('url').pathToFileURL(p).href;
-const FONTS = ['300', '400', '500', '700', '900'].map(w => `@font-face{font-family:'Cairo';font-weight:${w};src:url(${fileURL(W + 'fonts/th-' + w + '.otf')})}`).join('')
+const FONTS = ['300', '400', '500', '700', '900'].map(w => `@font-face{font-family:'Cairo';font-weight:${w};src:url(${fileURL(W + 'fonts/cairo-' + w + '.ttf')})}`).join('')
   + `@font-face{font-family:'Cairo';font-weight:600;src:url(${fileURL(W + 'fonts/cairo-500.ttf')})}@font-face{font-family:'Cairo';font-weight:800;src:url(${fileURL(W + 'fonts/cairo-700.ttf')})}`;
 
 (async () => {
@@ -71,7 +71,7 @@ const FONTS = ['300', '400', '500', '700', '900'].map(w => `@font-face{font-fami
     const tok = { keepFont: !!h.keepFont, rtl: h.rtl, acc: THEME.acc || '#4D8BFF', acc2: THEME.acc2 || null, bg: THEME.bg || '#0B0B0C', ink: '#FFFFFF', cap: THEME.cap || null, font: THEME.font || 'Cairo', w: box.w, h: box.h };
     const words = WORDS.map(c => c.map(x => ({ t: x.t, s: +(x.s - h.s).toFixed(3), e: +(x.e - h.s).toFixed(3) })));
     await p.evaluateOnNewDocument((tok, words, FONTS, vars) => {
-      window.HUSSAM = tok; window.WORDS = words;
+      window.HOSS = tok; window.WORDS = words;
       if (vars) { window.__hfVariables = vars; window.__hyperframes = Object.assign(window.__hyperframes || {}, { getVariables: () => vars }); }   // V5.4: متغيرات البلوكات (نصوص عربية…)
       window.W = (i, j) => { const c = words[i]; if (!c) throw new Error('W(' + i + ',' + j + '): ما فيه جملة ' + i); const x = c[j]; if (!x) throw new Error('W(' + i + ',' + j + '): ما فيه كلمة ' + j); return x.s; };   // نفس W_ بالكانفس: الجملة والكلمة من صفر
       window.HL = { lottie: [], add(anim) { this.lottie.push(anim); return anim; } };
