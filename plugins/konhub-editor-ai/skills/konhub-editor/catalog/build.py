@@ -12,7 +12,7 @@ CATS = [
  ("Z", "الكاميرا والزوم", "حركة الكادر على الوجه"),
  ("L", "التخطيطات", "وين الشخص ووين الرسم بكل لحظة"),
  ("M", "قطع الموشن (Canvas)", "قطع جاهزة تتلوّن بألوان الثيم — MK.* و B.*"),
- ("H", "الموشن HTML + مكتبة HyperFrames", "444 قطعة جاهزة + مشاهد GSAP"),
+ ("H", "الموشن HTML + مكتبة HyperFrames", "434 قطعة جاهزة + مشاهد GSAP"),
  ("T", "الانتقالات", "بين المراحل والمشاهد — كل وحدة بسبب"),
  ("F", "مؤثرات تتبع الوجه", "حول الوجه بدون ما تغطيه"),
  ("B", "الخلفيات والأساليب الخاصة", "كولاج، خلفية بديلة، أفاتار، مشاهد مولّدة (Studio)"),
@@ -115,7 +115,7 @@ add("M-90", "نوابض فيزيائية", "M", "MK.spr / MK.track / MK.ctrack �
 add("M-91", "موشن بلور", "M", "لقطات فرعية على غالق 180°", "تلقائي بنوافذ الموشن", "reel.json ← motionBlur", tags="blur بلور")
 # ── H HTML
 add("H-01", "مشهد HTML + GSAP", "H", "مشهد غني بالنص العربي، SVG يرتسم، تسلسل معقّد", "Canvas ما يكفي", "html/_scene.template.html + reel.json ← html — references/engines.md", tags="html gsap")
-add("H-02", "مكتبة HyperFrames (444)", "H", "رسوم بيانية، عدّادات، كتابة حركية، lower thirds، إشعارات، محادثات، خرائط، 3D", "قبل ما تبني من الصفر", "engine/html/registry/INDEX.md — find - <كلمة>", tags="hyperframes بلوك مكتبة")
+add("H-02", "مكتبة HyperFrames (434)", "H", "رسوم بيانية، عدّادات، كتابة حركية، lower thirds، إشعارات، محادثات، خرائط، 3D", "قبل ما تبني من الصفر", "engine/html/registry/INDEX.md — find - <كلمة>", tags="hyperframes بلوك مكتبة")
 add("H-03", "لوتي", "H", "أنيميشن Lottie", "أيقونة/شخصية متحركة", "HL.add(lottie.loadAnimation(…))", tags="lottie")
 add("H-00", "⛔ توقيت الكلمة WT()", "H", "وقت بداية الكلمة بالنص من التفريغ الدقيق — ما يتأثر بإعادة التقسيم", "كل دخول عنصر موشن", "WT('الكلمة', بعد_ث, رقم_التكرار)", tags="توقيت تزامن timing sync WT")
 add("H-04", "عدّاد حاد تحت البلور", "H", "countAt + onFrame", "أي رقم يعدّ بـHTML", "references/engines.md", tags="عداد count")
@@ -168,7 +168,7 @@ for f in sorted(glob.glob(os.path.join(D, "recipes", "**", "*.md"), recursive=Tr
     add(f"P-{len([e for e in E if e['cat']=='P'])+1:02d}", nm.replace("-", " "), "P", f"وصفة أسلوب من {src}", "إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل", rel, "إلهام", f"وصفة recipe style {nm} {src}")
 
 json.dump({"categories": [{"id": c, "name": n, "desc": d} for c, n, d in CATS], "items": E}, open(os.path.join(D, "catalog.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-md = ["# كتالوج Hoss — كل الأدوات والمؤثرات والأصوات", "", f"{len(E)} أداة بـ{len(CATS)} فئة. **بحث:** `python3 catalog/find.py <كلمة>` (أو `reel.py find - <كلمة>`) — يدوّر هني وبمكتبة HyperFrames (444) والأصوات (103).",
+md = ["# كتالوج Hoss — كل الأدوات والمؤثرات والأصوات", "", f"{len(E)} أداة بـ{len(CATS)} فئة. **بحث:** `python3 catalog/find.py <كلمة>` (أو `reel.py find - <كلمة>`) — يدوّر هني وبمكتبة HyperFrames (434) والأصوات (103).",
       "استخدم **الرقم** (مثل `L-04`) بخطة `plan.md`. المحرّك: **Hoss** = هذا السكل · **Studio** = `$STUDIO` (المسارات الثانية) · **إلهام** = وصفة من سكل ثاني.", "",
       "| الفئة | | |", "|---|---|---|"] + [f"| **{c}** | [{n}](#{c.lower()}) | {d} |" for c, n, d in CATS] + [""]
 for c, n, d in CATS:

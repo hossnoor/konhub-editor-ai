@@ -333,7 +333,7 @@ const SRC = [
   {n:'مؤثرات حول المتحدث', m:{i:'pro/facecam/demo/backdrop-word.webp'}, d:'61 مؤثر: كلمة ضخمة خلفك، إضاءة درامية، بطاقات زجاج، ريلز تدور حولك، تجميد، واسم ودور.'},
   {n:'قوالب الشاشة', m:{v:'pro/novitckii/assets/style-showcase/explainer_cut.webm'}, d:'المتحدث بشريط تحت ومسرح فوق، شاشة مقسومة، شرح، قصة، تير ليست، رسوم خلفك، وتبديل خلفيات.'},
   {n:'وصفات فيديو كاملة', m:{v2:'styles-grid.mp4'}, d:'18 شكل كامل للفيديو: Clean OS، سبورة، تقرير أخبار، وثائقي حركي، قصة بالأرقام، وغيرها.'},
-  {n:'قطع جاهزة', m:{hf:3}, d:'408 قطعة HTML: رسوم بيانية، محادثات، إشعارات، واجهات، انتقالات، وكابشن.'},
+  {n:'قطع جاهزة', m:{hf:3}, d:'399 قطعة HTML: رسوم بيانية، محادثات، إشعارات، واجهات، انتقالات، وكابشن.'},
   {n:'صوت وصورة', m:{t:'HDR'}, d:'أصوات مربوطة بمعنى كل حدث، وتنظيف حسب المايك، وتلوين عند الحاجة. وبيانات الآيفون وHDR ترجع للناتج.'}
 ];
 const media = m => m.t ? `<div style="width:100%;height:100%;display:grid;place-items:center;background:#0f0f10;color:#fff;font:900 30px Cairo,sans-serif">${esc(m.t)}</div>` : m.hf !== undefined ? `<div style="width:120px;height:100%;background:#fff url(${A}hf.jpg) no-repeat;background-size:2880px auto;background-position:${-((m.hf%8)*240+80)*1.5}px ${46-Math.floor(m.hf/8)*120}px"></div>` : m.v ? `<video muted playsinline loop autoplay preload="none" src="${P + m.v}"></video>` : m.v2 ? `<video muted playsinline loop autoplay preload="none" src="${A + m.v2}"></video>` : `<img loading="lazy" alt="" src="${P + m.i}">`;
@@ -350,7 +350,7 @@ const HFC = {other:'أخرى',transition:'انتقالات',type:'كتابة',ca
 const MVC = {card:'كروت',text:'نص',transition:'انتقالات',camera:'كاميرا',rule:'توقيت'};
 let D = null, tab = 'moves', filt = '', q = '', shown = 48;
 
-const TABS = [['moves','حركات الموشن',109],['hf','قطع جاهزة',408],['fc','مؤثرات حول المتحدث',25],['fx36','لحظات مؤثرة',36],['nv','قوالب الشاشة',11],['gh','وصفات كاملة',18],['mst','ستايلات المشاهد',19],['caps','الكابشن',11],['sfx','الأصوات',32],['fonts','الخطوط',40],['tools','كل الأدوات',229]];
+const TABS = [['moves','حركات الموشن',109],['hf','قطع جاهزة',399],['fc','مؤثرات حول المتحدث',25],['fx36','لحظات مؤثرة',36],['nv','قوالب الشاشة',11],['gh','وصفات كاملة',18],['mst','ستايلات المشاهد',19],['caps','الكابشن',11],['sfx','الأصوات',32],['fonts','الخطوط',40],['tools','كل الأدوات',229]];
 $('#tabs').innerHTML = TABS.map(t => `<button role="tab" data-t="${t[0]}" aria-selected="${t[0]===tab}">${t[1]} · ${t[2]}</button>`).join('');
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tab = b.dataset.t; filt = ''; q = ''; shown = 48; for (const x of $('#tabs').children) x.setAttribute('aria-selected', x === b); render(); });
 
@@ -416,7 +416,7 @@ function body() {
   $('#more').hidden = !paged || list.length <= shown;
 }
 
-const NUMS = [['7','أنواع فيديو'],['1','مهارة وحدة'],['109','حركة موشن'],['408','قطعة HyperFrames'],['61','مؤثر talking-head'],['29','أسلوب ووصفة'],['229','أداة بالكتالوج'],['40','خط عربي']];
+const NUMS = [['7','أنواع فيديو'],['1','مهارة وحدة'],['109','حركة موشن'],['399','قطعة جاهزة'],['61','مؤثر talking-head'],['29','أسلوب ووصفة'],['229','أداة بالكتالوج'],['40','خط عربي']];
 $('#nums').innerHTML = NUMS.map(n => `<div><b>${n[0]}</b><span>${n[1]}</span></div>`).join('');
 
 const HERO = ['studio/motion/moves/previews/14.mp4','studio/motion/moves/previews/06.mp4','studio/motion/moves/previews/20.mp4','studio/motion/moves/previews/01.mp4'];

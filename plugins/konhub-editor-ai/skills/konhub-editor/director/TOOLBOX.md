@@ -3,7 +3,7 @@
 كل اللي تعلّمه Konhub Editor من أقوى سكيلز المونتاج المفتوحة، مرتّب **حسب القدرة** مو حسب المصدر. أي أداة تقدر تستخدمها مع أي ثانية بنفس الفيديو: القص من مكان، والكابشن من مكان، ولحظة مؤثر من مكان ثالث، وكلها بمنطق واحد. اختر بالمعنى، مو بالمصدر.
 
 المحرّكات (وين تشتغل الأداة فعلياً) — تفاصيل تقنية بس:
-`$HOSS` = `scripts/reel.py` (هذا السكل) · `$STUDIO` = `../../studio` · `$PRO` = `../../pro/facecam` · `$FX` = `../../pro/fx36` (أو `scripts/fx36.py`) · `$BAND` = `../../pro/split/split.py` (أو `reel.py band`) · `$STYLE` = `../../pro/novitckii` (أو `reel.py style`) · `$GHOST` = `../../pro/ghost` · `$HF` = `engine/html/registry/` (444 قطعة HTML).
+`$HOSS` = `scripts/reel.py` (هذا السكل) · `$STUDIO` = `../../studio` · `$PRO` = `../../pro/facecam` · `$FX` = `../../pro/fx36` (أو `scripts/fx36.py`) · `$BAND` = `../../pro/split/split.py` (أو `reel.py band`) · `$STYLE` = `../../pro/novitckii` (أو `reel.py style`) · `$GHOST` = `../../pro/ghost` · `$HF` = `engine/html/registry/` (434 قطعة HTML).
 دليل كل محرّك ومراجعه موجودة بمجلده (`SKILL.md` أو `ENGINE-GUIDE.md` و`references/`) — افتحها لما تستخدم أداة منه عشان تطبّقها صح (أرقامها، توقيتها، حدودها).
 
 ---

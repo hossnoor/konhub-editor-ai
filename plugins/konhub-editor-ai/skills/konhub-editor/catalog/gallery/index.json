@@ -176,33 +176,6 @@
   "np": false
  },
  {
-  "name": "canopy-part-title",
-  "type": "blocks",
-  "cat": "type",
-  "title": "Canopy Part Title",
-  "ar": {
-   "t": "عنوان بين الأوراق",
-   "d": "أوراق تعبر الكادر وتنفتح عن العنوان."
-  },
-  "desc": "Leaves sweep through the frame and part to reveal the headline.",
-  "tags": [
-   "3d-motion",
-   "title-card",
-   "leaves",
-   "organic",
-   "depth-of-field",
-   "two-headlines",
-   "sweep"
-  ],
-  "dims": {
-   "width": 1920,
-   "height": 1080
-  },
-  "dur": 12,
-  "img": "gallery/blocks/canopy-part-title.jpg",
-  "np": true
- },
- {
   "name": "carousel-circle-1",
   "type": "blocks",
   "cat": "other",
@@ -1456,34 +1429,6 @@
   "dur": 12,
   "img": "gallery/blocks/flowchart.jpg",
   "np": false
- },
- {
-  "name": "frost-sequence-camera-orbit",
-  "type": "blocks",
-  "cat": "camera",
-  "title": "Frost Sequence Camera Orbit",
-  "ar": {
-   "t": "شعار جليدي",
-   "d": "كاميرا تلف حول شعار ينكسر ويتشكّل نص."
-  },
-  "desc": "An orbiting camera follows an ice logo as it breaks apart, reforms into two text moments, and fades.",
-  "tags": [
-   "3d-motion",
-   "ice",
-   "frost",
-   "camera-orbit",
-   "logo",
-   "particles",
-   "webgpu",
-   "two-headlines"
-  ],
-  "dims": {
-   "width": 1920,
-   "height": 1080
-  },
-  "dur": 22.5,
-  "img": "gallery/blocks/frost-sequence-camera-orbit.jpg",
-  "np": true
  },
  {
   "name": "gallery-tunnel",
@@ -2851,32 +2796,6 @@
   "dur": 6,
   "img": "gallery/blocks/snow.jpg",
   "np": false
- },
- {
-  "name": "spain-map",
-  "type": "blocks",
-  "cat": "data",
-  "title": "Spain Map",
-  "ar": {
-   "t": "خريطة مناطق",
-   "d": "خريطة ملوّنة حسب المناطق تنكشف بالتتابع."
-  },
-  "desc": "Animated Spain choropleth by autonomous community with staggered reveals and gradient legend — D3 conic conformal projection",
-  "tags": [
-   "data",
-   "map",
-   "geography",
-   "spain",
-   "europe",
-   "choropleth"
-  ],
-  "dims": {
-   "width": 1920,
-   "height": 1080
-  },
-  "dur": 12,
-  "img": "gallery/blocks/spain-map.jpg",
-  "np": true
  },
  {
   "name": "spiral-galaxy",
@@ -4621,28 +4540,6 @@
   "np": false
  },
  {
-  "name": "caption-neon-glow",
-  "type": "components",
-  "cat": "captions",
-  "title": "Neon Glow",
-  "ar": {
-   "t": "كابشن توهج",
-   "d": "نص بتوهج نيون وكلمات ملوّنة."
-  },
-  "desc": "Cyan and magenta neon glow with keyword accent colors",
-  "tags": [
-   "captions",
-   "caption-style",
-   "neon",
-   "glow",
-   "gaming"
-  ],
-  "dims": null,
-  "dur": null,
-  "img": "gallery/components/caption-neon-glow.jpg",
-  "np": true
- },
- {
   "name": "caption-parallax-layers",
   "type": "components",
   "cat": "captions",
@@ -5130,7 +5027,7 @@
   "dims": null,
   "dur": null,
   "img": "gallery/components/cursor-annotate.jpg",
-  "np": true
+  "np": false
  },
  {
   "name": "cursor-context-menu",
@@ -5336,7 +5233,7 @@
   "dims": null,
   "dur": null,
   "img": "gallery/components/dart-cursor.jpg",
-  "np": true
+  "np": false
  },
  {
   "name": "decline-chart",
@@ -5382,7 +5279,7 @@
   "dims": null,
   "dur": null,
   "img": "gallery/components/device-frame-stage.jpg",
-  "np": true
+  "np": false
  },
  {
   "name": "directional-wipe",
@@ -5492,7 +5389,7 @@
   "dims": null,
   "dur": null,
   "img": "gallery/components/echo-trail.jpg",
-  "np": true
+  "np": false
  },
  {
   "name": "extended-keyframe",
@@ -5564,33 +5461,6 @@
   "dur": null,
   "img": "gallery/components/fade-through.jpg",
   "np": false
- },
- {
-  "name": "filmed-screen",
-  "type": "components",
-  "cat": "ui",
-  "title": "Filmed Screen",
-  "ar": {
-   "t": "شاشة مصوّرة",
-   "d": "مشهدك كأنه متصوّر من شاشة بعمق وفوكس."
-  },
-  "desc": "Your scene, filmed off a screen: perspective, depth of field that follows an element you name, LED sub-pixels and per-shot colour grades. Shots glide into each other, focus racks between elements, and the focused element stays sharp.",
-  "tags": [
-   "filmed",
-   "screen",
-   "monitor",
-   "led",
-   "camera",
-   "depth-of-field",
-   "html-in-canvas",
-   "shader",
-   "webgl",
-   "effect"
-  ],
-  "dims": null,
-  "dur": null,
-  "img": "gallery/components/filmed-screen.jpg",
-  "np": true
  },
  {
   "name": "focus-blur-resolve",
@@ -5793,7 +5663,7 @@
   "dims": null,
   "dur": null,
   "img": "gallery/components/grid-card-assemble.jpg",
-  "np": true
+  "np": false
  },
  {
   "name": "grid-pixelate-wipe",
@@ -6006,7 +5876,7 @@
   "dims": null,
   "dur": null,
   "img": "gallery/components/icon-swap.jpg",
-  "np": true
+  "np": false
  },
  {
   "name": "ink-bleed-reveal",
@@ -7360,25 +7230,6 @@
   "np": false
  },
  {
-  "name": "rgb-glitch-text",
-  "type": "components",
-  "cat": "type",
-  "title": "RGB Glitch Text",
-  "ar": {
-   "t": "نص بقلتش",
-   "d": "نسخ ملوّنة ترجف لحظة."
-  },
-  "desc": "RGB-offset text copies jitter briefly for a controlled glitch window.",
-  "tags": [
-   "motion-primitive",
-   "typography"
-  ],
-  "dims": null,
-  "dur": null,
-  "img": "gallery/components/rgb-glitch-text.jpg",
-  "np": true
- },
- {
   "name": "rubber-band-bumper",
   "type": "components",
   "cat": "transition",
@@ -7538,26 +7389,6 @@
   "dur": null,
   "img": "gallery/components/segmentation-flood.jpg",
   "np": false
- },
- {
-  "name": "separator",
-  "type": "components",
-  "cat": "other",
-  "title": "Separator",
-  "ar": {
-   "t": "فاصل",
-   "d": "خط فاصل رفيع."
-  },
-  "desc": "A one-pixel structural separator with horizontal and vertical variants plus a seek-safe progress reveal",
-  "tags": [
-   "video-primitive",
-   "separator",
-   "layout"
-  ],
-  "dims": null,
-  "dur": null,
-  "img": "gallery/components/separator.jpg",
-  "np": true
  },
  {
   "name": "settings-toggle-flow",
@@ -7723,7 +7554,7 @@
   "dims": null,
   "dur": null,
   "img": "gallery/components/skeleton-reveal.jpg",
-  "np": true
+  "np": false
  },
  {
   "name": "slit-scan-reveal",
@@ -8182,7 +8013,7 @@
   "dims": null,
   "dur": null,
   "img": "gallery/components/success-check.jpg",
-  "np": true
+  "np": false
  },
  {
   "name": "svg-line-draw-loader",
@@ -8226,7 +8057,7 @@
   "dims": null,
   "dur": null,
   "img": "gallery/components/svg-mask-reveal.jpg",
-  "np": true
+  "np": false
  },
  {
   "name": "svg-stroke-trace",
@@ -8380,29 +8211,6 @@
   "dur": null,
   "img": "gallery/components/testimonial-proof-card.jpg",
   "np": false
- },
- {
-  "name": "text-match-cut",
-  "type": "components",
-  "cat": "type",
-  "title": "Text Match Cut",
-  "ar": {
-   "t": "قطع مطابق بالنص",
-   "d": "سطر يصير سطر ثاني بنص الحركة."
-  },
-  "desc": "One line of text becomes another mid-move: both ride a single 85 % easy-ease curve and hard-swap at the speed peak, as scale, tracking, or a same-direction slide.",
-  "tags": [
-   "motion-primitive",
-   "transition",
-   "typography",
-   "match-cut",
-   "hard-cut",
-   "continuity"
-  ],
-  "dims": null,
-  "dur": null,
-  "img": "gallery/components/text-match-cut.jpg",
-  "np": true
  },
  {
   "name": "text-shimmer",
@@ -8756,7 +8564,7 @@
   "dims": null,
   "dur": null,
   "img": "gallery/components/trust-strip.jpg",
-  "np": true
+  "np": false
  },
  {
   "name": "type-match-cut",
@@ -9209,25 +9017,6 @@
   "dur": 10,
   "img": "gallery/examples/decision-tree.jpg",
   "np": false
- },
- {
-  "name": "kinetic-type",
-  "type": "examples",
-  "cat": "type",
-  "title": "Kinetic Type",
-  "ar": {
-   "t": "خط متحرك",
-   "d": "إعلان بخط عريض متحرك."
-  },
-  "desc": "Bold kinetic typography promo",
-  "tags": [],
-  "dims": {
-   "width": 1920,
-   "height": 1080
-  },
-  "dur": 15,
-  "img": "gallery/examples/kinetic-type.jpg",
-  "np": true
  },
  {
   "name": "nyt-graph",

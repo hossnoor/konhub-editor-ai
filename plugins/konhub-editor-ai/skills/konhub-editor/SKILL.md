@@ -24,7 +24,7 @@ description: "Konhub Editor — مخرج ومونتير فيديو واحد، ع
 S=<مجلد هالسكل>/scripts
 bash $S/setup.sh                       # مرة وحدة: كل المحركات والنماذج
 python3 $S/reel.py analyze <work> --video <ملف>
-python3 $S/reel.py find - <كلمة>        # بحث بالكتالوج (229 أداة) + 444 قطعة HTML + الأصوات
+python3 $S/reel.py find - <كلمة>        # بحث بالكتالوج (229 أداة) + 434 قطعة HTML + الأصوات
 ```
 
 ## أنواع الفيديو — دليل لكل نوع (`playbooks/`)
@@ -95,7 +95,7 @@ python3 $S/reel.py find - <كلمة>        # بحث بالكتالوج (229 أ�
 6. **التنفيذ حسب plan.md** — ⛔ **أساليب V4/V5 هي الافتراضي:** نوافذ الموشن `cutout`/`headout`، كلمة القلب `behind`، حركات كلمة `fx`، وبلوكات HyperFrames لما تناسب. **`card` القديم بس بسبب مكتوب بالخطة.** وكل دخول بالمشهد مربوط بالكلمة بـ`WT('الكلمة', بعد_ث)` (مو بداية النافذة ولا رقم جملة) — كل سطر بالخطة له أداة من الكتالوج (← `director/layouts.md` · `references/motion.md` · `references/zoom.md` · `catalog/CATALOG.md`):
    - **التخطيط لكل نافذة:** `motion: [[s, e, "card|headout|cutout|full|lower|behind"], ...]` — `headout/cutout/behind` يقصّون الشخص من الخلفية تلقائياً (`13_matte.py` يشتغل وحده بـ`config`). مساحة الرسم: `AREA_(t)` بالكانفس (`stage_` بدل `panelIn` لغير card) و`box:"area"` بـHTML. الوجه بكل فريم: `FACE_(t)`.
    - مشاهد النوافذ → `scenes.js` (أو HTML). **الموشن بس لما الكلام يحتاجه فعلاً (شرح آلية أو فرصة جمالية واضحة) — مو عشان يكون فيه موشن؛ صفر نوافذ مقبول، والمشهد المتوسط ينحذف** (← «متى نسوي موشن أصلاً؟» بـ`references/motion.md`). **والموشن يشرح الآلية، مو يعرض الكلام**: قبل كل مشهد اسأل «وش لازم يفهم المشاهد هنا وكيف يشوفه بعينه؟» واختر نمط (مقارنة · تحوّل/دمج · أعمدة بفرق مظلل · قبل/بعد · خط زمن · دورة) ← `references/motion.md` + أمثلة حقيقية `references/example-scenes.js`
-   - **أي محرّك لكل مشهد (V3):** ← `references/engines.md`. ابدأ بـ«فيه بلوك جاهز؟» (`engine/html/registry/INDEX.md` — 444 قطعة HyperFrames: رسوم بيانية، عدّادات، كتابة حركية، lower thirds، إشعارات، محادثات، خرائط، انتقالات)
+   - **أي محرّك لكل مشهد (V3):** ← `references/engines.md`. ابدأ بـ«فيه بلوك جاهز؟» (`engine/html/registry/INDEX.md` — 434 قطعة HyperFrames: رسوم بيانية، عدّادات، كتابة حركية، lower thirds، إشعارات، محادثات، خرائط، انتقالات)
      ← «الكانفس يكفي بقطع MK؟» ← وإلا مشهد HTML + GSAP من `html/_scene.template.html`. مشاهد HTML بـ`reel.json ← html: [{id,s,e,box}]` (+ نافذة `motion` بنفس الوقت لو `box:"panel"`).
    - **الحركة نفسها (V2.5):** قبل ما تكتب المشهد اقرأ `references/motion-pro.md` — نوابض بدل التسهيل الثابت، عنوان يدخل بالبلور ويثبت، وقطع `MK.morph` · `MK.proof` · `MK.stack` · `MK.title` · `MK.slot` · `MK.donut` · `MK.camera` · `MK.cursor`. الموشن بلور شغّال تلقائياً (`reel.json ← motionBlur`).
    - خطة الزوم → `zoomplan` يطلّع مسودة من الكلام، **راجعها بالمعنى** (احذف، غيّر النوع، أضف) ← `zoom.json`

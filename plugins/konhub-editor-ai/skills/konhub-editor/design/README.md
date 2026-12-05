@@ -21,7 +21,7 @@
 ## كيف كل محرك ياخذه
 - **الحركات (109):** `studio/motion/engine.js` ياخذ مفاتيح الألوان من `project.palette` ويكمّل الناقص (`acc2 · surface · glow · text`).
   أدوات مشتركة داخل `moves.js`: `FX.K.stage` (الخلفية) · `FX.K.card` (كرت زجاجي) · `FX.K.chip` (شارة متدرجة).
-- **القطع الجاهزة (444):** `engine/html/konhub-bridge.js` ينحقن بكل قطعة وقت الرسم:
+- **القطع الجاهزة (434):** `engine/html/konhub-bridge.js` ينحقن بكل قطعة وقت الرسم:
   يحوّل كل لون حسب دوره (الخلفية، الكرت، النص، اللون الأساسي والثاني)، ويقلب القطع الفاتحة للثيم الداكن والعكس،
   ويحط Cairo، ويعرّب النص من `engine/html/registry/konhub-ar.json`.
   `engine/html/konhub-runtime.js` يركّب القطع المتداخلة (`data-composition-src`) ويوقّتها، ويحط صور بديلة بألوان الثيم لو الصور ناقصة.
