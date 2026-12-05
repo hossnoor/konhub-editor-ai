@@ -242,8 +242,8 @@ _أول فريم وصورة يوتيوب_
 
 | # | الأداة | متى (المعنى) | كيف | محرّك |
 |---|---|---|---|---|
-| `V-01` | كفر الريل | كل ريل | `thumbnail-video (28_cover.py)` | Studio |
-| `V-02` | ثمبنيل يوتيوب | يوتيوب | `thumbnail-video (33_thumb.py)` | Studio |
+| `V-01` | كفر الريل | كل ريل | `playbooks/thumbnail.md (28_cover.py)` | Studio |
+| `V-02` | ثمبنيل يوتيوب | يوتيوب | `playbooks/thumbnail.md (33_thumb.py)` | Studio |
 | `V-03` | معاينة بحجم الجوال | قبل التسليم | `$STUDIO/scripts/34_phone_preview.py` | Studio |
 
 ## R · المسارات
@@ -252,12 +252,12 @@ _أنواع الشغل اللي لها مسار كامل_
 | # | الأداة | متى (المعنى) | كيف | محرّك |
 |---|---|---|---|---|
 | `R-01` | كلام للكاميرا | شخص يتكلم — أي مقاس ← ريل | `konhub-editor-ai` | Hoss |
-| `R-02` | بودكاست ومقابلات | قصقصة حلقة، كاميرتين، حلقة 16:9 | `podcast-video` | Hoss |
-| `R-03` | مونتاج على الإيقاع | مقاطع بلا كلام | `montage-video` | Hoss |
-| `R-04` | فيلم/إعلان موشن | بلا تصوير، ديمو تطبيق | `motion-video` | Hoss |
-| `R-05` | كفر وثمبنيل | صور | `thumbnail-video` | Hoss |
-| `R-06` | مراجعة منتج | تعليق صوتي فوق لقطات المنتج | `review-video` | Hoss |
-| `R-07` | كاب كت | يبي يعدّل بيده (capcut.md) | `video-ad-editor` | Hoss |
+| `R-02` | بودكاست ومقابلات | قصقصة حلقة، كاميرتين، حلقة 16:9 | `playbooks/podcast.md` | Hoss |
+| `R-03` | مونتاج على الإيقاع | مقاطع بلا كلام | `playbooks/montage.md` | Hoss |
+| `R-04` | فيلم/إعلان موشن | بلا تصوير، ديمو تطبيق | `playbooks/motion-film.md` | Hoss |
+| `R-05` | كفر وثمبنيل | صور | `playbooks/thumbnail.md` | Hoss |
+| `R-06` | مراجعة منتج | تعليق صوتي فوق لقطات المنتج | `playbooks/product-review.md` | Hoss |
+| `R-07` | كاب كت | يبي يعدّل بيده (capcut.md) | `playbooks/talking-head.md` | Hoss |
 | `R-08` | شاشة مقسومة | تسجيل شاشة + وجه | `split` | Hoss |
 
 ## E · التصدير والفحص
@@ -270,8 +270,8 @@ _المقاسات، الفحص، التايملاين_
 | `E-02` | فحص المساحات الآمنة | قبل التسليم — إلزامي | `reel.py check <work>` | Hoss |
 | `E-03` | الرندر | آخر خطوة | `reel.py render <work> --force` | Hoss |
 | `E-04` | نسخة 4:5 / 1:1 | فيد انستقرام/لينكدإن | `reel.py export <work> 4:5|1:1` | Hoss |
-| `E-05` | حلقة 16:9 كاملة | مصدر عرضي | `podcast-video` | Studio |
-| `E-07` | مشروع كاب كت | تعديل يدوي | `video-ad-editor (40_capcut.py · capcut.md)` | Studio |
+| `E-05` | حلقة 16:9 كاملة | مصدر عرضي | `playbooks/podcast.md` | Studio |
+| `E-07` | مشروع كاب كت | تعديل يدوي | `playbooks/talking-head.md (40_capcut.py · capcut.md)` | Studio |
 | `E-09` | بيانات الأصل (آيفون/HDR) | كل ناتج من فيديو آيفون/HDR — إلزامي | `تلقائي بـrender و export · Studio: reel.py finish - <الناتج> --src <الأصل> [--from --to]` | Hoss |
 | `E-08` | ورقة لقطات/سكوبات | شك بالإضاءة | `$STUDIO/scripts/25_scopes.py` | Studio |
 
@@ -295,7 +295,7 @@ _أساليب كاملة من سكيلز ثانية — تتنفّذ بأدوا�
 | `P-22` | شريط المتحدث + مسرح موشن (kevs) | شرح خطوات، أرقام، قوائم — الشدة 1 | `reel.py band <work> band.json` | band |
 | `P-23` | 11 أسلوب Novitckii | حسب نوع المحتوى | `reel.py style <work> <name> <spec.json>` | novitckii |
 | `P-24` | وصفات ghost-editor (18) | فيديو كامل بأسلوب جاهز متكامل | `python3 pro/ghost/recipes/<r>/<builder>.py --api` | ghost |
-| `P-25` | مكتبة حركات majed (109) | داخل مشاهد video-ad-editor / motion-video | `studio/references/moves.md · studio/motion/moves/catalog.json (+ previews/)` | Studio |
+| `P-25` | مكتبة حركات majed (109) | داخل مشاهد playbooks/talking-head.md / playbooks/motion-film.md | `studio/references/moves.md · studio/motion/moves/catalog.json (+ previews/)` | Studio |
 | `P-26` | ستايلات majed (19) | شكل المشاهد كامل | `studio/references/styles.md · studio/motion/styles/catalog.json` | Studio |
 | `P-07` | director | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/facecammaxxing/director.md` | إلهام |
 | `P-08` | effects | إلهام لنهج/أسلوب — خذ الفكرة ونفّذها بأدوات Hoss بهوية العميل | `recipes/facecammaxxing/effects.md` | إلهام |

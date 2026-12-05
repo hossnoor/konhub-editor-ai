@@ -13,7 +13,7 @@
 | الخلفية والإضاءة | | |
 | الصوت ← العلاج | | |
 | الهوية | من العميل / من الفيديو / أسلوب Hoss | |
-| **المسار** | هذا السكل · podcast-video · montage-video · motion-video … | |
+| **المسار** | هذا السكل · playbooks/podcast.md · playbooks/montage.md · playbooks/motion-film.md … | |
 | **النهج واللغة البصرية** | (genres.md + tone.md) | |
 | الموشن | كم لحظة · أي أسلوب · أي محرّك | |
 | الكاميرا والزوم | | |

@@ -18,10 +18,10 @@ Apache-2.0: see http://www.apache.org/licenses/LICENSE-2.0. Material adapted fro
 
 | Component | Where | License | Notes |
 |---|---|---|---|
-| HyperFrames registry (blocks, components, examples) | `skills/konhub-editor-ai/engine/html/registry/` | Apache-2.0, © HeyGen — full text in `LICENSE-HyperFrames-Apache-2.0.txt` | Files copied unmodified. Removed: TypeScript sources, 13 items whose assets exceed 300 KB (removed entirely, not indexed), the catalog-artifact folder, duplicate copies of `lib/shaders.iife.js` (one shared copy in `_shared/`, served at render time). Added: `INDEX.md` (generated). |
-| HyperFrames skill references | `skills/konhub-editor-ai/references/hyperframes/` | Apache-2.0, © HeyGen | Copied with an Arabic header note added at the top of each file. |
-| Sound effects library | `skills/konhub-editor-ai/engine/sfx/` | CC0 1.0 (all 103 files) — via Barty-Bart/motion-graphics; creators listed in `manifest.json` and `CREDITS-TOP-PICKS.md` | Freesound and Kenney sounds. |
-| Synth engine | `skills/konhub-editor-ai/engine/score/synth/`, `synth-api.md` | MIT, © 2026 Mort1d — `score/LICENSE-Mort1d-MIT.txt` | Unmodified. `bed.mjs` is new. |
+| HyperFrames registry (blocks, components, examples) | `skills/konhub-editor/engine/html/registry/` | Apache-2.0, © HeyGen — full text in `LICENSE-HyperFrames-Apache-2.0.txt` | Files copied unmodified. Removed: TypeScript sources, 13 items whose assets exceed 300 KB (removed entirely, not indexed), the catalog-artifact folder, duplicate copies of `lib/shaders.iife.js` (one shared copy in `_shared/`, served at render time). Added: `INDEX.md` (generated). |
+| HyperFrames skill references | `skills/konhub-editor/references/hyperframes/` | Apache-2.0, © HeyGen | Copied with an Arabic header note added at the top of each file. |
+| Sound effects library | `skills/konhub-editor/engine/sfx/` | CC0 1.0 (all 103 files) — via Barty-Bart/motion-graphics; creators listed in `manifest.json` and `CREDITS-TOP-PICKS.md` | Freesound and Kenney sounds. |
+| Synth engine | `skills/konhub-editor/engine/score/synth/`, `synth-api.md` | MIT, © 2026 Mort1d — `score/LICENSE-Mort1d-MIT.txt` | Unmodified. `bed.mjs` is new. |
 | GSAP | installed by `setup.sh` from npm (not bundled) | GSAP Standard "No Charge" License (Webflow) — free including commercial use | Not redistributed in this plugin. |
 | lottie-web | installed by `setup.sh` from npm (not bundled) | MIT, © Airbnb | Not redistributed in this plugin. |
 
@@ -45,7 +45,7 @@ Apache-2.0: see http://www.apache.org/licenses/LICENSE-2.0. Material adapted fro
 | Component | Where | License | Notes |
 |---|---|---|---|
 | majed-video (Majed Alzaabi) — `video-ad-editor` engine (v6.11.0: 109 motion moves, 19 styles, SFX bank) and the podcast, montage, motion, thumbnail, review skills | `studio/` (engine, references, scripts, motion) · route skills `skills/podcast-video`, `montage-video`, `motion-video`, `thumbnail-video`, `davinci-video` | MIT, © 2026 Majed Alzaabi — `studio/LICENSE-majed-video-MIT.txt` | Engine copied without `img/` and `onboarding/`; its SKILL.md kept as `studio/ENGINE-GUIDE.md`. Route SKILL.md files adapted (Hoss rules, paths). Thmanyah font files added to `studio/motion/fonts/`. |
-| Style & effect recipes | `skills/konhub-editor-ai/catalog/recipes/` | MIT — ghost-editor (© kurbaitaev), facecammaxxing (© aaksa), claude-editing-skills (© Artem Novitckii), talking-head-editor (© Griffin Wooldridge), video-editor-skill (© malenaaza) | Copied as inspiration references with a header note; commands inside refer to the original projects. |
+| Style & effect recipes | `skills/konhub-editor/catalog/recipes/` | MIT — ghost-editor (© kurbaitaev), facecammaxxing (© aaksa), claude-editing-skills (© Artem Novitckii), talking-head-editor (© Griffin Wooldridge), video-editor-skill (© malenaaza) | Copied as inspiration references with a header note; commands inside refer to the original projects. |
 
 ## V5.2
 | Component | Where | License |

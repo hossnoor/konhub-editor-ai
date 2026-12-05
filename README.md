@@ -43,18 +43,13 @@ hossnoor/konhub-editor-ai
 | **العربي أولاً** | اللغة الافتراضية عربي بكل المحركات، النص يمين لليسار، والخط الافتراضي **Cairo** · 40 خط عربي مفتوح (OFL) |
 | **المراجع الداخلي** | وكيل مستقل يراجع الفيديو النهائي (التوقيت، المناطق الآمنة، الشدة، الجمال) ويصلّح قبل التسليم |
 
-## كل سكل بطريقة صاحبها
+## مخ واحد
 
-الأداة تجمع سكيلز مونتاج مفتوحة المصدر. كل سكل تشتغل **بطريقة صاحبها الأصلية**: خطواتها، أدواتها، أسلوبها، وبرومبتاتها. المتغيّر بس ثلاث أشياء: العربي افتراضي (RTL وخط Cairo)، إصلاحات الأعطال، وتعليماتك الخاصة.
-الخريطة الكاملة: [`director/SOURCES.md`](plugins/konhub-editor-ai/skills/konhub-editor-ai/director/SOURCES.md).
-- majed-video 6.11 (video-ad-editor · podcast · montage · motion · thumbnail · review — 109 حركة موشن و19 ستايل)
-- facecammaxxing
-- Dryxio effects
-- kevs split-animated
-- open-edits
-- Novitckii (11 أسلوب)
-- ghost-editor
-- griffin · jacob · naive · malenaaza
+Konhub Editor مهارة وحدة، كأنه مونتير واحد درس أقوى سكيلز المونتاج المفتوحة وجمعها كلها في خبرته. ما تختار «سكل»: تطلب اللي تبيه، وهو يختار الأدوات المناسبة لكل لحظة من أي مكان ويمزجها بمنطق واحد.
+صندوق الأدوات حسب القدرة (قص، توقيت، كابشن، حركات، كروت، كاميرا، انتقالات، مؤثرات حول المتحدث، قوالب، صوت، لون، تسليم) مع قواعد الصنعة: [`director/TOOLBOX.md`](plugins/konhub-editor-ai/skills/konhub-editor/director/TOOLBOX.md).
+وأدلة التنفيذ لكل نوع فيديو: [`playbooks/`](plugins/konhub-editor-ai/skills/konhub-editor/playbooks).
+
+تعلّم من (مع حفظ رخصهم، التفاصيل في THIRD_PARTY): majed-video لعبدالمجيد الزعابي · facecammaxxing · Dryxio effects · kevs وopen-edits · claude-editing-skills · ghost-editor · HyperFrames · griffin · jacob · naive · malenaaza.
 
 ## الـGuideline — تعليماتك الخاصة (مو بجيت هب)
 

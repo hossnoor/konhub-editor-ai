@@ -158,7 +158,7 @@
    "name": "مكتبة حركات majed (109)",
    "cat": "P",
    "what": "حركات موشن مرقّمة (كابشن، نص، انتقال، كاميرا، كرت، توقيت) بمعاينات — FX.<id>",
-   "when": "داخل مشاهد video-ad-editor / motion-video",
+   "when": "داخل مشاهد playbooks/talking-head.md / playbooks/motion-film.md",
    "avoid": "",
    "how": "studio/references/moves.md · studio/motion/moves/catalog.json (+ previews/)",
    "engine": "Studio",
@@ -1744,7 +1744,7 @@
    "what": "أول فريم، المهم بمربع 1:1",
    "when": "كل ريل",
    "avoid": "",
-   "how": "thumbnail-video (28_cover.py)",
+   "how": "playbooks/thumbnail.md (28_cover.py)",
    "engine": "Studio",
    "tags": "كفر غلاف cover"
   },
@@ -1755,7 +1755,7 @@
    "what": "3 أفكار 16:9",
    "when": "يوتيوب",
    "avoid": "",
-   "how": "thumbnail-video (33_thumb.py)",
+   "how": "playbooks/thumbnail.md (33_thumb.py)",
    "engine": "Studio",
    "tags": "ثمبنيل thumbnail"
   },
@@ -1788,9 +1788,9 @@
    "what": "بودكاست ومقابلات",
    "when": "قصقصة حلقة، كاميرتين، حلقة 16:9",
    "avoid": "",
-   "how": "podcast-video",
+   "how": "playbooks/podcast.md",
    "engine": "Hoss",
-   "tags": "مسار route podcast-video"
+   "tags": "مسار route playbooks/podcast.md"
   },
   {
    "id": "R-03",
@@ -1799,9 +1799,9 @@
    "what": "مونتاج على الإيقاع",
    "when": "مقاطع بلا كلام",
    "avoid": "",
-   "how": "montage-video",
+   "how": "playbooks/montage.md",
    "engine": "Hoss",
-   "tags": "مسار route montage-video"
+   "tags": "مسار route playbooks/montage.md"
   },
   {
    "id": "R-04",
@@ -1810,9 +1810,9 @@
    "what": "فيلم/إعلان موشن",
    "when": "بلا تصوير، ديمو تطبيق",
    "avoid": "",
-   "how": "motion-video",
+   "how": "playbooks/motion-film.md",
    "engine": "Hoss",
-   "tags": "مسار route motion-video"
+   "tags": "مسار route playbooks/motion-film.md"
   },
   {
    "id": "R-05",
@@ -1821,9 +1821,9 @@
    "what": "كفر وثمبنيل",
    "when": "صور",
    "avoid": "",
-   "how": "thumbnail-video",
+   "how": "playbooks/thumbnail.md",
    "engine": "Hoss",
-   "tags": "مسار route thumbnail-video"
+   "tags": "مسار route playbooks/thumbnail.md"
   },
   {
    "id": "R-06",
@@ -1832,9 +1832,9 @@
    "what": "مراجعة منتج",
    "when": "تعليق صوتي فوق لقطات المنتج",
    "avoid": "",
-   "how": "review-video",
+   "how": "playbooks/product-review.md",
    "engine": "Hoss",
-   "tags": "مسار route review-video"
+   "tags": "مسار route playbooks/product-review.md"
   },
   {
    "id": "R-07",
@@ -1843,9 +1843,9 @@
    "what": "كاب كت",
    "when": "يبي يعدّل بيده (capcut.md)",
    "avoid": "",
-   "how": "video-ad-editor",
+   "how": "playbooks/talking-head.md",
    "engine": "Hoss",
-   "tags": "مسار route video-ad-editor"
+   "tags": "مسار route playbooks/talking-head.md"
   },
   {
    "id": "R-08",
@@ -1909,7 +1909,7 @@
    "what": "يوتيوب بالعرض",
    "when": "مصدر عرضي",
    "avoid": "",
-   "how": "podcast-video",
+   "how": "playbooks/podcast.md",
    "engine": "Studio",
    "tags": "16:9 يوتيوب عرض"
   },
@@ -1920,7 +1920,7 @@
    "what": "تكمّل بالجوال",
    "when": "تعديل يدوي",
    "avoid": "",
-   "how": "video-ad-editor (40_capcut.py · capcut.md)",
+   "how": "playbooks/talking-head.md (40_capcut.py · capcut.md)",
    "engine": "Studio",
    "tags": "capcut"
   },

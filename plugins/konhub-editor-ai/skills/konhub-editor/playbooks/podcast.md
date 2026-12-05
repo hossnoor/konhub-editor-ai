@@ -1,14 +1,12 @@
----
-name: podcast-video
-description: يمنتج البودكاست والمقابلات — كاميرتين أو أكثر لنفس الجلسة إلى ريلات 9:16 بكابشن عربي وهوك مكتوب، أو الحلقة كاملة 16:9 لليوتيوب، أو حلقة ساعة إلى عدة ريلات. Use when user says "بودكاست"، "كاميرتين"، "الحلقة كاملة بالعرض"، "حلقة يوتيوب"، "ريلات من الحلقة"، "طلّع ريلات من المقابلة"، or sends multi-camera files or a long episode. Not for a single talking video (use video-ad-editor).
----
-> **مسار السكل:** لو `${CLAUDE_SKILL_DIR}` مو معرّف (Codex وغيره)، فهو المجلد الحقيقي لهالملف (`realpath` بعد فك أي رابط).
+# دليل: البودكاست والمقابلات
 
+> **جزء من مخ Konhub Editor الواحد.** هذا دليل التنفيذ لهالنوع من الفيديو. محرّكه بـ`$STUDIO` (= `<skill>/../../studio`): أي `scripts/` أو `references/` أو `motion/` أو `studio/` هنا = `$STUDIO/...`، و`${CLAUDE_SKILL_DIR}/../video-ad-editor` = `$STUDIO`.
+> **مو مسار مقفول:** تقدر تستعين بأي أداة ثانية من صندوق الأدوات (`TOOLBOX.md`) لو الفيديو يحتاجها — مؤثرات حول الوجه، قوالب كاملة، حركات، أصوات بالمعنى، قص نظيف، توقيت دقيق. وأي خطوة هنا تسأل المستخدم عن ذوقه أو هويته: الجواب من تعليماته الخاصة (`guideline.py show`) لو موجودة.
 
 # البودكاست والمقابلات
 
 **المحرّك مشترك** مع سكل الريل. كل `scripts/` و`references/` من هني:
-`${CLAUDE_SKILL_DIR}/../../studio`
+`$STUDIO`
 
 ## الخطوات
 
@@ -24,7 +22,7 @@ description: يمنتج البودكاست والمقابلات — كاميرت
 3. **🪝 كل ريل من حلقة أو مقابلة يبدأ بهوك مكتوب — إلزامي** ← `references/podcast-hook.md`
    - وضع الكاميرات: طبّقه **قبل** `15_podcast.py plan`.
 4. **ريل من قطعة وحدة:** كمّل الخطوات 5-11 من سكل الريل:
-   `${CLAUDE_SKILL_DIR}/../video-ad-editor/SKILL.md`
+   `playbooks/talking-head.md`
 5. **كل لحمة بين قطعتين تنفحص** (`19_seam_check.py`) — إلزامي.
 6. إضافات البودكاست ← `references/podcast-upgrades.md`
 7. **كلمة الختام + رابط الحلقة بالخاص (أوتوميشن):** غيّر `theme.json ← outro` لكرت بكلمة الحلقة ← `references/keyword-automation.md`
@@ -47,14 +45,3 @@ description: يمنتج البودكاست والمقابلات — كاميرت
 - صفر تعديل لوني على الصورة إلا بطلب صريح.
 - لا تخترع كلام ما قاله، ولا نشر ولا جدولة — التسليم ملف بس.
 - ماك بس للوجوه وقصّ الشخص (مكتبة Vision).
-
----
-
-## 🧩 داخل Konhub Editor AI (إضافة — ما تغيّر أسلوب السكل فوق)
-- **المحرّك:** ملفات majed-video كاملة بـ`${CLAUDE_SKILL_DIR}/../../studio` — أي `scripts/` أو `references/` أو `motion/` فوق = `$STUDIO/...` (`STUDIO=${CLAUDE_SKILL_DIR}/../../studio`).
-- **الـGuideline أولاً:** `python3 ${CLAUDE_SKILL_DIR}/../konhub-editor-ai/scripts/guideline.py show` — لو عند المستخدم Guideline، أجوبة الذوق والهوية (خطوة 0.5 و1 من `start.md`) تجي منه وما تنسأل. ما فيه؟ نفّذ التعارف مثل ما هو، واحفظ الأجوبة بـ`guideline.py init` (← `konhub-editor-ai/director/GUIDELINE.md`). قواعد الـGuideline تغلب الافتراضيات اللي فوق، وطلب المستخدم يغلب الكل.
-- **العربي افتراضي:** اللغة عربي، النص يمين لليسار بكل الرسوم والمؤثرات، والخط الافتراضي **Cairo** (إلا لو الـGuideline أو الطلب حدد غيره)، والأرقام والأسماء بالضبط.
-- **إصلاحات Konhub (جودة، مو ذوق):**
-  - مصدر HDR (آيفون): المحرّك يحوّل لـSDR على الماك — بعد التصدير `python3 ${CLAUDE_SKILL_DIR}/../konhub-editor-ai/scripts/reel.py finish - <الناتج> --src <الأصل>` يرجّع بيانات أبل وDolby Vision وamve. ناتج SDR من أصل HDR بدون سبب = راجعه قبل التسليم.
-  - قبل التسليم: المراجع الداخلي (`konhub-editor-ai/scripts/review.py pack <work>` ← وكيل `konhub-editor-ai:hoss-reviewer`) يفحص على قواعد هالسكل + الـGuideline.
-- **أدوات إضافية متاحة لو الخطة احتاجتها** (مو بديل عن طريقة السكل): كتالوج Konhub (`konhub-editor-ai/catalog/CATALOG.md`) — مؤثرات fx36، قطع HyperFrames، خطوط عربية (`fonts/`).

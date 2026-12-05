@@ -1,12 +1,11 @@
-# الافتراضيات — من وين يجي كل قرار
+# الافتراضيات — من وين يجي كل قرار (مخ واحد)
 
 ما فيه شروط ثابتة داخل الأداة. كل قرار يجي من أول مصدر متوفر بهالترتيب:
 
 1. **طلب المستخدم الحالي** — يغلب الكل.
 2. **Guideline المستخدم** (بلاقن `konhub-editor-ai-guideline`) — `python3 scripts/guideline.py show`. فيه هويته (ألوان، خط، شعار)، ذوقه، قواعده الثابتة، ومراجعه.
    ما فيه Guideline؟ بأول مشروع اسأل أسئلة `guideline.py questions` (3–4 بالكثير) وسوّه (`init` ← `package`) — بعدها ما تسأل مرة ثانية.
-3. **تعليمات المسار/المحرّك نفسه كما هي** — كل مسار له دليله وبرومبتاته الأصلية وتتبع حرفياً:
-   Studio (`studio/ENGINE-GUIDE.md` + `studio/references/`) · Pro (`pro/facecam/SKILL.md`) · الـ36 (`pro/fx36/SKILL.md`) · Novitckii (`pro/novitckii/skills/<style>/SKILL.md`) · kevs (`pro/split/kevs-references/`) · ghost-editor (`pro/ghost/SKILL.md` + `recipes/<r>/README.md`) · HyperFrames (`engine/html/registry/`).
+3. **خبرة المخ الواحد:** أدلة أنواع الفيديو (`playbooks/`) + صندوق الأدوات وقواعد الصنعة (`TOOLBOX.md`). أي أداة من أي مكان، بمنطق واحد.
 4. **قرار المخرج من التحليل** (`DIRECTOR.md` · `COMPOSER.md`) — الشدة من نبرة الفيديو، وكل عنصر له معنى. أي قرار هني يتكتب بـ`brief.md` مع سببه.
 
 ## اختيار المحرّك

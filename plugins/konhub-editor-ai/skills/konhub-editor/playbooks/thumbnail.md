@@ -1,14 +1,12 @@
----
-name: thumbnail-video
-description: يصمم كفر الريل (أول فريم بالفيديو، كل المهم بمربع 1:1 فينقرا بشبكة البروفايل) وثمبنيل يوتيوب 16:9 بثلاث أفكار — بأحجام تنقرا بشاشة الجوال. Use when user says "سو كفر"، "كفر الريل"، "غلاف الريل"، "ثمبنيل"، "ثمب يوتيوب"، "صورة مصغرة"، "thumbnail"، "الكفر ما يبين"، or after any finished video. Not for carousel covers.
----
-> **مسار السكل:** لو `${CLAUDE_SKILL_DIR}` مو معرّف (Codex وغيره)، فهو المجلد الحقيقي لهالملف (`realpath` بعد فك أي رابط).
+# دليل: الكفر والثمبنيل
 
+> **جزء من مخ Konhub Editor الواحد.** هذا دليل التنفيذ لهالنوع من الفيديو. محرّكه بـ`$STUDIO` (= `<skill>/../../studio`): أي `scripts/` أو `references/` أو `motion/` أو `studio/` هنا = `$STUDIO/...`، و`${CLAUDE_SKILL_DIR}/../video-ad-editor` = `$STUDIO`.
+> **مو مسار مقفول:** تقدر تستعين بأي أداة ثانية من صندوق الأدوات (`TOOLBOX.md`) لو الفيديو يحتاجها — مؤثرات حول الوجه، قوالب كاملة، حركات، أصوات بالمعنى، قص نظيف، توقيت دقيق. وأي خطوة هنا تسأل المستخدم عن ذوقه أو هويته: الجواب من تعليماته الخاصة (`guideline.py show`) لو موجودة.
 
 # الكفر والثمبنيل — اللي ينقرا بالجوال
 
 **المحرّك مشترك** مع سكل الريل. كل `scripts/` و`references/` من هني:
-`${CLAUDE_SKILL_DIR}/../../studio`
+`$STUDIO`
 
 **أول شي:** نفّذ «Step -1 — Model suggestion» من `references/start.md` (سطرين، مرة بالجلسة، بلا إيقاف الشغل). بعدها اقرأ `references/thumbnails.md` — الأحجام الدنيا ومصادرها. الشبكة تصغّر الكفر لـ12٪، فاللي تحت الحد ما ينقرا.
 
@@ -49,14 +47,3 @@ python3 scripts/34_phone_preview.py <work>/thumb_A_1280.jpg --youtube
 - العنوان من محتوى الفيديو نفسه — هوك مختصر، لا تخترع كلام ما قاله.
 - ولا كلمة على الوجه. الخطوط Cairo (أو خط ثيمه).
 - اعرض الصورة قبل أي رفع أو نشر — لا نشر ولا جدولة.
-
----
-
-## 🧩 داخل Konhub Editor AI (إضافة — ما تغيّر أسلوب السكل فوق)
-- **المحرّك:** ملفات majed-video كاملة بـ`${CLAUDE_SKILL_DIR}/../../studio` — أي `scripts/` أو `references/` أو `motion/` فوق = `$STUDIO/...` (`STUDIO=${CLAUDE_SKILL_DIR}/../../studio`).
-- **الـGuideline أولاً:** `python3 ${CLAUDE_SKILL_DIR}/../konhub-editor-ai/scripts/guideline.py show` — لو عند المستخدم Guideline، أجوبة الذوق والهوية (خطوة 0.5 و1 من `start.md`) تجي منه وما تنسأل. ما فيه؟ نفّذ التعارف مثل ما هو، واحفظ الأجوبة بـ`guideline.py init` (← `konhub-editor-ai/director/GUIDELINE.md`). قواعد الـGuideline تغلب الافتراضيات اللي فوق، وطلب المستخدم يغلب الكل.
-- **العربي افتراضي:** اللغة عربي، النص يمين لليسار بكل الرسوم والمؤثرات، والخط الافتراضي **Cairo** (إلا لو الـGuideline أو الطلب حدد غيره)، والأرقام والأسماء بالضبط.
-- **إصلاحات Konhub (جودة، مو ذوق):**
-  - مصدر HDR (آيفون): المحرّك يحوّل لـSDR على الماك — بعد التصدير `python3 ${CLAUDE_SKILL_DIR}/../konhub-editor-ai/scripts/reel.py finish - <الناتج> --src <الأصل>` يرجّع بيانات أبل وDolby Vision وamve. ناتج SDR من أصل HDR بدون سبب = راجعه قبل التسليم.
-  - قبل التسليم: المراجع الداخلي (`konhub-editor-ai/scripts/review.py pack <work>` ← وكيل `konhub-editor-ai:hoss-reviewer`) يفحص على قواعد هالسكل + الـGuideline.
-- **أدوات إضافية متاحة لو الخطة احتاجتها** (مو بديل عن طريقة السكل): كتالوج Konhub (`konhub-editor-ai/catalog/CATALOG.md`) — مؤثرات fx36، قطع HyperFrames، خطوط عربية (`fonts/`).

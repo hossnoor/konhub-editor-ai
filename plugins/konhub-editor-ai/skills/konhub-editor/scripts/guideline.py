@@ -23,7 +23,7 @@ QUESTIONS = [
     ("brand", "عندك هوية جاهزة؟ (ألوان HEX، شعار، خط) ولا نسحب الألوان من كل فيديو؟"),
     ("font", "الخط المفضل (ثمانية افتراضي — أو أي خط من مكتبة Hoss: Cairo، Tajawal، Almarai، Lalezar…)"),
     ("caption", "شكل الكابشن: سطر/سطرين، وزن، مع خلفية ولا بدون، ستايل (brand · karaoke · pop · pill · marker…)"),
-    ("route", "فيه أسلوب أو سكل تحبها أكثر من غيرها للكلام للكاميرا؟ (Hoss · video-ad-editor · facecam · kevs · Novitckii · ghost) — أو المخرج يختار كل مرة"),
+    ("route", "فيه أسلوب أو سكل تحبها أكثر من غيرها للكلام للكاميرا؟ (Hoss · playbooks/talking-head.md · facecam · kevs · Novitckii · ghost) — أو المخرج يختار كل مرة"),
     ("intensity", "مستوى المونتاج اللي تحبه: هادي ورسمي / متوسط / سريع يزغلل العين — أو حسب كل فيديو"),
     ("platforms", "المنصات والمقاسات (ريلز، تيك توك، شورتس، يوتيوب عرضي، لينكدإن…)"),
     ("audience", "جمهورك ونبرة المحتوى (بيزنس رسمي، تعليمي، ترفيهي، سرد قصص…)"),
@@ -51,7 +51,7 @@ description: "{nm} Guideline — personal taste, identity and reference digest f
 
 # {nm} Guideline
 
-Read this before planning any edit for {nm}: run `python3 <konhub-editor-ai>/skills/konhub-editor-ai/scripts/guideline.py show`, or read the files next to this SKILL.md. Priority order: what {nm} asks for in the current request, then this Guideline, then Hoss defaults.
+Read this before planning any edit for {nm}: run `python3 <konhub-editor-ai>/skills/konhub-editor/scripts/guideline.py show`, or read the files next to this SKILL.md. Priority order: what {nm} asks for in the current request, then this Guideline, then Hoss defaults.
 
 - `identity.json` holds the brand: colours, font, logo, handle, platforms and caption preferences.
 - `profile.md` (if present) holds {nm}'s full standing rules and defaults. Treat them as binding unless the current request says otherwise.
@@ -59,7 +59,7 @@ Read this before planning any edit for {nm}: run `python3 <konhub-editor-ai>/ski
 - `references/digest.md` measures {nm}'s reference videos per video type (pacing, motion share, framing, palette). Use them as targets, never as templates to copy.
 
 Updating: when {nm} corrects an edit or states a preference, record it with
-`python3 <hoss>/skills/konhub-editor-ai/scripts/guideline.py learn {slug} "<rule>" --from user`, then re-package. Do not wait to be asked.
+`python3 <hoss>/skills/konhub-editor/scripts/guideline.py learn {slug} "<rule>" --from user`, then re-package. Do not wait to be asked.
 """
 
 

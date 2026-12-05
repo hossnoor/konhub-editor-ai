@@ -33,7 +33,7 @@ add("P-23", "11 أسلوب Novitckii", "P", "split-screen · explainer · storyt
 add("P-24", "وصفات ghost-editor (18)", "P", "clean-os · whiteboard · news-package · kinetic-doc · data-story · step-deck · hologram-hud …", "فيديو كامل بأسلوب جاهز متكامل", "python3 pro/ghost/recipes/<r>/<builder>.py --api", eng="ghost", tags="ghost وصفة clean os وايتبورد أخبار وثائقي")
 add("C-20", "ستايلات كابشن حديثة", "C", "karaoke · pop · outline · glow · pill · marker (بلا ظل)", "بطلب أو Guideline أو شدة 2", "reel.json ← caption.style", tags="كابشن ستايل كاريوكي بوب حدود توهج كبسولة ماركر")
 add("S-20", "أصوات بالمعنى (auto)", "S", "حدث بصري ← صوت ومستوى وتوقيت (semantic.json) + سقف بالدقيقة حسب الشدة", "كل فيديو فيه موشن", "sfx.json ← auto: [[t, \"card-in\"], …]", tags="صوت أصوات مؤثرات صوتية معنى whoosh pop ميمز")
-add("P-25", "مكتبة حركات majed (109)", "P", "حركات موشن مرقّمة (كابشن، نص، انتقال، كاميرا، كرت، توقيت) بمعاينات — FX.<id>", "داخل مشاهد video-ad-editor / motion-video", "studio/references/moves.md · studio/motion/moves/catalog.json (+ previews/)", eng="Studio", tags="حركة حركات moves موشن انتقال كابشن majed")
+add("P-25", "مكتبة حركات majed (109)", "P", "حركات موشن مرقّمة (كابشن، نص، انتقال، كاميرا، كرت، توقيت) بمعاينات — FX.<id>", "داخل مشاهد playbooks/talking-head.md / playbooks/motion-film.md", "studio/references/moves.md · studio/motion/moves/catalog.json (+ previews/)", eng="Studio", tags="حركة حركات moves موشن انتقال كابشن majed")
 add("P-26", "ستايلات majed (19)", "P", "أسطح وكروت وخطوط (paper · kraft · riso · newspaper · blueprint · glass · hairline …)", "شكل المشاهد كامل", "studio/references/styles.md · studio/motion/styles/catalog.json", eng="Studio", tags="ستايل ستايلات styles ورق جريدة بلوبرنت majed")
 add("I-10", "مكتبة الخطوط العربية (41)", "I", "Cairo · Tajawal · Almarai · IBM Plex · Lalezar · Rakkas · Amiri · Reem Kufi · El Messiri …", "بطلب أو Guideline أو سبب إخراجي", "theme.json ← font (fonts/specimen.jpg)", tags="خط خطوط عربي فونت")
 add("E-20", "المراجع الداخلي", "E", "وكيل مستقل يفحص اللقطات والتوقيت والمناطق الآمنة والشدة ويرجع إصلاحات", "كل فيديو قبل التسليم — إلزامي", "review.py pack ← hoss-reviewer ← review.py apply", tags="مراجعة مراجع فحص جودة reviewer")
@@ -138,13 +138,13 @@ for i, (r, n, w) in enumerate([("collage", "كولاج: الشاشة ورقة و
                                ("one-take", "ونشوت بلا قص", "إعلان تطبيق/خطوات"), ("web-app-explainer", "شرح موقع/تطبيق بلقطات حقيقية", "ديمو")], 1):
     add(f"B-{i:02d}", n, "B", n, w, f"$STUDIO/references/{r}.md", "Studio", f"studio {r}")
 # ── V الكفر
-add("V-01", "كفر الريل", "V", "أول فريم، المهم بمربع 1:1", "كل ريل", "thumbnail-video (28_cover.py)", "Studio", "كفر غلاف cover")
-add("V-02", "ثمبنيل يوتيوب", "V", "3 أفكار 16:9", "يوتيوب", "thumbnail-video (33_thumb.py)", "Studio", "ثمبنيل thumbnail")
+add("V-01", "كفر الريل", "V", "أول فريم، المهم بمربع 1:1", "كل ريل", "playbooks/thumbnail.md (28_cover.py)", "Studio", "كفر غلاف cover")
+add("V-02", "ثمبنيل يوتيوب", "V", "3 أفكار 16:9", "يوتيوب", "playbooks/thumbnail.md (33_thumb.py)", "Studio", "ثمبنيل thumbnail")
 add("V-03", "معاينة بحجم الجوال", "V", "يبين الكفر بحجمه الحقيقي", "قبل التسليم", "$STUDIO/scripts/34_phone_preview.py", "Studio", "معاينة جوال")
 # ── R المسارات
-for i, (s_, n, w) in enumerate([("konhub-editor-ai", "كلام للكاميرا", "شخص يتكلم — أي مقاس ← ريل"), ("podcast-video", "بودكاست ومقابلات", "قصقصة حلقة، كاميرتين، حلقة 16:9"),
-                                 ("montage-video", "مونتاج على الإيقاع", "مقاطع بلا كلام"), ("motion-video", "فيلم/إعلان موشن", "بلا تصوير، ديمو تطبيق"),
-                                 ("thumbnail-video", "كفر وثمبنيل", "صور"), ("review-video", "مراجعة منتج", "تعليق صوتي فوق لقطات المنتج"), ("video-ad-editor", "كاب كت", "يبي يعدّل بيده (capcut.md)"),
+for i, (s_, n, w) in enumerate([("konhub-editor-ai", "كلام للكاميرا", "شخص يتكلم — أي مقاس ← ريل"), ("playbooks/podcast.md", "بودكاست ومقابلات", "قصقصة حلقة، كاميرتين، حلقة 16:9"),
+                                 ("playbooks/montage.md", "مونتاج على الإيقاع", "مقاطع بلا كلام"), ("playbooks/motion-film.md", "فيلم/إعلان موشن", "بلا تصوير، ديمو تطبيق"),
+                                 ("playbooks/thumbnail.md", "كفر وثمبنيل", "صور"), ("playbooks/product-review.md", "مراجعة منتج", "تعليق صوتي فوق لقطات المنتج"), ("playbooks/talking-head.md", "كاب كت", "يبي يعدّل بيده (capcut.md)"),
                                  ("split", "شاشة مقسومة", "تسجيل شاشة + وجه")], 1):
     add(f"R-{i:02d}", n, "R", n, w, s_, tags=f"مسار route {s_}")
 # ── E التصدير والفحص
@@ -152,8 +152,8 @@ add("E-01", "معاينة لقطات", "E", "sheet.jpg من لحظات تختا�
 add("E-02", "فحص المساحات الآمنة", "E", "يعدّ البكسلات بالمناطق المحظورة", "قبل التسليم — إلزامي", "reel.py check <work>", tags="check آمنة safe")
 add("E-03", "الرندر", "E", "يرسم ويفحص ويجمّع (HDR محفوظ)", "آخر خطوة", "reel.py render <work> --force", tags="render")
 add("E-04", "نسخة 4:5 / 1:1", "E", "قص من الريل للفيد", "فيد انستقرام/لينكدإن", "reel.py export <work> 4:5|1:1", tags="مقاس 4:5 مربع feed")
-add("E-05", "حلقة 16:9 كاملة", "E", "يوتيوب بالعرض", "مصدر عرضي", "podcast-video", "Studio", "16:9 يوتيوب عرض")
-add("E-07", "مشروع كاب كت", "E", "تكمّل بالجوال", "تعديل يدوي", "video-ad-editor (40_capcut.py · capcut.md)", "Studio", "capcut")
+add("E-05", "حلقة 16:9 كاملة", "E", "يوتيوب بالعرض", "مصدر عرضي", "playbooks/podcast.md", "Studio", "16:9 يوتيوب عرض")
+add("E-07", "مشروع كاب كت", "E", "تكمّل بالجوال", "تعديل يدوي", "playbooks/talking-head.md (40_capcut.py · capcut.md)", "Studio", "capcut")
 add("E-09", "بيانات الأصل (آيفون/HDR)", "E", "HDR + رسائل أبل SEI + Dolby Vision + amve ترجع للناتج — بدونها يطلع أسطع بالجوال", "كل ناتج من فيديو آيفون/HDR — إلزامي", "تلقائي بـrender و export · Studio: reel.py finish - <الناتج> --src <الأصل> [--from --to]", tags="hdr dolby vision ايفون اضاءة سطوع بيانات metadata sei amve")
 add("E-08", "ورقة لقطات/سكوبات", "E", "فحص بصري للألوان والإضاءة", "شك بالإضاءة", "$STUDIO/scripts/25_scopes.py", "Studio", "scopes")
 # ── I الهوية
