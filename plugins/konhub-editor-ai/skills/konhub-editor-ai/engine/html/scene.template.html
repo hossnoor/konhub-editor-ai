@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<!-- مشهد HTML + GSAP لهوية المستخدم (V3). انسخه لـ html/<id>.html وأضفه بـreel.json ← html: [{id, s, e, box}]
+     المقاس = الصندوق: panel 820×355 (نفس إحداثيات لوحة الموشن) · full 1080×1920 · أو [x,y,w,h].
+     الجاهز لك من المحرّك (محقون قبل التحميل):
+       HUSSAM.acc · acc2 · bg · ink · font  — ألوان الفيديو المختارة (theme.json) والخط ثمانية
+       متغيرات CSS: --h-acc --h-acc2 --h-bg --h-ink --h-font
+       W(جملة, كلمة) — توقيت الكلمة بالثواني **من بداية المشهد** (نفس ترقيم W_ بالكانفس: من صفر، مثل caps.json)
+       HL.add(lottieAnim) — لوتي يتقدّم مع الزمن
+       countAt(بداية, مدة, من, إلى) + window.onFrame = t => {...} — عدّاد يبقى حاد تحت الموشن بلور (لا تحدّث الأرقام من onUpdate)
+     القاعدة الوحيدة: timeline واحد paused مسجّل بـwindow.__timelines — المحرّك هو اللي يقدّمه. لا setTimeout ولا requestAnimationFrame ولا Math.random بدون بذرة. -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:100%;height:100%;background:transparent;overflow:hidden}
+  #root{position:absolute;inset:0;font-family:var(--h-font);color:var(--h-ink);direction:rtl}
+  /* الهوية: خلفية اللوحة يرسمها المحرّك (سوداء). هنا عناصر بيضاء + لون الفيديو، أيقونات outline، بلا توهّج ولا تدرّج على النص */
+  .h1{font-weight:900;font-size:64px;line-height:1.1}
+  .h2{font-weight:700;font-size:44px;line-height:1.2}
+  .tx{font-weight:500;font-size:36px;line-height:1.35}
+  .acc{color:var(--h-acc)}
+  .num{font-weight:900;font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+  .w{display:inline-block;will-change:transform,opacity,filter}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="scene">
+  <div id="title" class="h1" style="position:absolute;top:40px;right:40px;left:40px;text-align:center"></div>
+</div>
+<script>
+/* كلمات عربية → span لكل كلمة (لا تقسّم حروف — يكسر التشكيل والوصل) */
+function words(el, text, hot) { el.innerHTML = text.split(' ').map((w, i) => `<span class="w${(hot || []).includes(i) ? ' acc' : ''}">${w}</span>`).join(' '); return el.querySelectorAll('.w'); }
+
+const tl = gsap.timeline({ paused: true, defaults: { ease: 'expo.out', duration: 0.5 } });
+/* مثال: عنوان يدخل كلمة كلمة بالبلور على توقيت كلامه — بدّل التوقيتات بـW(جملة,كلمة) */
+const ws = words(document.getElementById('title'), 'هذا عنوان تجريبي', [2]);
+ws.forEach((w, i) => tl.fromTo(w, { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: 0.13, ease: 'power2.out' }, 0.1 + i * 0.067));
+
+window.__timelines = window.__timelines || {}; window.__timelines.scene = tl;
+</script>
+</body>
+</html>

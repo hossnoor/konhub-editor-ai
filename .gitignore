@@ -1,0 +1,13 @@
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+*.onnx
+.work/
+# Thmanyah font files may not be redistributed (licence) — setup.sh copies a user-installed copy locally
+plugins/konhub-editor-ai/fonts/arabic/th-*.otf
+**/fonts/th-*.otf
+# per-user data
+.env
+*.plugin

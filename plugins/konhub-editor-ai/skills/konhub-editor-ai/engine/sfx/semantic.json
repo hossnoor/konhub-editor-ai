@@ -1,0 +1,43 @@
+{
+ "about": "خريطة المعنى ← الصوت (V5.6). المخرج يكتب الحدث بمعناه بـ sfx.json ← \"auto\": [[ثانية, \"حدث\"]] والمحرك يختار الصوت والمستوى والتوقيت. ممنوع صوت بدون حدث بصري أو معنى. الشدة 0 = بطاقات/دخول فقط (whoosh-soft, card-in, number) بلا ميمز.",
+ "rules": {
+  "minGap": 0.6,
+  "maxPerMin": {"0": 6, "1": 14, "2": 24},
+  "memeMaxPerMin": {"0": 0, "1": 1, "2": 3},
+  "memeNeedsTone": "الميمز (wow/oof/huh/ooh/tada/horn…) فقط لو نبرة الفيديو مرحة/ساخرة وعلى الپنشلاين أو بعده — أبدًا قبله، وأبدًا بفيديو رسمي"
+ },
+ "events": {
+  "card-in":      {"files": ["kit/whoosh.ogg", "transition/fs-786514-swoosh-v2.ogg"], "gain": 0.085, "lead": 0.06, "lpf": 7000, "max": 0.6, "meaning": "بطاقة/لوحة تدخل"},
+  "card-out":     {"files": ["ghost/cc0-whoosh-reverse.ogg"], "gain": 0.05, "lead": 0.0, "lpf": 6000, "max": 0.5, "meaning": "عنصر يطلع"},
+  "whoosh-soft":  {"files": ["kit/whoosh.ogg"], "gain": 0.04, "lead": 0.06, "lpf": 6000, "max": 0.6, "meaning": "حركة هادية (الشدة 0)"},
+  "layout":       {"files": ["transition/fs-702773-swipe-wav.ogg", "transition/fs-683096-woosh.ogg"], "gain": 0.07, "lead": 0.08, "lpf": 7000, "max": 0.7, "meaning": "تغيّر التخطيط (كرت/ملء/شريط)"},
+  "zoom-in":      {"files": ["whoosh/fs-683101-quick-woosh.ogg"], "gain": 0.05, "lead": 0.05, "lpf": 5500, "max": 0.45, "meaning": "زوم قوي على جملة مهمة"},
+  "pop":          {"files": ["kit/pop.ogg", "pop/fs-824189-pop-in-sfx.ogg"], "gain": 0.12, "lead": 0.0, "max": 0.4, "meaning": "فقاعة/شريحة/أيقونة تطلع"},
+  "list-item":    {"files": ["click/kenney-interface-select-001.ogg", "click/kenney-interface-select-002.ogg", "click/kenney-interface-select-003.ogg"], "gain": 0.08, "lead": 0.0, "max": 0.25, "meaning": "بند قائمة/خطوة"},
+  "check":        {"files": ["ding/kenney-interface-confirmation-001.ogg"], "gain": 0.06, "lead": 0.0, "max": 0.6, "meaning": "علامة صح / إنجاز"},
+  "number":       {"counter": true, "gain": 0.09, "meaning": "عدّاد رقم — تكات تتباعد (اكتب [[ثانية, \"number\", مدة]])"},
+  "money":        {"files": ["ding/kenney-interface-bong-001.ogg"], "gain": 0.06, "lead": 0.0, "max": 0.8, "meaning": "مبلغ/سعر/ربح يكتمل"},
+  "typing":       {"files": ["typing/fs-447909-keyboard-typing.ogg"], "gain": 0.06, "lead": 0.0, "dur": true, "meaning": "كتابة حرف حرف (اكتب مدة)"},
+  "highlight":    {"files": ["ding/kenney-interface-glass-001.ogg"], "gain": 0.05, "lead": 0.0, "max": 1.0, "meaning": "تظليل/كلمة مهمة"},
+  "reveal":       {"files": ["impact/fs-177242-cinematic-impact.ogg"], "gain": 0.16, "lead": 0.0, "max": 1.6, "riser": "ghost/cc0-swell-short.ogg", "meaning": "كشف كبير (riser ينتهي عليه)"},
+  "punch":        {"files": ["kit/impact.ogg", "ghost/cc0-deep-boom.ogg"], "gain": 0.13, "lead": 0.0, "max": 0.9, "meaning": "اللحظة الدرامية الوحيدة بالقسم"},
+  "build-up":     {"riserOnly": "ghost/cc0-riser-short.ogg", "gain": 0.07, "meaning": "تشويق قبل كشف (اكتب وقت الكشف)"},
+  "error":        {"files": ["ghost/cc0-error-beep.ogg", "glitch/kenney-interface-glitch-002.ogg"], "gain": 0.07, "lead": 0.0, "max": 0.5, "meaning": "خطأ/خرافة/«لا» — شطب"},
+  "glitch":       {"files": ["ghost/cc0-glitch-hit.ogg"], "gain": 0.07, "lead": 0.0, "max": 0.5, "meaning": "تقني/خلل/قطع glitch"},
+  "page":         {"files": ["ghost/cc0-paper-flip.ogg"], "gain": 0.08, "lead": 0.03, "max": 0.6, "meaning": "ورقة/صفحة/مستند"},
+  "photos":       {"files": ["ghost/cc0-paper-riffle.ogg"], "gain": 0.07, "lead": 0.0, "max": 1.0, "meaning": "مونتاج صور/مطبوعات"},
+  "stop":         {"files": ["ghost/cc0-vinyl-scratch.ogg"], "gain": 0.08, "lead": 0.0, "max": 0.8, "meme": true, "meaning": "«لحظة!» تجميد/انعطاف"},
+  "drama":        {"files": ["ghost/cc0-dark-sting.ogg", "ghost/cc0-piano-sting.ogg"], "gain": 0.09, "lead": 0.0, "max": 2.0, "meme": true, "meaning": "دراما/غموض"},
+  "verdict":      {"files": ["ghost/cc0-gong-hit.ogg"], "gain": 0.09, "lead": 0.0, "max": 1.5, "meme": true, "meaning": "حُكم نهائي/پنشلاين"},
+  "win":          {"files": ["ghost/cc0-tada.ogg"], "gain": 0.08, "lead": 0.0, "max": 1.5, "meme": true, "meaning": "فوز/نجاح"},
+  "hype":         {"files": ["ghost/cc0-air-horn.ogg"], "gain": 0.05, "lead": 0.0, "max": 1.0, "meme": true, "meaning": "حماس مبالغ (مرح فقط)"},
+  "wow":          {"files": ["ghost/cc0-wow-voice.ogg"], "gain": 0.08, "lead": 0.0, "max": 1.2, "meme": true, "meaning": "شي مبهر"},
+  "shock":        {"files": ["ghost/cc0-group-ooh.ogg"], "gain": 0.08, "lead": 0.0, "max": 1.5, "meme": true, "meaning": "صدمة/حرّة"},
+  "confused":     {"files": ["ghost/cc0-huh-voice.ogg"], "gain": 0.08, "lead": 0.0, "max": 1.0, "meme": true, "meaning": "استغراب"},
+  "fail":         {"files": ["ghost/cc0-oof-voice.ogg", "ghost/cc0-glass-break.ogg"], "gain": 0.08, "lead": 0.0, "max": 1.0, "meme": true, "meaning": "فشل/ألم"},
+  "awkward":      {"files": ["ghost/cc0-cricket-chirp.ogg"], "gain": 0.07, "lead": 0.0, "max": 1.5, "meme": true, "meaning": "صمت محرج"},
+  "sad":          {"files": ["ghost/cc0-violin-sad.ogg"], "gain": 0.06, "lead": 0.0, "max": 2.0, "meme": true, "meaning": "حزن ساخر"},
+  "gone":         {"files": ["ghost/cc0-cartoon-zip.ogg"], "gain": 0.07, "lead": 0.0, "max": 0.7, "meme": true, "meaning": "اختفى بسرعة"},
+  "roast":        {"files": ["ghost/cc0-whip-crack.ogg"], "gain": 0.07, "lead": 0.0, "max": 0.6, "meme": true, "meaning": "تهزيئ/رد قاصف"}
+ }
+}
