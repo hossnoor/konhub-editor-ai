@@ -64,13 +64,14 @@ def font_path(fam, weight=700):
         return pick
     except Exception:
         # خط خاص بالمستخدم (~/.konhub-editor-ai/fonts أو خطوط الجهاز)
-        key = re.sub(r"[\s_-]", "", fam.lower()); best = None
+        key = re.sub(r"[\s_-]", "", fam.lower()); cands = []
+        W = [("thin", 100), ("extralight", 200), ("light", 300), ("medium", 500), ("semibold", 600), ("extrabold", 800), ("bold", 700), ("black", 900), ("heavy", 900)]
         for d in ("~/.konhub-editor-ai/fonts", "~/Library/Fonts", "/Library/Fonts", "~/.local/share/fonts", "~/.fonts"):
             for p in glob.glob(os.path.join(os.path.expanduser(d), "**", "*"), recursive=True):
                 n = re.sub(r"[\s_-]", "", os.path.basename(p).lower())
                 if p.lower().endswith((".otf", ".ttf")) and key in n:
-                    if best is None or ("bold" in n) == (weight >= 700): best = p
-        return best or font_path("Cairo", weight)
+                    cands.append((abs(next((v for k, v in W if k in n), 400) - weight), p))
+        return min(cands)[1] if cands else font_path("Cairo", weight)
 
 
 _FC = {}
