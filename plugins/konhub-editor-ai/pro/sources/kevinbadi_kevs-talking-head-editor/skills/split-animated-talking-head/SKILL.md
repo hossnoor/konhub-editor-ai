@@ -1,5 +1,5 @@
 ---
-name: split-animated-talking-head
+name: kevs-split-animated-talking-head
 description: Turn a user-supplied talking-head clip (webcam, phone selfie, or recorded speaker) plus an optional script or source URL into a 1080x1920 split-format vertical short. Custom-generated animations fill the top slot, the provided talking head sits in a taller rounded band across the bottom, kinetic captions sync to the clip's own voice, real product logos/screenshots appear whenever a named tool is spoken, real portraits of the notable figures behind any spoken niche (Claude/Anthropic, SpaceX, OpenAI, marketing, business, sales), Giphy reaction GIFs on punchlines, Apple-style counters on every number, and a hyper-edit layer (keyword punch-ins, hyperframe inserts, whip cuts, shake). No HeyGen. Use when the user provides a talking-head video, webcam recording, selfie clip, or asks for the split animated format using their footage instead of a Megan/Danny/Kevin avatar. Not for avatar-narrated shorts (use split-animated-short) or 16:9 long-form edits (use longform-animated-talking-head).
 ---
 
