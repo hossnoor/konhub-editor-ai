@@ -56,8 +56,8 @@
       "type": "hyperframes:asset"
     },
     {
-      "path": "SKILL.md",
-      "target": "compositions/code-slice-hero/SKILL.md",
+      "path": "GUIDE.md",
+      "target": "compositions/code-slice-hero/GUIDE.md",
       "type": "hyperframes:asset"
     }
   ],

@@ -67,8 +67,8 @@
       "type": "hyperframes:asset"
     },
     {
-      "path": "SKILL.md",
-      "target": "compositions/orbit-card/SKILL.md",
+      "path": "GUIDE.md",
+      "target": "compositions/orbit-card/GUIDE.md",
       "type": "hyperframes:asset"
     }
   ],

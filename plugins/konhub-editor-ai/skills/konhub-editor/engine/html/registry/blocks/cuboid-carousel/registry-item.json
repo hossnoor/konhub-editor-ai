@@ -65,8 +65,8 @@
       "type": "hyperframes:asset"
     },
     {
-      "path": "SKILL.md",
-      "target": "compositions/cuboid-carousel/SKILL.md",
+      "path": "GUIDE.md",
+      "target": "compositions/cuboid-carousel/GUIDE.md",
       "type": "hyperframes:asset"
     }
   ],

@@ -46,8 +46,8 @@
       "type": "hyperframes:asset"
     },
     {
-      "path": "SKILL.md",
-      "target": "compositions/wireframe-portal-title/SKILL.md",
+      "path": "GUIDE.md",
+      "target": "compositions/wireframe-portal-title/GUIDE.md",
       "type": "hyperframes:asset"
     }
   ],
