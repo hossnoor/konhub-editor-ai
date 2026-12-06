@@ -116,7 +116,7 @@
 | كفر داخل الفيديو وثمبنيل يوتيوب | `$STUDIO scripts/28_cover.py · 33_thumb.py · 34_phone_preview.py` |
 | ملف ترجمة | `$STUDIO scripts/09_srt.py` |
 | مشروع كاب كت للتعديل اليدوي | `$STUDIO references/capcut.md` (`40_capcut.py`) |
-| المراجع الداخلي | `scripts/review.py` + `agents/hoss-reviewer.md` |
+| المراجع الداخلي | `scripts/review.py` + `agents/konhub-reviewer.md` |
 
 ---
 

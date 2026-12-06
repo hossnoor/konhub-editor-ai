@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""review — حزمة المراجعة الداخلية (V5.6). المراجع وكيل مستقل (agents/hoss-reviewer.md) ما شاف الشغل وهو ينبني.
+"""review — حزمة المراجعة الداخلية (V5.6). المراجع وكيل مستقل (agents/konhub-reviewer.md) ما شاف الشغل وهو ينبني.
 
   python3 review.py pack <work> [video]     ← <work>/review/: sheets (لقطات مرقّمة بالوقت) + pack.md (كل التقارير)
   python3 review.py apply <work>            ← يقرأ review/verdict.json ويطبّق الإصلاحات الآلية الآمنة ويطبع الباقي للمخرج

@@ -265,7 +265,7 @@ _المقاسات، الفحص، التايملاين_
 
 | # | الأداة | متى (المعنى) | كيف | محرّك |
 |---|---|---|---|---|
-| `E-20` | المراجع الداخلي | كل فيديو قبل التسليم — إلزامي | `review.py pack ← hoss-reviewer ← review.py apply` | Hoss |
+| `E-20` | المراجع الداخلي | كل فيديو قبل التسليم — إلزامي | `review.py pack ← konhub-reviewer ← review.py apply` | Hoss |
 | `E-01` | معاينة لقطات | بعد كل مرحلة | `reel.py preview <work> t1 t2 …` | Hoss |
 | `E-02` | فحص المساحات الآمنة | قبل التسليم — إلزامي | `reel.py check <work>` | Hoss |
 | `E-03` | الرندر | آخر خطوة | `reel.py render <work> --force` | Hoss |

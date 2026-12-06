@@ -34,4 +34,4 @@
 | العلو | ‎-14 LUFS | `audio.md` |
 
 ## جودة عامة (أدوات فحص، مو ذوق)
-- `joins` بعد القص (ما تنقطع كلمة) · `sync --check` (التوقيت) · `08_safe_check` (المناطق الآمنة) · المراجع الداخلي (`review.py` + `agents/hoss-reviewer.md`) قبل التسليم.
+- `joins` بعد القص (ما تنقطع كلمة) · `sync --check` (التوقيت) · `08_safe_check` (المناطق الآمنة) · المراجع الداخلي (`review.py` + `agents/konhub-reviewer.md`) قبل التسليم.

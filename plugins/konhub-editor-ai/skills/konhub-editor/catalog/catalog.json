@@ -193,7 +193,7 @@
    "what": "وكيل مستقل يفحص اللقطات والتوقيت والمناطق الآمنة والشدة ويرجع إصلاحات",
    "when": "كل فيديو قبل التسليم — إلزامي",
    "avoid": "",
-   "how": "review.py pack ← hoss-reviewer ← review.py apply",
+   "how": "review.py pack ← konhub-reviewer ← review.py apply",
    "engine": "Hoss",
    "tags": "مراجعة مراجع فحص جودة reviewer"
   },

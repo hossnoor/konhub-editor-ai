@@ -54,7 +54,7 @@ python3 $S/reel.py find - <كلمة>        # بحث بالكتالوج (229 أ�
   ما فيه؟ اسأل 3–4 أسئلة بس، وسوّ بلاقن **خاصة فيه** `konhub-editor-ai-guideline` (`init` ← `package`) — **تعيش داخل Claude حقه، مو بجيت هب** — واشرح له التثبيت بسطرين.
   وبأي لحظة يقول «احفظ/دايماً/تعليماتي الخاصة» أو يعطيك هوية ← أضفها (`learn`) وأعد `package` وأرسل النسخة الجديدة.
 - **المراجع (references) لكل أنواع الفيديو:** `guideline.py refs add <slug> <ملف|رابط> --type reel|podcast|montage|motion|youtube|ad --note "ليش"` ثم `refs digest` ← أهداف قياس (إيقاع، حركة، وجه، ألوان) تقراها بالتخطيط. الرابط ينزل بـyt-dlp؛ لو تعذّر اطلب الملف.
-- **⛔ المراجع الداخلي (آخر خطوة، إلزامي):** بعد `render`: `python3 $S/review.py pack <work>` ← شغّل الوكيل `hoss-reviewer` (Agent tool، subagent_type: `konhub-editor-ai:hoss-reviewer` — أو general-purpose مع تعليمات `agents/hoss-reviewer.md`؛ ولو ما فيه وكلاء بالتطبيق، راجع أنت بنفس التعليمات) بمسار الشغل وملخص الطلب
+- **⛔ المراجع الداخلي (آخر خطوة، إلزامي):** بعد `render`: `python3 $S/review.py pack <work>` ← شغّل الوكيل `konhub-reviewer` (Agent tool، subagent_type: `konhub-editor-ai:konhub-reviewer` — أو general-purpose مع تعليمات `agents/konhub-reviewer.md`؛ ولو ما فيه وكلاء بالتطبيق، راجع أنت بنفس التعليمات) بمسار الشغل وملخص الطلب
   ← `review.py apply <work>` (الإصلاحات الآلية) + نفّذ إصلاحات `director` بنفسك ← render ← pack من جديد. **جولتين بالكثير**. المراجع داخلي — ما يلغي خطوات المراجعة مع المستخدم اللي بسكل المسار نفسها (إلا لو الـGuideline قال). المستخدم ما يراجع خطط ولا قوائم.
 - **الخطوط:** 41 عائلة عربية (`fonts/fonts.json` · `fonts/specimen.jpg`): `theme.json ← font: "Cairo"` (Hoss) · `pro.json ← font` (Pro) · `HOSS_FONT` (الـ36) · `band.json ← font` (الشريط). Cairo (Cairo) افتراضي، وأي خط خاص بالمستخدم (ملفاته بـ`~/.konhub-editor-ai/fonts/`) — غيّره بطلب أو Guideline أو لسبب إخراجي (العناوين الحماسية: Lalezar/Rakkas/Jomhuria · الرسمي: IBM Plex/Readex/Almarai · التراثي: Amiri/Aref Ruqaa/Reem Kufi).
 - **محركات مفعّلة:**
@@ -105,7 +105,7 @@ python3 $S/reel.py find - <كلمة>        # بحث بالكتالوج (229 أ�
 7. `zoom` ← `layout` (قص الكرت لكل نافذة — ثواني) ← `preview <work> <6 لقطات>` واقرأ `sheet.jpg` (اختر: انتقالات الموشن، لحظة يقرّب فيها من الكاميرا، الكفر).
    صلّح وأعد. **لقطات HDR تبان باهتة بالمعاينة — طبيعي**.
 8. `render <work> --force` ← يرسم ويفحص ويجمّع. يوقف لو فيه خرق للمساحات المحظورة — **لا تتجاوزه ولا تعدّل حدود `safe.json` عشان يمشي**؛ صغّر وأعد. (`--force` دايماً بعد أي تغيير بالزوم أو الموشن أو القص — بدونها يعيد استخدام فريمات قديمة.)
-8b. **⛔ المراجع الداخلي** — `review.py pack` ← وكيل hoss-reviewer ← `review.py apply` + إصلاحات director ← render (جولتين بالكثير).
+8b. **⛔ المراجع الداخلي** — `review.py pack` ← وكيل konhub-reviewer ← `review.py apply` + إصلاحات director ← render (جولتين بالكثير).
 9. **الفحص والتسليم** حسب `director/DIRECTOR.md` §6–§7: الملف (+ `export` للمقاسات الثانية + كفر/ثمبنيل) + 3–5 أسطر: النهج وليش، أهم القرارات، وش تعمّدت ما أسوي، وش فحصت.
    لا إعلانات ولا روابط.
 
