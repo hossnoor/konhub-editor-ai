@@ -101,9 +101,9 @@ const GRAPH = [0.04, 0.1, 0.08, 0.2, 0.28, 0.24, 0.38, 0.5, 0.45, 0.6, 0.72, 0.6
 const GlassGraph: React.FC<{ c: FxCtx }> = ({ c }) => {
   const f = specFrame(c, 90), { W, H } = c;
   const b = band(c);
-  const w = px(c, 760), h = clamp(b.h, px(c, 360), px(c, 520));
-  const x = clamp((W - w) / 2 + (c.face.x - W / 2) * 0.12, zones(c).margin, rightEdge(c, b.top, b.top + h) - w);
-  const y = Math.max(chin(c), Math.min(b.top, zones(c).bottom - h));
+  const w = px(c, 660), h = clamp(b.h, px(c, 340), px(c, 440));
+  const x = clamp((W - w) / 2 + (c.face.x - W / 2) * 0.12, px(c, 210), px(c, 870) - w);
+  const y = Math.min(Math.max(chin(c), Math.min(b.top, zones(c).bottom - h)), px(c, 1474) - h);   // never into the platform zone, even when the speaker leans in
   const inK = e('expo.out', f, 0, 8), outK = fr(f, 80, 90, 'power2.in');
   const k = fr(f, 8, 26, 'power3.out');                         // 18 frames, lands exactly on the value; the line draws with it
   const { num, post } = countUp(str(c, 'from', '1,204'), str(c, 'to', '412K'), k);
@@ -118,15 +118,15 @@ const GlassGraph: React.FC<{ c: FxCtx }> = ({ c }) => {
   const col = str(c, 'color', ORANGE);
   return (
     <div style={{
-      position: 'absolute', left: x, top: y + (1 - inK) * px(c, 140) + outK * (H - y + px(c, 40)), width: w, height: h, boxSizing: 'border-box',
-      padding: pad, borderRadius: px(c, 36), opacity: clamp(f / 2),
-      background: 'rgba(255,255,255,0.12)', border: '1.5px solid rgba(255,255,255,0.3)',
+      position: 'absolute', left: x, top: y + (1 - inK) * px(c, 140) - outK * px(c, 30), width: w, height: h, boxSizing: 'border-box',
+      padding: pad, borderRadius: px(c, 36), opacity: clamp(f / 2) * (1 - outK),
+      background: `linear-gradient(140deg, ${ka(K.surface, 0.55)}, ${ka(K.bg, 0.4)})`, border: `1.5px solid ${ka(K.acc, 0.35)}`, direction: 'rtl', textAlign: 'right',
       backdropFilter: 'blur(34px) saturate(160%)', WebkitBackdropFilter: 'blur(34px) saturate(160%)',
       boxShadow: '0 40px 80px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.4)', fontFamily: FONT.ui, color: '#fff',
     }}>
-      <div style={{ fontSize: px(c, 32), fontWeight: 600, color: 'rgba(255,255,255,0.78)', lineHeight: 1.1 }}>{str(c, 'text', 'المشاهدات هالشهر')}</div>
+      <div style={{ fontSize: px(c, 36), fontWeight: 600, color: 'rgba(255,255,255,0.85)', lineHeight: 1.1 }}>{str(c, 'text', 'المشاهدات هالشهر')}</div>
       <div style={{ fontSize: big, fontWeight: 800, letterSpacing: -px(c, 4), lineHeight: 1.08, textShadow: '0 4px 24px rgba(0,0,0,0.25)', fontVariantNumeric: 'tabular-nums' }}>
-        {num}<span style={{ fontSize: px(c, 40), fontWeight: 700, letterSpacing: 0 }}>{post}</span>
+        {num}<span style={{ fontSize: px(c, 40), fontWeight: 700, letterSpacing: 0, marginInlineStart: px(c, 12) }}>{post}</span>
       </div>
       <svg width={gw} height={gh} style={{ position: 'absolute', left: pad, bottom: pad, overflow: 'visible' }}>
         <defs>

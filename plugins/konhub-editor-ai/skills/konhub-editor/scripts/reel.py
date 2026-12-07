@@ -75,7 +75,7 @@ def cmd_init(video, w):
     if os.path.lexists(src): os.remove(src)
     os.symlink(video, src)
     p = json.loads(out(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-        "stream=width,height,pix_fmt,color_transfer,color_primaries,r_frame_rate:stream_side_data=rotation:format=duration", "-of", "json", video]))
+        "stream=width,height,pix_fmt,color_transfer,color_primaries,color_range,codec_name,bit_rate,r_frame_rate:stream_side_data=rotation:format=duration,bit_rate", "-of", "json", video]))
     st = p["streams"][0]; rot = 0
     for sd in st.get("side_data_list", []) or []:
         if "rotation" in sd: rot = abs(int(sd["rotation"]))
@@ -85,6 +85,12 @@ def cmd_init(video, w):
     pq = st.get("color_transfer") == "smpte2084"
     probe = {"video": video, "w": wd, "h": ht, "hdr": hdr, "pq": pq, "pix_fmt": st.get("pix_fmt"),
              "transfer": st.get("color_transfer"), "duration": float(p["format"]["duration"])}
+    # V1.3 — التسليم للسوشيال (المعيار): ملف SDR ‏BT.709 واحد لكل المنصات. مصدر HDR يتحوّل لـSDR **مرة وحدة هنا** بتحويل محسوب
+    #   (بدل ما كل منصة تحوّله بطريقتها وتغيّر الإضاءة). reel.json ← "deliver": "hdr" يخلّيه HDR (للعرض على أجهزة HDR بس).
+    deliver = (J(w, "reel.json", {}) or {}).get("deliver", "social")
+    if hdr and deliver != "hdr":
+        probe.update({"hdr": False, "tonemap": True, "hdr_source": st.get("color_transfer")})
+    probe["src"] = _src_report(st, p["format"], video)
     # V2.2 — فيديو «سينماتك» من الآيفون: الملف فيه الفيديو الخام + بيانات العمق، وتطبيق الصور يرسم الشكل النهائي وقت العرض
     #   (ضبابية الخلفية + إضاءة وألوان خاصة). أي برنامج تعديل يستلم الخام فقط ← النتيجة تختلف عن اللي يشوفه المستخدم بجواله.
     probe["cinematic"] = _is_cinematic(video)
@@ -110,8 +116,41 @@ def cmd_init(video, w):
     nf = _noise_floor(os.path.join(w, "a.wav"))
     if nf > -46: _replan_denoised(w); print(f"🔇 ضوضاء الخلفية عالية ({nf:.0f} dB) — السكتات انقاست على نسخة منظّفة من الصوت")
     k = J(w, "cut.json")["keep"]
-    print(f"✅ جاهز · {wd}×{ht} · {'HDR (' + str(st.get('color_transfer')) + ') — بيبقى HDR بدون أي تحويل' if hdr else 'SDR'} · "
+    if probe.get("tonemap"):
+        _tonemap_preview(w, video, probe)
+        print(f"🌗 المصدر HDR ({st.get('color_transfer')}) ← يتحوّل لـSDR مرة وحدة للسوشيال (tonemap.jpg = لقطة بعد التحويل — شوفها). "
+              f"تحويل HDR→SDR تفسير مو نسخ: الأدق إن التصوير يكون SDR ‏Rec.709 من الأساس. (reel.json ← \"deliver\": \"hdr\" يخلّيه HDR)")
+    for m_ in probe["src"]["notes"]: print("⚠️ " + m_)
+    print(f"✅ جاهز · {wd}×{ht} · {'HDR (' + str(st.get('color_transfer')) + ') — بيبقى HDR بطلب' if hdr and not probe.get('tonemap') else 'SDR'} · "
           f"المدة {probe['duration']:.1f} ث → بعد شيل السكتات {sum(b-a for a,b in k):.1f} ث ({len(k)} مقطع)")
+
+
+TONEMAP = ("zscale=t=linear:npl=270,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,"
+           "zscale=t=bt709:m=bt709:r=full,format=gbrp")   # HDR (HLG/PQ) ← SDR BT.709: هابل بنقطة مرجعية 270 (الأقرب بالقياس للأصل SDR)
+
+
+def _src_report(st, fmt, video):
+    """V1.3 — يعرّف على المصدر: الترميز، العمق، النطاق، المعدّل، الفريمات — ويطلّع ملاحظات تأثر على جودة التسليم."""
+    br = int(st.get("bit_rate") or fmt.get("bit_rate") or 0); fps = st.get("r_frame_rate", "30/1")
+    try: n_, d_ = fps.split("/"); fpsv = float(n_) / float(d_)
+    except Exception: fpsv = 30.0
+    px = (st.get("width") or 1080) * (st.get("height") or 1920); bits = 10 if "10" in (st.get("pix_fmt") or "") else 8
+    notes = []
+    need = 12e6 * px / (1080 * 1920)                                   # تقريباً أقل معدّل لمصدر نظيف 1080p (H.264)
+    if st.get("codec_name") == "hevc": need *= 0.6
+    if br and br < need:
+        notes.append(f"المصدر مضغوط ({br/1e6:.0f} ميقابت، {st.get('codec_name')} {bits}-bit) — الضغط قبل المونتاج يضيّع جودة ما ترجع. الأفضل الملف الأصلي أو تصوير 1080p ‏HEVC بمعدّل High.")
+    if "compressed" in os.path.basename(video).lower() and not notes: notes.append("اسم الملف يقول إنه مضغوط — تأكد إنه الأصل.")
+    if abs(fpsv - 30) > 0.5 and abs(fpsv - 29.97) > 0.05:
+        notes.append(f"المصدر {fpsv:.2f} فريم/ث — المحرّك يطلّع 30 (الأنسب للمنصات). صوّر 30 من الأساس عشان الحركة تطلع ناعمة.")
+    return {"codec": st.get("codec_name"), "bits": bits, "range": st.get("color_range") or "tv", "bitrate": br, "fps": round(fpsv, 3), "notes": notes}
+
+
+def _tonemap_preview(w, video, probe):
+    try:
+        t = min(3.0, probe["duration"] / 2)
+        sh(["ffmpeg", "-v", "error", "-ss", f"{t:.2f}", "-i", video, "-frames:v", "1", "-vf", TONEMAP + ",format=rgb24,scale=540:-2", "-y", os.path.join(w, "tonemap.jpg")])
+    except Exception: pass
 
 
 def _noise_floor(wav):
@@ -512,6 +551,8 @@ def _tailguard(w, k):
     return out, moved
 
 def cmd_cut(w):
+    if J(w, "probe_hdr.json"):                                        # V1.3: Pro عدّل probe بعد قص قديم — رجّع الأصل
+        WJ(w, "probe.json", J(w, "probe_hdr.json")); os.remove(os.path.join(w, "probe_hdr.json"))
     probe = J(w, "probe.json"); hdr = probe["hdr"]; reel = J(w, "reel.json", {})
     k = J(w, "cut.json")["keep"]; video = probe["video"]
     if reel.get("tailGuard", True):                                   # V4: نهايات الكلمات بالصوت (reel.json ← tailGuard:false يقفله)
@@ -529,15 +570,18 @@ def cmd_cut(w):
         # يملأ 1080×1920 من المصدر العمودي (أي دقة) ثم زوم القص الثابت
         base = f"scale={W_}:{H_}:force_original_aspect_ratio=increase:flags=lanczos,crop={W_}:{H_}"
         cw, ch = int(W_ / z) // 2 * 2, int(H_ / z) // 2 * 2
-        vf = f"fps=30,{base},crop={cw}:{ch}:{(W_-cw)//2}:{int((H_-ch)*0.3)},scale={W_}:{H_}:flags=lanczos,setsar=1,format={fmt}"
+        # V1.3 — ألوان مطابقة للأصل: تحويل واحد دقيق لـRGB هنا، وبعدها كل الوسيط بلا فقد (قبل: تحويلين yuv420 بتقريب عادي ≈ ‎-1.5 درجة بالأخضر)
+        exact = not hdr
+        to_rgb = TONEMAP if probe.get("tonemap") else "scale=flags=accurate_rnd+full_chroma_int+full_chroma_inp:in_color_matrix=bt709,format=gbrp"
+        vf = f"fps=30,{base},crop={cw}:{ch}:{(W_-cw)//2}:{int((H_-ch)*0.3)},scale={W_}:{H_}:flags=lanczos,setsar=1," + (to_rgb if exact else f"format={fmt}")
         o = os.path.join(sd, f"{i:03d}.mkv")
-        sh(["ffmpeg", "-v", "error", "-ss", f"{s:.4f}", "-i", video, "-frames:v", str(n), "-an", "-vf", vf,
-            "-c:v", "libx264", "-preset", "veryfast", "-crf", "10", "-y", o])
+        sh(["ffmpeg", "-v", "error", "-ss", f"{s:.4f}", "-i", video, "-frames:v", str(n), "-an", "-vf", vf] +
+           (["-c:v", "libx264rgb", "-preset", "ultrafast", "-crf", "0"] if exact else ["-c:v", "libx264", "-preset", "veryfast", "-crf", "10"]) + ["-y", o])
         fr.append(int(out(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v:0", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", o]).split(",")[0].strip()))
     json.dump(fr, open(os.path.join(sd, "frames.json"), "w"))
     open(os.path.join(sd, "list.txt"), "w").write("".join(f"file '{i:03d}.mkv'\n" for i in range(len(k))))
     sh(["ffmpeg", "-v", "error", "-f", "concat", "-safe", "0", "-i", os.path.join(sd, "list.txt"), "-vf", "setpts=N/30/TB", "-r", "30",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "10", "-pix_fmt", fmt, "-y", os.path.join(w, "hcut.mkv")])
+        *(["-c:v", "libx264rgb", "-preset", "ultrafast", "-crf", "0", "-pix_fmt", "gbrp"] if exact else ["-c:v", "libx264", "-preset", "veryfast", "-crf", "10", "-pix_fmt", fmt]), "-y", os.path.join(w, "hcut.mkv")])
     parts, lab = [], ""
     for i, ((s, e), n) in enumerate(zip(k, fr)):
         parts.append(f"[0:a]atrim=start={s:.4f}:duration={n/30:.5f},asetpts=PTS-STARTPTS,aresample=48000[a{i}]"); lab += f"[a{i}]"
@@ -568,7 +612,10 @@ def cmd_cut(w):
                     for key in ("s", "e"):
                         if key in x: x[key] = m(x[key])
         c["total"] = round(b, 3); c["_aligned"] = True; WJ(w, "caps.json", c)
-    raw = os.path.join(w, "vfr_raw"); shutil.rmtree(raw, ignore_errors=True); os.makedirs(raw)
+    raw = os.path.join(w, "vfr_raw")
+    if os.path.islink(raw): os.unlink(raw)
+    shutil.rmtree(raw, ignore_errors=True); os.makedirs(raw)
+    for d_ in ("vfr_raw_hlg", "sdr", "sdr_base", "pframes"): shutil.rmtree(os.path.join(w, d_), ignore_errors=True)   # V1.3: مشتقات Pro من قص قديم
     vf = _zscale_rgb() if hdr else "format=rgb24"
     sh(["ffmpeg", "-v", "error", "-i", os.path.join(w, "hcut.mkv"), "-vf", vf, "-q:v", "2", "-y", os.path.join(raw, "%05d.jpg")])
     hdm = (J(w, "reel.json", {}) or {}).get("hd")
@@ -1389,11 +1436,15 @@ def cmd_render(w, force):
     else:
         hdr_out = False
         vf = f"fade=t=out:st={fs}:d={fd},scale=in_range=pc:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=yuv420p"   # V2.0.1: JPEG = BT.601 صراحة
-        venc = ["-c:v", "libx264", "-preset", "medium", "-crf", "21", "-maxrate", "5M", "-bufsize", "10M",
-                "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv"]
+        # V1.3 — ملف رفع بجودة عالية لكل المنصات (كلها تعيد الضغط — الملف الضعيف ينضغط مرتين ويطيح)
+        venc = ["-c:v", "libx264", "-preset", "slow", "-profile:v", "high", "-crf", "15", "-maxrate", "25M", "-bufsize", "50M",
+                "-g", "60", "-bf", "2", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv"]
     sh(["ffmpeg", "-v", "error", "-framerate", "30", "-i", os.path.join(w, "out", "%05d.jpg"), "-i", mix, "-map", "0:v", "-map", "1:a",
-        "-vf", vf, *venc, "-af", af, "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", "-y", outp])
+        "-vf", vf, *venc, "-af", af, "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-movflags", "+faststart", "-shortest", "-y", outp])
     if hdr_out: _finish_like_source(w, probe, outp)
+    else:   # V1.3: تاريخ التصوير والموقع وبيانات أبل من الأصل (بايت ببايت، بلا إعادة ترميز) — تطبيق الصور يحط الفيديو جنب الأصل
+        r_ = subprocess.run([PY, os.path.join(os.path.dirname(os.path.abspath(__file__)), "social_meta.py"), probe["video"], outp], capture_output=True, text=True)
+        if r_.stdout.strip(): print("🗂 " + r_.stdout.strip().splitlines()[-1])
     # V2.0.3: صندوق amve (إضاءة المكان وقت التصوير) — الآيفون يحدد سطوع العرض منه؛ بدونه الفيديو يتعرض أسطع من الأصل
     if hdr_out:
         r = subprocess.run([PY, os.path.join(os.path.dirname(os.path.abspath(__file__)), "amve.py"), probe["video"], outp], capture_output=True, text=True)

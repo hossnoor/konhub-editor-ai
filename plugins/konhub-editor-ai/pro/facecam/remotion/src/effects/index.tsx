@@ -199,7 +199,7 @@ export const EFFECTS: Record<string, FxDef> = {
   },
   'glass-widgets': {
     desc: 'Frosted glass widgets around your head: a counting stat, a climbing graph, a follow card, an Edited by Claude pill',
-    options: 'text (197K), label, delta, graph, hours, name, handle, pill, tone (dark | light)',
+    options: 'text (197K), label, delta, graph, hours, name, handle, pill, tone (dark | light), place (top | chest), front (on | off)',
     Behind: GlassBehind,
     Front: GlassFront,
   },

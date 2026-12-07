@@ -40,7 +40,8 @@ def word(t, after=0, nth=0):
 beats = []
 for b in plan["beats"]:
     x = word(b["on"], b.get("after", 0), b.get("nth", 0))
-    s = round(x["s"] - b.get("pre", 0.07), 3)   # V5.5: الافتراضي يسبق الكلمة بفريمين; e = round(s + b.get("dur", 2.5), 3)
+    s = round(x["s"] - b.get("pre", 0.07), 3)   # V5.5: الافتراضي يسبق الكلمة بفريمين
+    e = round(s + b.get("dur", 2.5), 3)
     opts = {k: v for k, v in b.items() if k not in ("on", "after", "nth", "pre", "dur", "hideCaption")}
     if opts.get("times") == "auto": opts["times"] = [round(y["s"] - s, 3) for y in WS if s <= y["s"] < e]
     beats.append({"s": s, "e": e, "opts": opts, "hide": b.get("hideCaption", False), "on": b["on"]})
@@ -67,7 +68,17 @@ if len(glob.glob(os.path.join(sdr, "*.jpg"))) != n:
     if MODE == "hdr": shutil.copytree(raw, sdr, dirs_exist_ok=True)
     else: sh(["ffmpeg", "-v", "error", "-framerate", str(FPS), "-i", os.path.join(raw, "%05d.jpg"), "-vf", TONE, "-q:v", "2", "-y", os.path.join(sdr, "%05d.jpg")])
 base_sdr = os.path.join(w, "sdr_base");
-if not os.path.exists(base_sdr): shutil.copytree(sdr, base_sdr)          # نسخة بلا مؤثرات (لإعادة مقطع)
+if not os.path.exists(base_sdr) or len(glob.glob(os.path.join(base_sdr, "*.jpg"))) != n:
+    shutil.rmtree(base_sdr, ignore_errors=True); shutil.copytree(sdr, base_sdr)          # نسخة بلا مؤثرات (لإعادة مقطع)
+# V1.3: كل تشغيل يبدأ من فريمات نظيفة — قبل: مؤثرات تشغيل قديم (مدة أطول/مكان ثاني) تبقى محروقة بالفريمات اللي برا المقطع الجديد
+if "--still" not in sys.argv:
+    if "--only-seg" in sys.argv:
+        _k = int(sys.argv[sys.argv.index("--only-seg") + 1]); _sg = segs[_k]
+        _rng = range(int(round(_sg["a"] * FPS)) + 1, min(n, int(round(_sg["b"] * FPS))) + 1)
+    else: _rng = range(1, n + 1)
+    for _i in _rng:
+        _f = os.path.join(base_sdr, f"{_i:05d}.jpg")
+        if os.path.exists(_f): shutil.copyfile(_f, os.path.join(sdr, f"{_i:05d}.jpg"))
 
 # ── 3) كل مقطع: تتبّع ← خطة ← رندر Remotion ← فريماته ترجع مكانها
 pro_dir = os.path.join(w, "pro"); os.makedirs(pro_dir, exist_ok=True)
@@ -91,7 +102,9 @@ for k, sg in enumerate(segs):
         o = dict(b["opts"]); o["start"] = round(b["s"] - a0, 3); o["end"] = round(b["e"] - a0, 3)
         if "times" in o: o["times"] = [round(t, 3) for t in o["times"]]
         eff.append(o)
-    pf = os.path.join(sd, "plan.json"); _th = J("theme.json", {}) or {}; json.dump({"effects": eff, "look": plan.get("look") or ({k: _th[k] for k in ("acc", "acc2", "bg", "ink", "surface") if isinstance(_th.get(k), str) and _th[k].startswith("#")} or "night"), "font": plan.get("font") or _th.get("font"), "hdrGfx": plan.get("hdrGfx", 0.75) if MODE == "hdr" else None}, open(pf, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    pf = os.path.join(sd, "plan.json"); _th = J("theme.json", {}) or {}; _old = open(pf, encoding="utf-8").read() if os.path.exists(pf) else None; json.dump({"effects": eff, "look": plan.get("look") or ({k: _th[k] for k in ("acc", "acc2", "bg", "ink", "surface") if isinstance(_th.get(k), str) and _th[k].startswith("#")} or "night"), "font": plan.get("font") or _th.get("font"), "hdrGfx": plan.get("hdrGfx", 0.75) if MODE == "hdr" else None}, open(pf, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if _old is not None and open(pf, encoding="utf-8").read() != _old:          # V1.3: الخطة تغيّرت ← رندر جديد (قبل: يعيد استخدام القديم)
+        for _o in glob.glob(os.path.join(sd, "out_*.mp4")): os.remove(_o)
     if "--still" in sys.argv:
         ts = ",".join(f"{(b['s'] - a0) + (b['e'] - b['s']) * f:.2f}" for b in sg["beats"] for f in (0.35, 0.7))
         sh(["node", os.path.join(FCM, "remotion", "render.mjs"), "--job", job, "--plan", pf, "--still", ts, "--out-dir", os.path.join(sd, "stills")], env=ENV, stdout=subprocess.DEVNULL)
@@ -130,7 +143,7 @@ for f_ in ("hoss.js", "motion-kit.js", "blocks.js", "mblur.js", "hlayer.js"):   
 cap["hide"] = [[b["s"], b["e"]] for b in beats if b["hide"]]; r["caption"] = cap
 r["name"] = (r.get("name") or "reel").replace(" Pro", "") + " Pro"; WJ("reel.json", r)
 z = J("zoom.json", {"moves": []})
-z["moves"] = [m for m in z["moves"] if not any(b["s"] - 0.8 <= m["t"] <= b["e"] + 0.2 for b in beats)]
+z["moves"] = [m for m in z["moves"] if m.get("why") != "رجوع قبل مؤثر Pro" and not any(b["s"] - 0.8 <= m["t"] <= b["e"] + 0.2 for b in beats)]
 for b in beats: z["moves"].append({"t": round(b["s"] - 0.05, 2), "dur": 0, "to": 1.0, "why": "رجوع قبل مؤثر Pro"})
 z["moves"].sort(key=lambda m: m["t"]); WJ("zoom.json", z)
 S = os.path.join(HERE, "reel.py")
