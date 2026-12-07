@@ -29,7 +29,8 @@
 | علو المؤثرات | `sfxGain` 1.0 (مستويات كل حدث بـ`engine/sfx/semantic.json`) | `reel.json ← sfxGain` |
 | الموسيقى | حسب دليل المسار (Studio يضيفها لمسارات الإيقاع) | Guideline / الطلب |
 | الإضاءة واللون | بدون لمس إلا لو المخرج قرّر `grade` | `grade.py` |
-| بيانات المصدر | تنحفظ (HDR يبقى HDR + Apple SEI + Dolby Vision + amve) | — |
+| التسليم | SDR ‏BT.709 نطاق عادي، H.264 High crf 15 (≤25 ميقابت) — ملف واحد لكل المنصات. HDR يتحوّل مرة وحدة بـ`init` | `reel.json ← deliver: "hdr"` |
+| بيانات المصدر | تاريخ التصوير والموقع وبيانات أبل تنتقل (`social_meta.py`)؛ بمسار HDR: + Apple SEI + Dolby Vision + amve | — |
 | المساحات الآمنة | فحص آلي لكل منصة (`formats.md` · `safe-zones.md`) | `reel.json ← platform` |
 | العلو | ‎-14 LUFS | `audio.md` |
 

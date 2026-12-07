@@ -23,7 +23,7 @@ function init(d){
   const t=d.theme||{}; THEME_RAW=t;
   BOUNCE=!!(t.motion&&t.motion.bounce);
   BG=t.bg||BG; INK=t.ink||INK; ACC=t.acc||ACC; CLAY=t.clay||CLAY; MUT=t.mut||MUT;
-  FONT=t.font||FONT; ACC2=t.acc2||null; if('capBg' in t) CAPBG=t.capBg; if(t.capInk) CAPINK=t.capInk; HANDLE=t.handle||HANDLE; CAPSTYLE=t.capStyle||CAPSTYLE;
+  FONT=t.font||FONT; ACC2=t.acc2||null; if('capBg' in t) CAPBG=t.capBg; if(t.capInk) CAPINK=t.capInk; HANDLE=t.handle||HANDLE; CAPSTYLE=t.capStyle||CAPSTYLE; if(t.capFine||t.capGlow) CAPGLOW=t.capFine||t.capGlow;
   ONACC=(typeof t.onAcc==='string'&&/^#[0-9A-Fa-f]{6}$/.test(t.onAcc))?t.onAcc:null;   /* لون النص فوق التمييز (صفحة التعارف تكتبه) — بدونه القاعدة القديمة */
   if(typeof t.faceAnchor==='number') FACE_ANCH=t.faceAnchor;
   if(typeof t.cutoutH==='number') CUTOUT_H=t.cutoutH;   /* V5.1: طول الشخص بـcutout (الافتراضي 900 · التصوير القريب 1000–1100) */
@@ -259,8 +259,8 @@ function caption(t){
     if(!pg){pg=pages.find(p=>t<p[0].items[0].s)||pages[pages.length-1];}
     L=pg;}
   if(CAPSTYLE==='brand'){ /* ── V1.10 دليل الهوية: سطر واحد · خط وسط (Medium 500) · خلفية من ألوان الفيديو (CAPBG) أو بدون خلفية مع حدّ أسود عريض ── */
-    const BF=48, BW=620, BG_=CAPBG&&CAPBG!=='none';
-    X.save(); X.font='500 '+BF+'px '+FONT; X.direction='rtl';
+    const BF=48, BW=(CAPGLOW?600:620), BG_=CAPBG&&CAPBG!=='none';
+    X.save(); X.font=(CAPGLOW?(CAPGLOW.weight||500)+' '+(CAPGLOW.size||BF):'500 '+BF)+'px '+FONT; X.direction='rtl';
     const ws=c.w.map(w=>({...w,w:X.measureText(w.t).width})), sp=X.measureText(' ').width*1.1;
     const lines=[]; let cur=[],cw=0;
     for(const i of ws){ const add=cur.length?i.w+sp:i.w; if(cw+add>BW&&cur.length){lines.push({items:cur,w:cw});cur=[i];cw=i.w;} else {cur.push(i);cw+=add;} }
@@ -272,6 +272,11 @@ function caption(t){
     const _R=vtarget(t), LOW=_R.y>700&&!_R.off, cy=(LOW?Math.max(330,_R.y-70):1400)+bdy;
     X.globalAlpha*=ba; X.textAlign='center'; X.textBaseline='middle';
     if(BG_){ const ph=BF*1.5, pw=tw+BF*0.9; X.fillStyle=CAPBG; rr(540-pw/2,cy-ph/2,pw,ph,BF*0.32); X.fill(); X.fillStyle=CAPINK; X.fillText(txt,540,cy+BF*0.06); }
+    else if(CAPGLOW){ /* V1.3 — brand بلا خلفية «ناعم»: theme.json ← capFine {weight,size,line,width,shadow,shadowBlur,lift} — حد أسود دقيق + ظل ناعم للقراءة */
+      const G=CAPGLOW, fs=G.size||BF, ty=Math.min(cy,1400)+BF*0.06-(G.lift||0); X.font=(G.weight||500)+' '+fs+'px '+FONT; X.lineJoin='round'; X.miterLimit=2; X.shadowOffsetY=0;
+      if(G.shadow){ X.shadowColor='rgba(0,0,0,'+G.shadow+')'; X.shadowBlur=G.shadowBlur||8; X.fillStyle=WHITE; X.fillText(txt,540,ty); X.shadowColor='transparent'; X.shadowBlur=0; }
+      X.strokeStyle='rgba(0,0,0,'+G.line+')'; X.lineWidth=G.width; X.strokeText(txt,540,ty);
+      X.fillStyle=WHITE; X.fillText(txt,540,ty); }
     else { X.lineJoin='round'; X.miterLimit=2; X.strokeStyle='#000'; X.lineWidth=BF*0.26; X.strokeText(txt,540,cy+BF*0.06); X.fillStyle=WHITE; X.fillText(txt,540,cy+BF*0.06); }
     X.restore(); return; }
   if(CAPSTYLE!=='card'){ /* ── ستايلات بلا كرت: shadow (كبير بظل) · big (كلمة وحدة ضخمة) · underline (خط تحت الكلمة) · bar (شريط بلون التمييز) · type (ماكينة كاتبة) ── */
@@ -405,7 +410,7 @@ window.__helpers={rr,sh,nsh,card,T,pr,ease,eio,back,lerp,cl};
    والكشيدة وحدها تمرّ ورا الراس. يشتغل بلحظات ملء الشاشة فقط. */
 const PRS=document.getElementById('PRS');
 let BEHIND=null, PRS_OK=false, PFACE=null;
-let CAPSTYLE='card';   /* V3: الافتراضي ستايل دليل الهوية — أي ستايل ثاني بس لو المستخدم طلبه بالاسم */    /* theme.json ← capStyle:'shadow' = كلمات كبيرة بيضاء بظل بلا كرت (ستايل ثانٍ للكابشن، 16 سبتمبر) */
+let CAPSTYLE='card'; let CAPGLOW=null;   /* V3: الافتراضي ستايل دليل الهوية — أي ستايل ثاني بس لو المستخدم طلبه بالاسم */    /* theme.json ← capStyle:'shadow' = كلمات كبيرة بيضاء بظل بلا كرت (ستايل ثانٍ للكابشن، 16 سبتمبر) */
 const _MC=document.createElement('canvas'); _MC.width=W; _MC.height=H;
 const _MX=_MC.getContext('2d',{willReadFrequently:true});
 const _FC=document.createElement('canvas'); _FC.width=W; _FC.height=H;

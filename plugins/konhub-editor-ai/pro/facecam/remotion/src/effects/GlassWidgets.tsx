@@ -30,6 +30,7 @@ const numParts = (s: string) => {
   return { pre: m[1], n: parseFloat(raw), post: m[3], dec: (raw.split('.')[1] || '').length };
 };
 export const fmt = (s: string, k: number) => {
+  if (!/\d/.test(s)) return s;
   const p = numParts(s); const v = p.n * k;
   return `${p.pre}${p.dec ? v.toFixed(p.dec) : Math.round(v).toLocaleString('en-US')}${p.post}`;
 };
@@ -63,25 +64,26 @@ const graphPts = (n: number) => Array.from({ length: n }, (_, i) => {
 export const GlassBehind: React.FC<{ c: FxCtx }> = ({ c }) => {
   const { t, d, W, H, face } = c;
   const s = useWidgetTl(t);
+  if (str(c, 'place', 'top') === 'chest') return null;
   const out = 1 - e('power2.in', t, d - 0.25, 0.25);
   const dark = str(c, 'tone', c.bright ? 'light' : 'dark') !== 'light';
   const follow = (face.x - W / 2) * 0.35;             // the widgets drift a little with you
   const bob = (i: number) => Math.sin(t * 1.7 + i * 1.3) * 7;
-  const cw = W * 0.43, chh = H * 0.135, top = Math.max(H * 0.1, face.top - chh - H * 0.015);
+  const cw = W * 0.43, chh = H * 0.135, top = Math.max(H * 0.165, face.top - chh - H * 0.015);
   const pts = graphPts(16), gw = cw - 64, gh = chh * 0.48;
   const path = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${(x * gw).toFixed(1)},${((1 - y) * gh).toFixed(1)}`).join(' ');
   return (
     <div style={{ position: 'absolute', inset: 0, opacity: out }}>
       <Glass x={W * 0.045 + follow} y={top + bob(0)} w={cw} h={chh} k={s.a} dark={dark}>
-        <div style={{ position: 'absolute', left: 32, top: 26, fontSize: 28, fontWeight: 600, opacity: 0.72, letterSpacing: 0.3 }}>{str(c, 'label', 'المشاهدات هالأسبوع')}</div>
-        <div style={{ position: 'absolute', left: 30, top: 58, fontSize: 96, fontWeight: 800, letterSpacing: -3, lineHeight: 1 }}>{fmt(str(c, 'text', '197K'), s.n)}</div>
+        <div style={{ position: 'absolute', right: 32, top: 26, direction: 'rtl', fontSize: 28, fontWeight: 600, opacity: 0.72 }}>{str(c, 'label', 'المشاهدات هالأسبوع')}</div>
+        <div style={{ position: 'absolute', right: 30, top: 58, direction: 'rtl', fontSize: 96, fontWeight: 800, lineHeight: 1 }}>{fmt(str(c, 'text', '197K'), s.n)}</div>
         <div style={{
-          position: 'absolute', left: 32, bottom: 24, padding: '5px 14px', borderRadius: 20, fontSize: 22, fontWeight: 700,
+          position: 'absolute', right: 32, bottom: 24, direction: 'rtl', padding: '5px 14px', borderRadius: 20, fontSize: 22, fontWeight: 700,
           background: ka(K.acc2, 0.22), color: dark ? mix(K.acc2, '#ffffff', 0.3) : mix(K.acc2, '#000000', 0.35), transform: `scale(${s.n > 0.6 ? 1 : 0})`,
         }}>▲ {str(c, 'delta', '+38%')}</div>
       </Glass>
       <Glass x={W * 0.525 + follow} y={top + H * 0.02 + bob(1)} w={cw} h={chh} k={s.b} dark={dark}>
-        <div style={{ position: 'absolute', left: 32, top: 26, fontSize: 28, fontWeight: 600, opacity: 0.72 }}>{str(c, 'graph', 'وقت المشاهدة')}</div>
+        <div style={{ position: 'absolute', right: 32, top: 26, direction: 'rtl', fontSize: 28, fontWeight: 600, opacity: 0.72 }}>{str(c, 'graph', 'وقت المشاهدة')}</div>
         <svg style={{ position: 'absolute', left: 32, bottom: 30 }} width={gw} height={gh + 6} viewBox={`0 -3 ${gw} ${gh + 6}`}>
           <defs>
             <linearGradient id="gfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={K.acc2} stopOpacity="0.55" /><stop offset="1" stopColor={K.acc2} stopOpacity="0" /></linearGradient>
@@ -94,7 +96,7 @@ export const GlassBehind: React.FC<{ c: FxCtx }> = ({ c }) => {
           {(() => { const i = Math.min(pts.length - 1, Math.round(s.g * (pts.length - 1))); const [x, y] = pts[i];
             return <circle cx={x * gw} cy={(1 - y) * gh} r={9 * clamp(s.g * 4)} fill="#fff" stroke={K.acc2} strokeWidth={4} />; })()}
         </svg>
-        <div style={{ position: 'absolute', right: 30, top: 22, fontSize: 40, fontWeight: 800, letterSpacing: -1 }}>{fmt(str(c, 'hours', '4,812h'), s.g)}</div>
+        <div style={{ position: 'absolute', left: 30, top: 22, direction: 'rtl', fontSize: 40, fontWeight: 800 }}>{fmt(str(c, 'hours', '4,812h'), s.g)}</div>
       </Glass>
     </div>
   );
@@ -112,6 +114,8 @@ export const GlassFront: React.FC<{ c: FxCtx }> = ({ c }) => {
   const fy = face.y + face.w * 1.05 + Math.sin(t * 1.5 + 2) * 6;   // shoulder height, clear of the face
   const flipped = s.f > 0.5;
   const pw = W * 0.5, ph = 82;
+  if (str(c, 'place', 'top') === 'chest') return <GlassChest c={c} s={s} />;
+  if (str(c, 'front', 'on') === 'off') return null;
   return (
     <div style={{ position: 'absolute', inset: 0, opacity: out }}>
       <Glass x={clamp(fx, W * 0.03, W * 0.97 - fw)} y={fy} w={fw} h={fh} k={s.c} dark={dark} r={fh / 2}>
@@ -130,6 +134,45 @@ export const GlassFront: React.FC<{ c: FxCtx }> = ({ c }) => {
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, fontSize: 34, fontWeight: 700 }}>
           <Spark size={40} />{str(c, 'pill', 'مونتاج كون هب')}
         </div>
+      </Glass>
+    </div>
+  );
+};
+
+/** Two stacked glass cards at chest height, in front of the speaker, inside the 9:16 safe zone (x 200–880 below y 840). */
+const GlassChest: React.FC<{ c: FxCtx; s: any }> = ({ c, s }) => {
+  const { t, d, W, H, face } = c;
+  const out = 1 - e('power2.in', t, d - 0.25, 0.25);
+  const sx = W / 1080, sy = H / 1920;
+  const cw = 660 * sx, ch = 176 * sy, gap = 16 * sy, x = (W - cw) / 2;
+  const chinY = face.y + face.w * 0.62;
+  const top = Math.min(Math.max(chinY + 26 * sy, 860 * sy), 1476 * sy - ch * 2 - gap);
+  const bob = (i: number) => Math.sin(t * 1.6 + i * 1.4) * 4;
+  const pts = graphPts(16), gw = cw * 0.52, gh = ch * 0.5;
+  const path = pts.map(([px_, py_], i) => `${i ? 'L' : 'M'}${(px_ * gw).toFixed(1)},${((1 - py_) * gh).toFixed(1)}`).join(' ');
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: out }}>
+      <Glass x={x} y={top + bob(0)} w={cw} h={ch} k={s.a} dark r={34}>
+        <div style={{ position: 'absolute', right: 34, top: 16, direction: 'rtl', fontSize: 25, fontWeight: 600, opacity: 0.75 }}>{str(c, 'label', '')}</div>
+        <div style={{ position: 'absolute', right: 32, top: 66, direction: 'rtl', fontSize: 74, fontWeight: 700, lineHeight: 1.05 }}>{fmt(str(c, 'text', ''), s.n)}</div>
+        <div style={{ position: 'absolute', left: 34, top: '50%', marginTop: -22, padding: '6px 18px', borderRadius: 22, fontSize: 26, fontWeight: 700, direction: 'rtl',
+          background: ka(K.acc, 0.24), color: mix(K.acc, '#ffffff', 0.35), transform: `scale(${s.n > 0.5 ? 1 : 0})` }}>▲ {str(c, 'delta', '')}</div>
+      </Glass>
+      <Glass x={x} y={top + ch + gap + bob(1)} w={cw} h={ch} k={s.b} dark r={34}>
+        <div style={{ position: 'absolute', right: 34, top: 22, direction: 'rtl', fontSize: 27, fontWeight: 600, opacity: 0.75 }}>{str(c, 'graph', '')}</div>
+        <div style={{ position: 'absolute', right: 34, bottom: 26, direction: 'rtl', fontSize: 42, fontWeight: 700 }}>{str(c, 'hours', '')}</div>
+        <svg style={{ position: 'absolute', left: 34, bottom: 28 }} width={gw} height={gh + 6} viewBox={`0 -3 ${gw} ${gh + 6}`}>
+          <defs>
+            <linearGradient id="gcfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={K.acc} stopOpacity="0.5" /><stop offset="1" stopColor={K.acc} stopOpacity="0" /></linearGradient>
+            <clipPath id="gcclip"><rect x={0} y={-3} width={gw * s.g} height={gh + 6} /></clipPath>
+          </defs>
+          <g clipPath="url(#gcclip)">
+            <path d={`${path} L${gw},${gh} L0,${gh} Z`} fill="url(#gcfill)" />
+            <path d={path} fill="none" stroke={K.acc} strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+          {(() => { const i = Math.min(pts.length - 1, Math.round(s.g * (pts.length - 1))); const [px_, py_] = pts[i];
+            return <circle cx={px_ * gw} cy={(1 - py_) * gh} r={9 * clamp(s.g * 4)} fill="#fff" stroke={K.acc} strokeWidth={4} />; })()}
+        </svg>
       </Glass>
     </div>
   );

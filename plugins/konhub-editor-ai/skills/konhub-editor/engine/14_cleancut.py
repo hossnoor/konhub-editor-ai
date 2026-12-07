@@ -216,7 +216,7 @@ for a_, b_ in zip(kept_idx, kept_idx[1:]):
     if i1 - i0 < 10: continue
     # أطول سكون بين الكلمتين
     run, bi, best = 0, i0, (0, i0)
-    for i in range(i0, i1):
+    for i in range(i0, min(i1, len(V))):
         if not V[i]: run += 1
         else: run = 0
         if run > best[0]: best = (run, i - run + 1)
