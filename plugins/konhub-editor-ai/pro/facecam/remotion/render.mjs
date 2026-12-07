@@ -159,7 +159,7 @@ if (args.still) {
   await renderMedia({
     composition, serveUrl, codec: 'h264', outputLocation: out, inputProps, chromiumOptions, browserExecutable, scale,
     frameRange: args.range && !inputProps.clip ? String(args.range).split('-').map((v, i) => Math.min(composition.durationInFrames - 1, Math.max(0, Math.round(Number(v) * composition.fps) - i))) : undefined,
-    crf: Number(args.crf ?? 16), pixelFormat: 'yuv420p', imageFormat: 'jpeg', jpegQuality: 94,
+    crf: Number(args.crf ?? 16), pixelFormat: 'yuv420p', colorSpace: 'bt709', imageFormat: 'png',   // V1.3.1: ألوان المقطع = ألوان باقي الفيديو
     concurrency: Number(args.concurrency ?? Math.max(1, Math.min(8, Math.floor(os.cpus().length / 2)))),
     muted: !track.audio || id === 'Outro',
     onProgress: ({ progress }) => { const p = Math.floor(progress * 10); if (p !== last) { last = p; console.log(`  ${p * 10}% ${secs()}`); } },

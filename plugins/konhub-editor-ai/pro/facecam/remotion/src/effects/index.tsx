@@ -6,6 +6,7 @@ import { useFitSize } from '../lib/assets';
 import { CardRing } from './CardRing';
 import { GlassBehind, GlassFront } from './GlassWidgets';
 import { GLASS_GRAPH, GUIDE } from './guide';
+import { GLOW_CHEVRONS, LEVEL_LINES, STEP_CLIMB } from './StudioGlass';
 import { MODEL_PROP } from './Prop3D';
 import { BOTTOM_FADE, KINETIC_CAPTION, NAME_TAG, SILHOUETTE_INTRO, WINDOW_CARDS } from './reels';
 import { K, a as ka, mix } from '../lib/look';
@@ -203,6 +204,9 @@ export const EFFECTS: Record<string, FxDef> = {
     Behind: GlassBehind,
     Front: GlassFront,
   },
+  'step-climb': STEP_CLIMB,
+  'glow-chevrons': GLOW_CHEVRONS,
+  'level-lines': LEVEL_LINES,
   'kinetic-caption': KINETIC_CAPTION,
   'window-cards': WINDOW_CARDS,
   'name-tag': NAME_TAG,
@@ -221,6 +225,7 @@ export const ALIASES: Record<string, string> = {
   locked: 'locked-on', lock: 'locked-on', 'lock-on': 'locked-on', punch: 'lean-in', 'punch-in': 'lean-in', push: 'slow-push', 'push-in': 'slow-push',
   spot: 'spotlight', lights: 'spotlight', backdrop: 'backdrop-word', word: 'backdrop-word', carousel: 'carousel-spin', spin: 'carousel-spin',
   glass: 'glass-widgets', widgets: 'glass-widgets', moody: 'grade',
+  stairs: 'step-climb', steps: 'step-climb', chevrons: 'glow-chevrons', levels: 'level-lines', 'here-there': 'level-lines',
   caption: 'kinetic-caption', captions: 'kinetic-caption', kinetic: 'kinetic-caption', windows: 'window-cards', window: 'window-cards', 'retro-windows': 'window-cards',
   nametag: 'name-tag', 'lower-third': 'name-tag', lowerthird: 'name-tag', silhouette: 'silhouette-intro', 'bottom-gradient': 'bottom-fade', fade: 'bottom-fade',
   shoulder: 'over-the-shoulder', ots: 'over-the-shoulder', overtheshoulder: 'over-the-shoulder', graph: 'glass-graph', glassgraph: 'glass-graph', kallaway: 'kallaway-split', 'kallaway-chart': 'kallaway-split', 'split-chart': 'kallaway-split', 'bar-chart': 'kallaway-split', chart: 'kallaway-split',

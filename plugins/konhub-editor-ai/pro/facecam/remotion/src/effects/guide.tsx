@@ -99,7 +99,7 @@ const OverShoulder: React.FC<{ c: FxCtx }> = ({ c }) => {
 // ---------- 2. glass graph ----------
 const GRAPH = [0.04, 0.1, 0.08, 0.2, 0.28, 0.24, 0.38, 0.5, 0.45, 0.6, 0.72, 0.68, 0.85, 1];
 const GlassGraph: React.FC<{ c: FxCtx }> = ({ c }) => {
-  const f = specFrame(c, 90), { W, H } = c;
+  const f = specFrame(c, 90), { W } = c;
   const b = band(c);
   const w = px(c, 660), h = clamp(b.h, px(c, 340), px(c, 440));
   const x = clamp((W - w) / 2 + (c.face.x - W / 2) * 0.12, px(c, 210), px(c, 870) - w);

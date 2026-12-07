@@ -12,6 +12,8 @@ pro.json (بمجلد الشغل):
   باقي المفاتيح = خيارات المؤثر نفسه (← pro/facecam/SKILL.md · `fcm.py list`). "times": "auto" = بدايات كلمات النافذة.
 الناتج: <work>/<name> Pro.mp4 — فيديو HDR: HDR بألوانه الأصلية بالضبط + بيانات الآيفون (المؤثرات تنرسم على الإشارة نفسها). --sdr للتحويل.
 نوافذ موشن Hoss (كرت/شاشة كاملة/راس برّا…) تبقى مع Pro لو pro.json ← "keepMotion": true — امزجهم بالإخراج."""
+import numpy as np
+from PIL import Image
 import sys, os, json, re, subprocess, shutil, glob
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 FCM = os.path.join(ROOT, "pro", "facecam"); PYF = os.path.join(FCM, ".venv", "bin", "python")
@@ -80,6 +82,30 @@ if "--still" not in sys.argv:
         _f = os.path.join(base_sdr, f"{_i:05d}.jpg")
         if os.path.exists(_f): shutil.copyfile(_f, os.path.join(sdr, f"{_i:05d}.jpg"))
 
+def _match_lut(outs, bases, pre):
+    """V1.3.1 — المقطع اللي رجع من رندر المؤثرات لازم ألوانه = ألوان باقي الفيديو. كروم يركّب الطبقات بفرق بسيط (~1–1.5 درجة)
+    يبان كـ«قفزة إضاءة» وقت المؤثر. نقيسه على فريمات ما قبل المؤثر (بلا مؤثر ولا كاميرا) ونعكسه بجدول لكل قناة."""
+    n = max(0, min(pre, len(outs), 8))
+    if n < 2: return None
+    X = [[], [], []]; Y = [[], [], []]
+    for o_, b_ in list(zip(outs, bases))[1:n]:
+        if not os.path.exists(b_): continue
+        O = np.asarray(Image.open(o_).convert("RGB"), dtype=np.float32)[::4, ::4]; B = np.asarray(Image.open(b_).convert("RGB"), dtype=np.float32)[::4, ::4]
+        if O.shape != B.shape: return None
+        m = np.abs(O - B).max(axis=2) < 14
+        for ch in range(3): X[ch].append(B[..., ch][m]); Y[ch].append(O[..., ch][m])
+    if not X[0]: return None
+    lut = np.zeros((3, 256), np.uint8); v = np.arange(256, dtype=np.float32); info = []
+    for ch in range(3):
+        x = np.concatenate(X[ch]); y = np.concatenate(Y[ch])
+        if x.size < 5000: return None
+        g, o = np.polyfit(x, y, 1)
+        if abs(g - 1) > 0.06 or abs(o) > 10: return None                      # مو فرق ألوان بسيط — لا تلمس
+        lut[ch] = np.clip(np.round((v - o) / g), 0, 255).astype(np.uint8); info.append(round(float(np.mean(y - x)), 2))
+    print(f"  🎨 مطابقة ألوان المقطع مع الأصل (الفرق قبل التصحيح R/G/B: {info})", flush=True)
+    return lut
+
+
 # ── 3) كل مقطع: تتبّع ← خطة ← رندر Remotion ← فريماته ترجع مكانها
 pro_dir = os.path.join(w, "pro"); os.makedirs(pro_dir, exist_ok=True)
 only = int(sys.argv[sys.argv.index("--only-seg") + 1]) if "--only-seg" in sys.argv else None
@@ -89,7 +115,10 @@ for k, sg in enumerate(segs):
     cnt = i1 - i0 + 1; a0 = (i0 - 1) / FPS
     sd = os.path.join(pro_dir, f"s{k}"); os.makedirs(sd, exist_ok=True); clip = os.path.join(sd, "clip.mp4")
     sh(["ffmpeg", "-v", "error", "-framerate", str(FPS), "-start_number", str(i0), "-i", os.path.join(base_sdr, "%05d.jpg"), "-ss", f"{a0:.3f}", "-t", f"{cnt / FPS:.3f}",
-        "-i", os.path.join(w, "speech.wav"), "-frames:v", str(cnt), "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-crf", "12", "-preset", "veryfast",
+        "-i", os.path.join(w, "speech.wav"), "-frames:v", str(cnt), "-map", "0:v", "-map", "1:a",
+        # V1.3.1: الفريمات JPEG (‏BT.601 كامل) ← فيديو BT.709 عادي بتحويل دقيق — قبل: مصفوفة غلط + تقريب = الإضاءة تتغيّر وقت المؤثر
+        "-vf", "scale=flags=accurate_rnd+full_chroma_int:in_color_matrix=bt601:in_range=pc:out_color_matrix=bt709:out_range=tv,format=yuv420p",
+        "-c:v", "libx264", "-crf", "12", "-preset", "veryfast",
         "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-c:a", "aac", "-y", clip])
     job = os.path.join(sd, "job"); key = f"{i0}-{cnt}"; kf = os.path.join(sd, "range.txt")
     if os.path.exists(kf) and open(kf).read() != key: shutil.rmtree(job, ignore_errors=True)   # المقطع تغيّر ← تتبّع جديد
@@ -102,9 +131,13 @@ for k, sg in enumerate(segs):
         o = dict(b["opts"]); o["start"] = round(b["s"] - a0, 3); o["end"] = round(b["e"] - a0, 3)
         if "times" in o: o["times"] = [round(t, 3) for t in o["times"]]
         eff.append(o)
-    pf = os.path.join(sd, "plan.json"); _th = J("theme.json", {}) or {}; _old = open(pf, encoding="utf-8").read() if os.path.exists(pf) else None; json.dump({"effects": eff, "look": plan.get("look") or ({k: _th[k] for k in ("acc", "acc2", "bg", "ink", "surface") if isinstance(_th.get(k), str) and _th[k].startswith("#")} or "night"), "font": plan.get("font") or _th.get("font"), "hdrGfx": plan.get("hdrGfx", 0.75) if MODE == "hdr" else None}, open(pf, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    if _old is not None and open(pf, encoding="utf-8").read() != _old:          # V1.3: الخطة تغيّرت ← رندر جديد (قبل: يعيد استخدام القديم)
+    pf = os.path.join(sd, "plan.json"); _th = J("theme.json", {}) or {}; json.dump({"effects": eff, "look": plan.get("look") or ({k: _th[k] for k in ("acc", "acc2", "bg", "ink", "surface") if isinstance(_th.get(k), str) and _th[k].startswith("#")} or "night"), "font": plan.get("font") or _th.get("font"), "hdrGfx": plan.get("hdrGfx", 0.75) if MODE == "hdr" else None}, open(pf, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    # V1.3: الرندر المحفوظ (out_*.mp4) مربوط بالخطة اللي انرسم بها (out.plan) — أي تغيير بالخطة أو المحرّك ← رندر جديد
+    _cur = open(pf, encoding="utf-8").read() + "".join(str(os.path.getmtime(p_)) for p_ in sorted(glob.glob(os.path.join(FCM, "remotion", "src", "**", "*.tsx"), recursive=True) + [os.path.join(FCM, "remotion", "render.mjs"), os.path.abspath(__file__)]))
+    _op = os.path.join(sd, "out.plan")
+    if "--still" not in sys.argv and (not os.path.exists(_op) or open(_op, encoding="utf-8").read() != _cur):
         for _o in glob.glob(os.path.join(sd, "out_*.mp4")): os.remove(_o)
+        open(_op, "w", encoding="utf-8").write(_cur)
     if "--still" in sys.argv:
         ts = ",".join(f"{(b['s'] - a0) + (b['e'] - b['s']) * f:.2f}" for b in sg["beats"] for f in (0.35, 0.7))
         sh(["node", os.path.join(FCM, "remotion", "render.mjs"), "--job", job, "--plan", pf, "--still", ts, "--out-dir", os.path.join(sd, "stills")], env=ENV, stdout=subprocess.DEVNULL)
@@ -121,9 +154,14 @@ for k, sg in enumerate(segs):
                 if r_.returncode == 0 and os.path.exists(out): break
             else: sys.exit(f"❌ رندر مقطع {k} قطعة {c0} فشل 3 مرات")
         tmp = os.path.join(sd, "fr"); shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
-        sh(["ffmpeg", "-v", "error", "-i", out, "-vf", "scale=1080:1920:flags=lanczos,format=rgb24", "-frames:v", str(c1 - c0), "-q:v", "2", os.path.join(tmp, "%05d.jpg")])
+        sh(["ffmpeg", "-v", "error", "-i", out, "-vf", "scale=1080:1920:flags=lanczos+accurate_rnd+full_chroma_int:in_color_matrix=bt709:in_range=tv,format=rgb24", "-frames:v", str(c1 - c0), "-q:v", "2", os.path.join(tmp, "%05d.jpg")])
         fs_ = sorted(glob.glob(os.path.join(tmp, "*.jpg")))
-        for j, f in enumerate(fs_): shutil.copy(f, os.path.join(sdr, f"{i0 + c0 + j:05d}.jpg")); got.append(f)
+        if c0 == 0: lut_ = _match_lut(fs_, [os.path.join(base_sdr, f"{i0 + j:05d}.jpg") for j in range(len(fs_))], int(max(0, (sg["beats"][0]["s"] - a0) * FPS)) - 1)
+        for j, f in enumerate(fs_):
+            dst_ = os.path.join(sdr, f"{i0 + c0 + j:05d}.jpg")
+            if lut_ is None: shutil.copy(f, dst_)
+            else: A_ = np.asarray(Image.open(f).convert("RGB")); Image.fromarray(np.stack([lut_[q_][A_[..., q_]] for q_ in range(3)], axis=2)).save(dst_, quality=95)
+            got.append(f)
     print(f"  ✅ مقطع {k}: {len(got)} فريم رجعت مكانها", flush=True)
 if "--still" in sys.argv: sys.exit()
 
