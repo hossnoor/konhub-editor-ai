@@ -273,7 +273,8 @@ function caption(t){
     X.globalAlpha*=ba; X.textAlign='center'; X.textBaseline='middle';
     if(BG_){ const ph=BF*1.5, pw=tw+BF*0.9; X.fillStyle=CAPBG; rr(540-pw/2,cy-ph/2,pw,ph,BF*0.32); X.fill(); X.fillStyle=CAPINK; X.fillText(txt,540,cy+BF*0.06); }
     else if(CAPGLOW){ /* V1.3 — brand بلا خلفية «ناعم»: theme.json ← capFine {weight,size,line,width,shadow,shadowBlur,lift} — حد أسود دقيق + ظل ناعم للقراءة */
-      const G=CAPGLOW, fs=G.size||BF, ty=Math.min(cy,1400)+BF*0.06-(G.lift||0); X.font=(G.weight||500)+' '+fs+'px '+FONT; X.lineJoin='round'; X.miterLimit=2; X.shadowOffsetY=0;
+      const G=CAPGLOW, BG2=c.big||1, fs=(G.size||BF)*BG2, ty=Math.min(cy,1400)+BF*0.06-(G.lift||0)-(BG2>1?fs*0.18:0); X.font=(G.weight||500)+' '+fs+'px '+FONT;
+      if(BG2>1){ /* جملة تأكيد (fixes.json ← big): تدخل بنبضة — أكبر شوي ثم تثبت — وتنتهي بلا اهتزاز */ const kk=cl((t-ls)/0.22,0,1), sc=1+0.22*(1-ease(kk)); X.translate(540,ty); X.scale(sc,sc); X.translate(-540,-ty); } X.lineJoin='round'; X.miterLimit=2; X.shadowOffsetY=0;
       if(G.shadow){ X.shadowColor='rgba(0,0,0,'+G.shadow+')'; X.shadowBlur=G.shadowBlur||8; X.fillStyle=WHITE; X.fillText(txt,540,ty); X.shadowColor='transparent'; X.shadowBlur=0; }
       X.strokeStyle='rgba(0,0,0,'+G.line+')'; X.lineWidth=G.width; X.strokeText(txt,540,ty);
       X.fillStyle=WHITE; X.fillText(txt,540,ty); }

@@ -6,8 +6,9 @@ import { useFitSize } from '../lib/assets';
 import { CardRing } from './CardRing';
 import { GlassBehind, GlassFront } from './GlassWidgets';
 import { GLASS_GRAPH, GUIDE } from './guide';
-import { GLOW_CHEVRONS, LEVEL_LINES, STEP_CLIMB } from './StudioGlass';
+import { GLASS_CHART, GLASS_EQUATION, GLASS_LOOP, GLASS_NETWORK, GLASS_WORKFLOW, GLOW_CHEVRONS, LEVEL_LINES, STEP_CLIMB } from './StudioGlass';
 import { MODEL_PROP } from './Prop3D';
+import { STUDIO_LIGHT } from './StudioLight';
 import { BOTTOM_FADE, KINETIC_CAPTION, NAME_TAG, SILHOUETTE_INTRO, WINDOW_CARDS } from './reels';
 import { K, a as ka, mix } from '../lib/look';
 
@@ -145,6 +146,7 @@ const Vignette: React.FC<{ k: number; amt?: number }> = ({ k, amt = 0.55 }) => (
 // ---------- the registry ----------
 // One library, every effect equal; the order here is only the order `fcm list` prints.
 export const EFFECTS: Record<string, FxDef> = {
+  ...STUDIO_LIGHT,
   ...GUIDE,
   'glass-graph': GLASS_GRAPH,
   'locked-on': {
@@ -200,13 +202,18 @@ export const EFFECTS: Record<string, FxDef> = {
   },
   'glass-widgets': {
     desc: 'Frosted glass widgets around your head: a counting stat, a climbing graph, a follow card, an Edited by Claude pill',
-    options: 'text (197K), label, delta, graph, hours, name, handle, pill, tone (dark | light), place (top | chest), front (on | off)',
+    options: 'text (197K), label, delta, graph, hours, name, handle, pill, tone (dark | light)',
     Behind: GlassBehind,
     Front: GlassFront,
   },
   'step-climb': STEP_CLIMB,
   'glow-chevrons': GLOW_CHEVRONS,
   'level-lines': LEVEL_LINES,
+  'glass-loop': GLASS_LOOP,
+  'glass-equation': GLASS_EQUATION,
+  'glass-network': GLASS_NETWORK,
+  'glass-chart': GLASS_CHART,
+  'glass-workflow': GLASS_WORKFLOW,
   'kinetic-caption': KINETIC_CAPTION,
   'window-cards': WINDOW_CARDS,
   'name-tag': NAME_TAG,
@@ -225,7 +232,6 @@ export const ALIASES: Record<string, string> = {
   locked: 'locked-on', lock: 'locked-on', 'lock-on': 'locked-on', punch: 'lean-in', 'punch-in': 'lean-in', push: 'slow-push', 'push-in': 'slow-push',
   spot: 'spotlight', lights: 'spotlight', backdrop: 'backdrop-word', word: 'backdrop-word', carousel: 'carousel-spin', spin: 'carousel-spin',
   glass: 'glass-widgets', widgets: 'glass-widgets', moody: 'grade',
-  stairs: 'step-climb', steps: 'step-climb', chevrons: 'glow-chevrons', levels: 'level-lines', 'here-there': 'level-lines',
   caption: 'kinetic-caption', captions: 'kinetic-caption', kinetic: 'kinetic-caption', windows: 'window-cards', window: 'window-cards', 'retro-windows': 'window-cards',
   nametag: 'name-tag', 'lower-third': 'name-tag', lowerthird: 'name-tag', silhouette: 'silhouette-intro', 'bottom-gradient': 'bottom-fade', fade: 'bottom-fade',
   shoulder: 'over-the-shoulder', ots: 'over-the-shoulder', overtheshoulder: 'over-the-shoulder', graph: 'glass-graph', glassgraph: 'glass-graph', kallaway: 'kallaway-split', 'kallaway-chart': 'kallaway-split', 'split-chart': 'kallaway-split', 'bar-chart': 'kallaway-split', chart: 'kallaway-split',

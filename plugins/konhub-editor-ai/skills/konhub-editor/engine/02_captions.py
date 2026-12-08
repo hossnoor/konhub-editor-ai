@@ -22,7 +22,8 @@ keep=json.load(open(os.path.join(W,"cut.json")))["keep"]
 tr=json.load(open(os.path.join(W,"a.json")))
 fx=json.load(open(os.path.join(W,"fixes.json")))
 FIX, HOT = fx["fix"], set(fx.get("hot",[]))
-FXMAP = fx.get("fx", {})   # 🎬 حركات الكلمة العربية (v3.1): {"خلاص":"drop","متصلة":"type",…} — drop · shake · crack · type · pulse · stretch · slam
+FXMAP = fx.get("fx", {})
+BIG = {str(k): v for k, v in fx.get("big", {}).items()}   # 📣 v1.4: جمل التأكيد/الصوت العالي ← {"رقم الجملة": تكبير} الكارت يكبر ويدخل بنبضة (capFine)   # 🎬 حركات الكلمة العربية (v3.1): {"خلاص":"drop","متصلة":"type",…} — drop · shake · crack · type · pulse · stretch · slam
 
 def seg_of(t):
     best,bd=0,1e9
@@ -67,7 +68,9 @@ for i,seg in enumerate(tr["segments"]):
     a,b=keep[si]; lo,hi=(off[si],off[si]+(b-a)) if pin else (0.0,acc)
     cs=max(o[0]["s"]-0.10, lo)
     ce=min(max(x["e"] for x in o)+0.28, hi)
-    cards.append({"s":round(cs,3),"e":round(ce,3),"w":o})
+    cd={"s":round(cs,3),"e":round(ce,3),"w":o}
+    if str(i) in BIG: cd["big"]=BIG[str(i)]
+    cards.append(cd)
 cards.sort(key=lambda c:c["s"])
 for i in range(len(cards)-1):
     if cards[i]["e"]>cards[i+1]["s"]: cards[i]["e"]=round(cards[i+1]["s"]-0.02,3)

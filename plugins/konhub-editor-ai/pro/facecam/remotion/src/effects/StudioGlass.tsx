@@ -171,3 +171,239 @@ export const LEVEL_LINES: FxDef = {
   Behind: LevelsBehind,
   Front: LevelsFront,
 };
+
+// ---------- shared: a glass chip (translucent, white hairline, warm glow) ----------
+const Chip: React.FC<{ c: FxCtx; x: number; y: number; k: number; text: string; size?: number; col?: string }> = ({ c, x, y, k, text, size = 40, col }) => {
+  const g = col || glowCol(c);
+  return (
+    <div style={{ position: 'absolute', left: x, top: y, transform: `translate(-50%,-50%) translateY(${(1 - k) * sy(c, 22)}px) scale(${0.86 + 0.14 * k})`,
+      opacity: clamp(k * 1.4), filter: `blur(${(1 - k) * 8}px)`, direction: 'rtl', whiteSpace: 'nowrap',
+      padding: `${sy(c, 12)}px ${sx(c, 30)}px`, borderRadius: sx(c, 999),
+      background: `linear-gradient(160deg, ${ka('#ffffff', 0.30)}, ${ka('#ffffff', 0.08)} 60%, ${ka(g, 0.16)})`,
+      backdropFilter: 'blur(16px) saturate(150%)', WebkitBackdropFilter: 'blur(16px) saturate(150%)',
+      border: `1.5px solid ${ka('#ffffff', 0.7)}`,
+      boxShadow: `0 0 ${sx(c, 26)}px ${ka(g, 0.55)}, inset 0 1px 0 ${ka('#ffffff', 0.6)}, 0 ${sy(c, 6)}px ${sy(c, 18)}px rgba(0,0,0,0.28)`,
+      fontFamily: FONT.ui, fontWeight: 700, fontSize: sx(c, size), color: '#fff', textShadow: `0 0 ${sx(c, 10)}px ${ka(g, 0.9)}` }}>{text}</div>
+  );
+};
+
+// ---------- glass-loop: a glowing ring circles behind your head (the routine that repeats); chips name each cycle on your chest; optional AI hand-off ----------
+// the ring follows your face (it circles your head), and never rises above the top safe line (y 300)
+const loopGeo = (c: FxCtx) => {
+  const cx = opt(c, 'x', -1) >= 0 ? sx(c, opt(c, 'x', 540)) : clamp(c.face.x, sx(c, 420), sx(c, 660));
+  const cy = opt(c, 'y', -1) >= 0 ? sy(c, opt(c, 'y', 700)) : c.face.y - sy(c, 50);
+  const R = Math.min(sx(c, opt(c, 'r', 380)), cy - sy(c, 310), cx - sx(c, 70), c.W - sx(c, 70) - cx);
+  return { cx, cy, R, ai: opt(c, 'ai', -1) };
+};
+const aiK = (c: FxCtx) => { const ai = opt(c, 'ai', -1); return ai >= 0 ? k01(c, ai, 0.8, 'power3.inOut') : 0; };
+const LoopBehind: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const { cx, cy, R } = loopGeo(c); const T = ats(c, [0.1]); const o = outK(c); const kai = aiK(c);
+  const col = kai > 0 ? mix(glowCol(c), str(c, 'aiColor', '#7fc4ff'), kai) : glowCol(c);
+  const kin = k01(c, Math.max(0, T[0] - 0.15), 0.7);
+  // one lap per spoken cycle: the light runs faster each time, and much faster once AI takes over
+  const ang = -90 + 360 * (c.t * (0.55 + 1.6 * kai)) ;
+  const arcLen = 0.78 * kin;
+  const pt = (a: number, r = R) => [cx + r * Math.cos((a * Math.PI) / 180), cy + r * Math.sin((a * Math.PI) / 180)];
+  const [hx, hy] = pt(ang);
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 10}px)` }}>
+      <svg style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }} width={c.W} height={c.H}>
+        <circle cx={cx} cy={cy} r={R} fill="none" stroke={ka('#ffffff', 0.22 * kin)} strokeWidth={sx(c, 2)} />
+        <circle cx={cx} cy={cy} r={R + sx(c, 26)} fill="none" stroke={ka('#ffffff', 0.10 * kin)} strokeWidth={sx(c, 1.5)} strokeDasharray={`${sx(c, 4)} ${sx(c, 14)}`} />
+        <g style={{ filter: glowFilter(col, 1.1) }} transform={`rotate(${ang - 360 * arcLen} ${cx} ${cy})`}>
+          <circle cx={cx} cy={cy} r={R} fill="none" stroke={mix('#ffffff', col, 0.2)} strokeWidth={sx(c, 7)} strokeLinecap="round"
+            pathLength={1} strokeDasharray={`${arcLen} 1`} transform={`rotate(0 ${cx} ${cy})`} />
+        </g>
+        {kin > 0.2 && <circle cx={hx} cy={hy} r={sx(c, 11)} fill="#fff" style={{ filter: glowFilter(col, 1.4) }} opacity={clamp((kin - 0.2) * 2)} />}
+      </svg>
+    </div>
+  );
+};
+const LoopFront: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const labels = list(c, 'labels', []); const T = ats(c, [0.1]); const o = outK(c); const kai = aiK(c);
+  const y = sy(c, opt(c, 'labelY', 1230)); const n = labels.length; const gap = sx(c, opt(c, 'gap', 290));
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 10}px)` }}>
+      {labels.map((tx, i) => { const k = k01(c, T[i] ?? T[T.length - 1], 0.5) * (1 - kai);
+        // RTL reading: first chip on the right
+        const x = sx(c, 540) + ((n - 1) / 2 - i) * gap; return k > 0 ? <Chip key={i} c={c} x={x} y={y} k={k} text={tx} size={opt(c, 'labelSize', 50)} /> : null; })}
+      {kai > 0 && (() => { const s = sx(c, 64) * (0.5 + 0.5 * kai), x = sx(c, 540), yy = y - sy(c, 10); const ac = str(c, 'aiColor', '#7fc4ff');
+        const P = `M${s},0 C${s * 1.1},${s * 0.9} ${s * 1.1},${s * 0.9} ${s * 2},${s} C${s * 1.1},${s * 1.1} ${s * 1.1},${s * 1.1} ${s},${s * 2} C${s * 0.9},${s * 1.1} ${s * 0.9},${s * 1.1} 0,${s} C${s * 0.9},${s * 0.9} ${s * 0.9},${s * 0.9} ${s},0 Z`;
+        const lab = str(c, 'aiLabel', ''); const kl = k01(c, opt(c, 'ai', 0) + 0.35, 0.5);
+        return (<>
+          <svg style={{ position: 'absolute', left: x - s - (lab ? sx(c, 70) : 0), top: yy - s, overflow: 'visible', opacity: clamp(kai * 1.3), filter: glowFilter(ac, 1.3), transform: `rotate(${(1 - kai) * -60}deg)` }} width={s * 2} height={s * 2}>
+            <path d={P} fill={ka('#ffffff', 0.95)} />
+            <path d={P} transform={`translate(${s * 1.55},${-s * 0.25}) scale(0.32)`} fill={ka('#ffffff', 0.9)} />
+          </svg>
+          {lab && <div style={{ position: 'absolute', left: x + sx(c, 20), top: yy - sx(c, 40), fontFamily: FONT.ui, fontWeight: 800, fontSize: sx(c, 70), color: '#fff',
+            opacity: clamp(kl * 1.4), filter: `${glowFilter(ac, 1)} blur(${(1 - kl) * 8}px)`, lineHeight: 1 }}>{lab}</div>}
+        </>); })()}
+    </div>
+  );
+};
+export const GLASS_LOOP: FxDef = {
+  desc: 'The routine that repeats: a glowing ring circles behind your head with a light running laps; glass chips name each cycle on your chest (كل يوم · كل أسبوع · كل شهر); optional AI hand-off — the loop turns blue, speeds up, and an AI sparkle takes over',
+  options: 'at (seconds per chip, |), labels (|), x, y, r (ring, 1080×1920 units), labelY, gap, ai (second), aiLabel, aiColor, color',
+  Behind: LoopBehind,
+  Front: LoopFront,
+};
+
+// ---------- glass-equation: an equation in glowing glass type on your chest, one token per spoken word ----------
+const EquationFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const toks = list(c, 'tokens', ['1', '+', '1', '=', '2']); const T = ats(c, toks.map((_, i) => 0.1 + i * 0.4)); const col = glowCol(c); const o = outK(c);
+  const fs = sx(c, opt(c, 'size', 165)), gap = fs * 0.66, x0 = sx(c, opt(c, 'x', 540)), y = sy(c, opt(c, 'y', 1190));
+  const last = toks.length - 1;
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 10}px)`, direction: 'ltr' }}>
+      {toks.map((tk, i) => {
+        const k = k01(c, T[i] ?? T[T.length - 1], 0.5); if (k <= 0) return null; const hero = i === last; const x = x0 + (i - last / 2) * gap;
+        return (
+          <div key={i} style={{ position: 'absolute', left: x - fs, top: y - fs * 0.55 + (1 - k) * sy(c, 26), width: fs * 2, textAlign: 'center',
+            fontFamily: FONT.ui, fontWeight: 800, fontSize: hero ? fs * 1.2 : fs, lineHeight: 1.1, opacity: clamp(k * 1.5),
+            color: hero ? '#fff' : ka('#ffffff', 0.16), WebkitTextStroke: hero ? undefined : `${sx(c, 2.6)}px ${ka('#ffffff', 0.95)}`,
+            filter: `${glowFilter(col, hero ? 1.4 : 0.8)} blur(${(1 - k) * 8}px)`, transform: `scale(${0.85 + 0.15 * k})` }}>{tk}</div>
+        );
+      })}
+    </div>
+  );
+};
+export const GLASS_EQUATION: FxDef = {
+  desc: 'An equation written in glowing glass type on your chest, one token per spoken word (e.g. 1 + 1 = 2); the result lands solid and bright',
+  options: 'tokens (|-separated), at (seconds per token, |), x, y, size (1080×1920 units), color',
+  Front: EquationFx,
+};
+
+// ---------- glass-network: you are the hub — glowing lines run out from behind your head to glass team nodes beside you ----------
+const NetworkFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const T = ats(c, [0.1, 0.5, 0.9, 1.3]); const col = glowCol(c); const o = outK(c);
+  const cx = opt(c, 'x', -1) >= 0 ? sx(c, opt(c, 'x', 540)) : c.face.x, cy = opt(c, 'y', -1) >= 0 ? sy(c, opt(c, 'y', 620)) : c.face.y - sy(c, 120);
+  const P = (list(c, 'nodes', ['905,470', '175,470', '935,770', '145,770']) as string[]).map((s) => s.split(',').map(Number)).map(([x, y]) => [sx(c, x), sy(c, y)]);
+  const glow = opt(c, 'glow', -1); const kg = glow >= 0 ? k01(c, glow, 0.5) : 0;
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 10}px)` }}>
+      <svg style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible', filter: glowFilter(col, 0.9 + 0.5 * kg) }} width={c.W} height={c.H}>
+        {P.map(([x, y], i) => { const k = k01(c, T[i] ?? T[T.length - 1], 0.55);
+          return <path key={i} d={`M${cx},${cy} Q${(cx + x) / 2},${Math.min(cy, y) - sy(c, 60)} ${x},${y}`} fill="none" stroke={light(c)} strokeWidth={sx(c, 5 + 2 * kg)} strokeLinecap="round"
+            pathLength={1} strokeDasharray={1} strokeDashoffset={1 - k} />; })}
+      </svg>
+      {P.map(([x, y], i) => { const k = k01(c, (T[i] ?? T[T.length - 1]) + 0.35, 0.45); if (k <= 0) return null; const r = sx(c, opt(c, 'node', 60));
+        return (
+          <div key={i} style={{ position: 'absolute', left: x - r, top: y - r, width: r * 2, height: r * 2, borderRadius: '50%', opacity: clamp(k * 1.5), transform: `scale(${0.5 + 0.5 * k + 0.08 * kg})`,
+            background: `radial-gradient(circle at 35% 30%, ${ka('#ffffff', 0.42)}, ${ka(col, 0.16 + 0.2 * kg)} 78%)`, backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
+            border: `1.5px solid ${ka('#ffffff', 0.8)}`, boxShadow: `0 0 ${sx(c, 24 + 20 * kg)}px ${ka(col, 0.6)}, 0 ${sx(c, 4)}px ${sx(c, 12)}px rgba(0,0,0,0.3)` }}>
+            <svg width={r * 2} height={r * 2} style={{ position: 'absolute', left: 0, top: 0, filter: glowFilter(col, 0.5) }}>
+              <circle cx={r} cy={r * 0.78} r={r * 0.24} fill="#fff" />
+              <path d={`M${r * 0.48},${r * 1.5} Q${r},${r * 0.9} ${r * 1.52},${r * 1.5}`} fill="none" stroke="#fff" strokeWidth={r * 0.17} strokeLinecap="round" />
+            </svg>
+          </div>
+        ); })}
+    </div>
+  );
+};
+export const GLASS_NETWORK: FxDef = {
+  desc: 'You are the hub: glowing lines run out from behind your head to glass team nodes (person icons) in the background beside you — delegation, building a team',
+  options: 'at (seconds per node, |), nodes (x,y|x,y… 1080×1920 units), x, y (hub, hidden behind the head), glow (second: the whole team lights up), color',
+  Behind: NetworkFx,
+};
+
+// ---------- glass-chart: a glowing growth line climbs behind you — starts low on one side, passes behind your head, comes out high on the other ----------
+const CHART_PTS = [[0, 0.04], [0.12, 0.16], [0.21, 0.1], [0.33, 0.3], [0.44, 0.24], [0.56, 0.47], [0.67, 0.41], [0.79, 0.68], [0.9, 0.63], [1, 1]];
+const ChartFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const T = ats(c, [0.1, 2.6]); const col = glowCol(c); const o = outK(c);
+  const x0 = sx(c, opt(c, 'x0', 80)), x1 = sx(c, opt(c, 'x1', 1000)), y0 = sy(c, opt(c, 'y0', 950)), y1 = sy(c, opt(c, 'y1', 330));
+  const rtl = opt(c, 'rtl', 0) > 0;   // rtl:1 → climbs from right to left
+  const P = CHART_PTS.map(([u, v]) => [rtl ? x1 - u * (x1 - x0) : x0 + u * (x1 - x0), y0 - v * (y0 - y1)]);
+  const k = k01(c, T[0], Math.max(0.3, T[1] - T[0]), 'power2.inOut'); const kg = k01(c, T[0] - 0.3, 0.5);
+  const d = P.map(([x, y], i) => `${i ? 'L' : 'M'}${x},${y}`).join(' ');
+  // where the bright head of the line is now
+  const seg = (P.length - 1) * k, i0 = Math.min(P.length - 2, Math.floor(seg)), f = seg - i0;
+  const hx = P[i0][0] + (P[i0 + 1][0] - P[i0][0]) * f, hy = P[i0][1] + (P[i0 + 1][1] - P[i0][1]) * f;
+  const kPeak = k01(c, T[1], 0.4);
+  const gid = `cg${Math.round(x0)}`;
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 10}px)` }}>
+      <svg style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }} width={c.W} height={c.H}>
+        <defs>
+          <linearGradient id={gid} gradientUnits="userSpaceOnUse" x1={0} y1={y1} x2={0} y2={y0}>
+            <stop offset="0" stopColor={col} stopOpacity={0.32} /><stop offset="1" stopColor={col} stopOpacity={0} />
+          </linearGradient>
+          <clipPath id={gid + 'c'}><rect x={Math.min(x0, x1) - 20} y={0} width={rtl ? x1 - hx + 20 : hx - x0 + 20} height={c.H} transform={rtl ? `translate(${hx - x0},0)` : undefined} /></clipPath>
+        </defs>
+        {[0.25, 0.5, 0.75, 1].map((v) => (
+          <line key={v} x1={x0} x2={x1} y1={y0 - v * (y0 - y1)} y2={y0 - v * (y0 - y1)} stroke={ka('#ffffff', 0.13 * kg)} strokeWidth={sx(c, 1.5)} strokeDasharray={`${sx(c, 3)} ${sx(c, 12)}`} />
+        ))}
+        <path d={`${d} L${P[P.length - 1][0]},${y0} L${P[0][0]},${y0} Z`} fill={`url(#${gid})`} clipPath={`url(#${gid}c)`} />
+        <path d={d} fill="none" stroke={light(c)} strokeWidth={sx(c, 7)} strokeLinejoin="round" strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - k}
+          style={{ filter: glowFilter(col, 1.2) }} />
+        {k > 0.02 && <circle cx={hx} cy={hy} r={sx(c, 12 + 8 * kPeak)} fill="#fff" style={{ filter: glowFilter(col, 1.6) }} />}
+        {kPeak > 0 && (() => { const [px, py] = P[P.length - 1], a = sx(c, 34);
+          return <path d={`M${px - a * 0.8},${py - a * 0.2} L${px},${py - a * 1.1} L${px + a * 0.8},${py - a * 0.2}`} transform={`translate(0,${(1 - kPeak) * sy(c, 20)})`}
+            fill="none" stroke="#fff" strokeWidth={sx(c, 6)} strokeLinecap="round" strokeLinejoin="round" opacity={kPeak} style={{ filter: glowFilter(col, 1.3) }} />; })()}
+      </svg>
+    </div>
+  );
+};
+export const GLASS_CHART: FxDef = {
+  desc: 'Growth: a glowing line chart climbs behind you — starts low on one side, passes behind your head and comes out high on the other, with a glowing tip and an arrow at the peak',
+  options: 'at (start | peak, seconds), x0, x1, y0, y1 (1080×1920 units), rtl (1 = climbs right→left), color',
+  Behind: ChartFx,
+};
+
+// ---------- glass-workflow: an automation flow (n8n-style) arcs around your head — a task runs node to node, each node lights up and ticks ----------
+const WF_ICONS: Record<string, (s: number) => React.ReactNode> = {
+  bolt: (s) => <path d={`M${s * 0.56},${s * 0.12} L${s * 0.28},${s * 0.56} L${s * 0.48},${s * 0.56} L${s * 0.42},${s * 0.88} L${s * 0.72},${s * 0.42} L${s * 0.52},${s * 0.42} Z`} fill="#fff" />,
+  mail: (s) => <g fill="none" stroke="#fff" strokeWidth={s * 0.07} strokeLinejoin="round"><rect x={s * 0.2} y={s * 0.3} width={s * 0.6} height={s * 0.42} rx={s * 0.06} /><path d={`M${s * 0.2},${s * 0.33} L${s * 0.5},${s * 0.55} L${s * 0.8},${s * 0.33}`} /></g>,
+  gear: (s) => <g fill="none" stroke="#fff" strokeWidth={s * 0.07}><circle cx={s / 2} cy={s / 2} r={s * 0.13} />{Array.from({ length: 8 }, (_, i) => { const a = (i * Math.PI) / 4; return <line key={i} x1={s / 2 + Math.cos(a) * s * 0.2} y1={s / 2 + Math.sin(a) * s * 0.2} x2={s / 2 + Math.cos(a) * s * 0.3} y2={s / 2 + Math.sin(a) * s * 0.3} strokeLinecap="round" />; })}</g>,
+  ai: (s) => <path d={`M${s * 0.5},${s * 0.18} C${s * 0.54},${s * 0.46} ${s * 0.54},${s * 0.46} ${s * 0.82},${s * 0.5} C${s * 0.54},${s * 0.54} ${s * 0.54},${s * 0.54} ${s * 0.5},${s * 0.82} C${s * 0.46},${s * 0.54} ${s * 0.46},${s * 0.54} ${s * 0.18},${s * 0.5} C${s * 0.46},${s * 0.46} ${s * 0.46},${s * 0.46} ${s * 0.5},${s * 0.18} Z`} fill="#fff" />,
+  check: (s) => <path d={`M${s * 0.27},${s * 0.52} L${s * 0.44},${s * 0.68} L${s * 0.74},${s * 0.34}`} fill="none" stroke="#fff" strokeWidth={s * 0.09} strokeLinecap="round" strokeLinejoin="round" />,
+  doc: (s) => <g fill="none" stroke="#fff" strokeWidth={s * 0.07} strokeLinejoin="round"><path d={`M${s * 0.3},${s * 0.18} L${s * 0.58},${s * 0.18} L${s * 0.72},${s * 0.32} L${s * 0.72},${s * 0.82} L${s * 0.3},${s * 0.82} Z`} /><line x1={s * 0.38} x2={s * 0.64} y1={s * 0.5} y2={s * 0.5} /><line x1={s * 0.38} x2={s * 0.6} y1={s * 0.64} y2={s * 0.64} /></g>,
+};
+const WorkflowFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const T = ats(c, [0.1, 0.5]); const col = glowCol(c); const o = outK(c); const ok = str(c, 'okColor', '#5fe3a1');
+  const icons = list(c, 'icons', ['bolt', 'mail', 'gear', 'ai', 'check']); const n = icons.length;
+  const cx = clamp(c.face.x, sx(c, 440), sx(c, 640)), cy = c.face.y - sy(c, 20);
+  const R = Math.min(sx(c, opt(c, 'r', 430)), cy - sy(c, 345));
+  const A = n === 1 ? [270] : icons.map((_, i) => 200 + (140 * i) / (n - 1));
+  const N = A.map((a) => [cx + R * Math.cos((a * Math.PI) / 180) * 1.02, cy + R * Math.sin((a * Math.PI) / 180)]);
+  const t0 = T[0], step = Math.max(0.12, T[1] - T[0]);   // node i lights at t0 + i·step
+  const kin = k01(c, t0 - 0.25, 0.4);
+  const runK = clamp((c.t - t0) / (step * (n - 1)));       // 0→1 the task travels the whole flow
+  const s = sx(c, opt(c, 'node', 84));
+  const link = (i: number) => { const [ax, ay] = N[i], [bx, by] = N[i + 1]; const mx = (ax + bx) / 2, my = (ay + by) / 2 - sy(c, 30); return { d: `M${ax},${ay} Q${mx},${my} ${bx},${by}`, ax, ay, bx, by, mx, my }; };
+  const seg = runK * (n - 1), si = Math.min(n - 2, Math.floor(seg)), sf = seg - si;
+  const L = n > 1 ? link(si) : null;
+  const tok = L ? [(1 - sf) ** 2 * L.ax + 2 * (1 - sf) * sf * L.mx + sf ** 2 * L.bx, (1 - sf) ** 2 * L.ay + 2 * (1 - sf) * sf * L.my + sf ** 2 * L.by] : N[0];
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o * clamp(kin * 1.3), filter: `blur(${(1 - Math.min(o, kin)) * 10}px)` }}>
+      <svg style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }} width={c.W} height={c.H}>
+        {N.slice(0, -1).map((_, i) => { const l = link(i); const lit = clamp((c.t - (t0 + i * step)) / step);
+          return (<g key={i}>
+            <path d={l.d} fill="none" stroke={ka('#ffffff', 0.35)} strokeWidth={sx(c, 3)} strokeDasharray={`${sx(c, 6)} ${sx(c, 8)}`} />
+            <path d={l.d} fill="none" stroke={light(c)} strokeWidth={sx(c, 5)} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - lit} style={{ filter: glowFilter(col, 1) }} />
+          </g>); })}
+        {runK > 0 && runK < 1 && <circle cx={tok[0]} cy={tok[1]} r={sx(c, 13)} fill="#fff" style={{ filter: glowFilter(col, 1.7) }} />}
+      </svg>
+      {N.map(([x, y], i) => { const lit = k01(c, t0 + i * step, 0.2); const ic = WF_ICONS[icons[i]] || WF_ICONS.gear;
+        return (
+          <div key={i} style={{ position: 'absolute', left: x - s / 2, top: y - s / 2, width: s, height: s, borderRadius: s * 0.26,
+            transform: `scale(${0.9 + 0.1 * kin + 0.1 * Math.sin(Math.PI * clamp((c.t - t0 - i * step) / 0.3))})`,
+            background: `linear-gradient(155deg, ${ka('#ffffff', 0.34)}, ${ka('#ffffff', 0.08)} 60%, ${ka(lit > 0 ? ok : col, 0.12 + 0.18 * lit)})`,
+            backdropFilter: 'blur(14px) saturate(150%)', WebkitBackdropFilter: 'blur(14px) saturate(150%)',
+            border: `1.5px solid ${ka(lit > 0.5 ? mix('#ffffff', ok, 0.4) : '#ffffff', 0.75)}`,
+            boxShadow: `0 0 ${sx(c, 14 + 26 * lit)}px ${ka(lit > 0 ? ok : col, 0.35 + 0.35 * lit)}, inset 0 1px 0 ${ka('#ffffff', 0.6)}, 0 ${sy(c, 5)}px ${sy(c, 16)}px rgba(0,0,0,0.3)` }}>
+            <svg width={s} height={s} style={{ position: 'absolute', left: 0, top: 0, filter: glowFilter(col, 0.4) }}>{ic(s)}</svg>
+            {lit > 0 && (
+              <div style={{ position: 'absolute', right: -s * 0.16, top: -s * 0.16, width: s * 0.36, height: s * 0.36, borderRadius: '50%', background: ok, opacity: lit,
+                transform: `scale(${0.5 + 0.5 * lit})`, boxShadow: `0 0 ${sx(c, 12)}px ${ka(ok, 0.9)}` }}>
+                <svg width={s * 0.36} height={s * 0.36}>{WF_ICONS.check(s * 0.36)}</svg>
+              </div>)}
+          </div>
+        ); })}
+    </div>
+  );
+};
+export const GLASS_WORKFLOW: FxDef = {
+  desc: 'Automation (n8n-style): a flow of glass nodes arcs around your head, a glowing task runs node to node and each node lights up with a green tick — fast and short',
+  options: 'at (first node | second node — the step), icons (bolt|mail|gear|ai|check|doc), r, node (1080×1920 units), okColor, color',
+  Behind: WorkflowFx,
+};
