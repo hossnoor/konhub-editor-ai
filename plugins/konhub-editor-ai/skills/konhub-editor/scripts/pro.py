@@ -9,7 +9,7 @@ pro.json (بمجلد الشغل):
      {"fx": "lean-in", "on": "شح", "pre": 0.08, "dur": 1.2}
   ]}
   on = الكلمة اللي يبدأ عليها (من الكابشن بعد القص) · after = ابحث بعد هالثانية · pre = يبدأ قبل الكلمة بكم · dur = المدة
-  باقي المفاتيح = خيارات المؤثر نفسه (← pro/facecam/SKILL.md · `fcm.py list`). "times": "auto" = بدايات كلمات النافذة.
+  باقي المفاتيح = خيارات المؤثر نفسه (← pro/facecam/SKILL.md · `fcm.py list`). "times": "auto" = بدايات كلمات النافذة. ⏱ V1.4.1: أي قيمة «@كلمة» (أو «@كلمة+0.1») = بداية صوت الكلمة بالضبط — "at": "@كل|@كل|@كل" · "ai": "@AI". اربط كل لحظة داخل المؤثر بكلمتها، مو بثواني تقديرية.
 الناتج: <work>/<name> Pro.mp4 — فيديو HDR: HDR بألوانه الأصلية بالضبط + بيانات الآيفون (المؤثرات تنرسم على الإشارة نفسها). --sdr للتحويل.
 نوافذ موشن Hoss (كرت/شاشة كاملة/راس برّا…) تبقى مع Pro لو pro.json ← "keepMotion": true — امزجهم بالإخراج."""
 import numpy as np
@@ -45,6 +45,21 @@ for b in plan["beats"]:
     s = round(x["s"] - b.get("pre", 0.07), 3)   # V5.5: الافتراضي يسبق الكلمة بفريمين
     e = round(s + b.get("dur", 2.5), 3)
     opts = {k: v for k, v in b.items() if k not in ("on", "after", "nth", "pre", "dur", "hideCaption")}
+    # V1.4.1 — التوقيت بالكلمة مو بالثواني: أي قيمة فيها «@كلمة» (أو «@كلمة+0.1») تصير بداية صوت هالكلمة بالضبط (نسبة لبداية المؤثر).
+    #   "at": "@كل|@كل|@كل" ← كل وحدة أول ظهور بعد اللي قبلها · "ai": "@AI" ← لحظة ما ينطق الكلمة، مو تقدير بالثواني
+    cur = x["s"] - 0.01
+    def _resolve(v):
+        nonlocal_cur = [cur]
+        def one(tok):
+            tok = tok.strip()
+            if not tok.startswith("@"): return tok
+            m = re.match(r"@(.+?)([+-][0-9.]+)?$", tok); y = word(m.group(1), nonlocal_cur[0]); nonlocal_cur[0] = y["s"] + 0.05
+            return round(y["s"] - s + float(m.group(2) or 0), 3)
+        if isinstance(v, str) and "@" in v:
+            parts = [one(t) for t in v.split("|")]
+            return parts[0] if len(parts) == 1 else "|".join(str(p) for p in parts)
+        return v
+    for k_ in list(opts): opts[k_] = _resolve(opts[k_])
     if opts.get("times") == "auto": opts["times"] = [round(y["s"] - s, 3) for y in WS if s <= y["s"] < e]
     beats.append({"s": s, "e": e, "opts": opts, "hide": b.get("hideCaption", False), "on": b["on"]})
 beats.sort(key=lambda b: b["s"])

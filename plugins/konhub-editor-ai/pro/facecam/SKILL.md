@@ -66,6 +66,8 @@ the job, every entry with `buys` (what the viewer believes after it) and `on` (i
 ]}
 ```
 
+**Word-anchored timing (Konhub `pro.json`, v1.4.1):** never estimate in-effect moments in seconds. Any option value written as `@word` (or `@word+0.1`) resolves to that word's exact onset, relative to the beat start: `"at": "@كل|@كل|@كل"` (each one the next occurrence), `"ai": "@AI"`, `"glow": "@مرة"`. Plain numbers still work for steps (`"at": "@أتمتها|0.57"`). An element or sound that lands before its word is a bug.
+
 ### 5. Pick the lane, model what is missing
 Each beat's lane is the lightest that can carry its idea: HTML/CSS + GSAP for type, cards and UI; Three.js for depth, light and
 material; Blender only for a modelled object. The built-in props (`trophy`, `clock`, `coin`, `phone`, `check`, `x`) ship as GLBs
