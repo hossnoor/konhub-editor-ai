@@ -195,7 +195,7 @@ const loopGeo = (c: FxCtx) => {
   const R = Math.min(sx(c, opt(c, 'r', 380)), cy - sy(c, 310), cx - sx(c, 70), c.W - sx(c, 70) - cx);
   return { cx, cy, R, ai: opt(c, 'ai', -1) };
 };
-const aiK = (c: FxCtx) => { const ai = opt(c, 'ai', -1); return ai >= 0 ? k01(c, ai, 0.8, 'power3.inOut') : 0; };
+const aiK = (c: FxCtx) => { const ai = opt(c, 'ai', -1); return ai >= 0 ? k01(c, ai - 0.05, 0.35, 'power2.out') : 0; };
 const LoopBehind: React.FC<{ c: FxCtx }> = ({ c }) => {
   const { cx, cy, R } = loopGeo(c); const T = ats(c, [0.1]); const o = outK(c); const kai = aiK(c);
   const col = kai > 0 ? mix(glowCol(c), str(c, 'aiColor', '#7fc4ff'), kai) : glowCol(c);
@@ -229,7 +229,7 @@ const LoopFront: React.FC<{ c: FxCtx }> = ({ c }) => {
         const x = sx(c, 540) + ((n - 1) / 2 - i) * gap; return k > 0 ? <Chip key={i} c={c} x={x} y={y} k={k} text={tx} size={opt(c, 'labelSize', 50)} /> : null; })}
       {kai > 0 && (() => { const s = sx(c, 64) * (0.5 + 0.5 * kai), x = sx(c, 540), yy = y - sy(c, 10); const ac = str(c, 'aiColor', '#7fc4ff');
         const P = `M${s},0 C${s * 1.1},${s * 0.9} ${s * 1.1},${s * 0.9} ${s * 2},${s} C${s * 1.1},${s * 1.1} ${s * 1.1},${s * 1.1} ${s},${s * 2} C${s * 0.9},${s * 1.1} ${s * 0.9},${s * 1.1} 0,${s} C${s * 0.9},${s * 0.9} ${s * 0.9},${s * 0.9} ${s},0 Z`;
-        const lab = str(c, 'aiLabel', ''); const kl = k01(c, opt(c, 'ai', 0) + 0.35, 0.5);
+        const lab = str(c, 'aiLabel', ''); const kl = k01(c, opt(c, 'ai', 0) + 0.1, 0.35);
         return (<>
           <svg style={{ position: 'absolute', left: x - s - (lab ? sx(c, 70) : 0), top: yy - s, overflow: 'visible', opacity: clamp(kai * 1.3), filter: glowFilter(ac, 1.3), transform: `rotate(${(1 - kai) * -60}deg)` }} width={s * 2} height={s * 2}>
             <path d={P} fill={ka('#ffffff', 0.95)} />
