@@ -135,7 +135,7 @@ if _auto and REAL:
         if not e: print("⚠️ حدث صوت غير معروف:",ev,"(القائمة: engine/sfx/semantic.json)"); continue
         if e.get("meme"):
             if nm>=mcap: print(f"🔇 تخطّي «{ev}» عند {t0:.2f} — سقف الميمز لهالشدة"); continue
-        if t0-last<RU["minGap"] and ev not in ("list-item","number","typing"): continue
+        if t0-last<RU["minGap"] and ev not in ("list-item","number","typing","check","highlight"): print(f"🔇 تخطّي «{ev}» عند {t0:.2f} — قريب من الصوت اللي قبله (minGap)"); continue   # V1.4.2: النقرات الناعمة المتتابعة (نود ورا نود) مسموحة، والتخطّي ينطبع
         if nn>=cap: print(f"🔇 تخطّي «{ev}» عند {t0:.2f} — سقف الأصوات بالدقيقة"); continue
         g=e.get("gain",0.08)
         if e.get("counter"):
