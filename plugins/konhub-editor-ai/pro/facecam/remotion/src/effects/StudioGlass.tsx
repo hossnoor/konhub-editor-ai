@@ -313,13 +313,19 @@ const ChartFx: React.FC<{ c: FxCtx }> = ({ c }) => {
   const x0 = sx(c, opt(c, 'x0', 80)), x1 = sx(c, opt(c, 'x1', 1000)), y0 = sy(c, opt(c, 'y0', 950)), y1 = sy(c, opt(c, 'y1', 330));
   const rtl = opt(c, 'rtl', 0) > 0;   // rtl:1 → climbs from right to left
   const P = CHART_PTS.map(([u, v]) => [rtl ? x1 - u * (x1 - x0) : x0 + u * (x1 - x0), y0 - v * (y0 - y1)]);
-  const k = k01(c, T[0], Math.max(0.3, T[1] - T[0]), 'power2.inOut'); const kg = k01(c, T[0] - 0.3, 0.5);
+  const F0 = opt(c, 'fastAt', -1) >= 0 ? opt(c, 'fastAt', 0) : T[0];   // slow:1 → the bright (fast) line can start later, on its own word
+  const k = k01(c, F0, Math.max(0.3, T[1] - F0), opt(c, 'fastAt', -1) >= 0 ? 'power3.in' : 'power2.inOut'); const kg = k01(c, T[0] - 0.3, 0.5);
   const d = P.map(([x, y], i) => `${i ? 'L' : 'M'}${x},${y}`).join(' ');
   // where the bright head of the line is now
   const seg = (P.length - 1) * k, i0 = Math.min(P.length - 2, Math.floor(seg)), f = seg - i0;
   const hx = P[i0][0] + (P[i0 + 1][0] - P[i0][0]) * f, hy = P[i0][1] + (P[i0 + 1][1] - P[i0][1]) * f;
   const kPeak = k01(c, T[1], 0.4);
   const gid = `cg${Math.round(x0)}`;
+  // V1.5: slow:1 → a second, flat and dim line (the slow ones) under the fast one; labels: 'slow|fast' at the line ends
+  const slow = opt(c, 'slow', 0) > 0, labs = list(c, 'labels', []);
+  const PS = CHART_PTS.map(([u, v]) => [rtl ? x1 - u * (x1 - x0) : x0 + u * (x1 - x0), y0 - (0.06 + 0.22 * u + 0.03 * Math.sin(u * 9)) * (y0 - y1)]);
+  const ds = PS.map(([x, y], i) => `${i ? 'L' : 'M'}${x},${y}`).join(' ');
+  const kSlow = k01(c, T[0], Math.max(0.3, (opt(c, 'slowEnd', T[1]) - T[0])), 'none');
   return (
     <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 10}px)` }}>
       <svg style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }} width={c.W} height={c.H}>
@@ -335,17 +341,20 @@ const ChartFx: React.FC<{ c: FxCtx }> = ({ c }) => {
         <path d={`${d} L${P[P.length - 1][0]},${y0} L${P[0][0]},${y0} Z`} fill={`url(#${gid})`} clipPath={`url(#${gid}c)`} />
         <path d={d} fill="none" stroke={light(c)} strokeWidth={sx(c, 7)} strokeLinejoin="round" strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - k}
           style={{ filter: glowFilter(col, 1.2) }} />
+        {slow && <path d={ds} fill="none" stroke={ka('#ffffff', 0.55)} strokeWidth={sx(c, 4)} strokeLinejoin="round" strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - kSlow} />}
         {k > 0.02 && <circle cx={hx} cy={hy} r={sx(c, 12 + 8 * kPeak)} fill="#fff" style={{ filter: glowFilter(col, 1.6) }} />}
         {kPeak > 0 && (() => { const [px, py] = P[P.length - 1], a = sx(c, 34);
           return <path d={`M${px - a * 0.8},${py - a * 0.2} L${px},${py - a * 1.1} L${px + a * 0.8},${py - a * 0.2}`} transform={`translate(0,${(1 - kPeak) * sy(c, 20)})`}
             fill="none" stroke="#fff" strokeWidth={sx(c, 6)} strokeLinecap="round" strokeLinejoin="round" opacity={kPeak} style={{ filter: glowFilter(col, 1.3) }} />; })()}
       </svg>
+      {labs[1] && <Label c={c} x={P[P.length - 1][0] + sx(c, 10)} y={P[P.length - 1][1] + sy(c, 40)} k={kPeak} text={labs[1]} size={34} />}
+      {slow && labs[0] && <Label c={c} x={PS[PS.length - 1][0] + sx(c, 10)} y={PS[PS.length - 1][1] + sy(c, 16)} k={k01(c, opt(c, 'slowEnd', T[1]) - 0.2, 0.4)} text={labs[0]} size={30} />}
     </div>
   );
 };
 export const GLASS_CHART: FxDef = {
   desc: 'Growth: a glowing line chart climbs behind you — starts low on one side, passes behind your head and comes out high on the other, with a glowing tip and an arrow at the peak',
-  options: 'at (start | peak, seconds), x0, x1, y0, y1 (1080×1920 units), rtl (1 = climbs right→left), color',
+  options: 'at (start | peak, seconds), x0, x1, y0, y1 (1080×1920 units), rtl (1 = climbs right→left), slow (1 = a second flat dim line: slow vs fast), slowEnd (when the slow line finishes), fastAt (when the bright line starts — it then shoots up), labels (slow|fast — shown at the line ends), color',
   Behind: ChartFx,
 };
 
@@ -406,4 +415,117 @@ export const GLASS_WORKFLOW: FxDef = {
   desc: 'Automation (n8n-style): a flow of glass nodes arcs around your head, a glowing task runs node to node and each node lights up with a green tick — fast and short',
   options: 'at (first node | second node — the step), icons (bolt|mail|gear|ai|check|doc), r, node (1080×1920 units), okColor, color',
   Behind: WorkflowFx,
+};
+
+// ---------- glass-lock: a glowing glass padlock on your chest — its shackle springs open on the word (secrets, unlock, reveal) ----------
+const LockFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const T = ats(c, [0.1, 0.8]); const col = glowCol(c); const o = outK(c);
+  const x = sx(c, opt(c, 'x', 540)), y = sy(c, opt(c, 'y', 1170)), s = sx(c, opt(c, 'size', 150));
+  const kin = k01(c, T[0], 0.45), kop = k01(c, T[1], 0.35, 'back.out(2.2)'), flash = k01(c, T[1], 0.5);
+  const lift = s * 0.32 * kop, rot = -28 * kop;
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o * clamp(kin * 1.4), filter: `blur(${(1 - Math.min(o, kin)) * 10}px)` }}>
+      <svg style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }} width={c.W} height={c.H}>
+        <g transform={`translate(${x},${y + (1 - kin) * sy(c, 30)}) scale(${0.85 + 0.15 * kin})`}>
+          <g transform={`translate(${s * 0.28},${-s * 0.1 - lift}) rotate(${rot}) translate(${-s * 0.28},0)`} style={{ filter: glowFilter(col, 1) }}>
+            <path d={`M${-s * 0.28},${-s * 0.1} L${-s * 0.28},${-s * 0.42} A${s * 0.28},${s * 0.28} 0 0 1 ${s * 0.28},${-s * 0.42} L${s * 0.28},${-s * 0.1}`} fill="none" stroke="#fff" strokeWidth={s * 0.09} strokeLinecap="round" />
+          </g>
+          <rect x={-s * 0.45} y={-s * 0.12} width={s * 0.9} height={s * 0.72} rx={s * 0.14} fill={ka('#141218', 0.62)} stroke={ka('#ffffff', 0.85)} strokeWidth={2}
+            style={{ filter: `drop-shadow(0 0 ${sx(c, 18 + 30 * flash * (1 - flash) * 4)}px ${ka(col, 0.7)})` }} />
+          <rect x={-s * 0.45} y={-s * 0.12} width={s * 0.9} height={s * 0.3} rx={s * 0.14} fill={ka('#ffffff', 0.14)} />
+          <circle cx={0} cy={s * 0.2} r={s * 0.08} fill={kop > 0.5 ? col : '#fff'} />
+          <rect x={-s * 0.025} y={s * 0.22} width={s * 0.05} height={s * 0.16} rx={s * 0.02} fill={kop > 0.5 ? col : '#fff'} />
+        </g>
+        {flash > 0 && flash < 1 && Array.from({ length: 10 }, (_, i) => { const a = (i / 10) * Math.PI * 2, d = s * (0.5 + 0.6 * flash);
+          return <circle key={i} cx={x + Math.cos(a) * d} cy={y + s * 0.1 + Math.sin(a) * d} r={sx(c, 6) * (1 - flash)} fill={i % 2 ? col : '#fff'} opacity={1 - flash} />; })}
+      </svg>
+      {str(c, 'label', '') && <div style={{ position: 'absolute', left: 0, width: c.W, top: y + s * 0.72, textAlign: 'center', direction: 'rtl', fontFamily: FONT.ui, fontWeight: 800,
+        fontSize: sx(c, 44), color: '#fff', opacity: clamp(kin * 1.4), filter: glowFilter(col, 0.7) }}>{str(c, 'label', '')}</div>}
+    </div>
+  );
+};
+export const GLASS_LOCK: FxDef = {
+  desc: 'Secrets: a glowing glass padlock on your chest; its shackle springs open on the word (unlock, reveal, «تفك الأسرار») with a burst',
+  options: 'at (appear | open), x, y, size (1080×1920 units), label, color',
+  Front: LockFx,
+};
+
+// ---------- glass-years: a glass year counter on your chest — rolls from one year to another, then flips to the next ----------
+const YearsFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const T = ats(c, [0.1, 0.8, 1.8]); const col = glowCol(c); const o = outK(c);
+  const a = opt(c, 'from', 2019), b = opt(c, 'to', 2026), b2 = opt(c, 'to2', 0);
+  const x = sx(c, opt(c, 'x', 540)), y = sy(c, opt(c, 'y', 1150)), fs = sx(c, opt(c, 'size', 170));
+  const kin = k01(c, T[0], 0.45), kr = k01(c, T[1], Math.max(0.3, (T[2] ?? T[1] + 1) - T[1] - 0.15), 'power2.inOut'), kf = b2 ? k01(c, T[2] ?? 9, 0.4, 'back.out(2)') : 0;
+  const v = kf > 0.5 ? b2 : Math.round(a + (b - a) * kr); const hot = kf > 0.5 || kr >= 1;
+  const lab = list(c, 'labels', []); const li = kf > 0.5 ? 2 : kr > 0.02 ? 1 : 0;
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o * clamp(kin * 1.4), filter: `blur(${(1 - Math.min(o, kin)) * 10}px)` }}>
+      <div style={{ position: 'absolute', left: x - fs * 1.6, top: y - fs * 0.62 + (1 - kin) * sy(c, 24), width: fs * 3.2, height: fs * 1.24, borderRadius: fs * 0.3,
+        background: `linear-gradient(160deg, ${ka('#ffffff', 0.18)}, ${ka('#141218', 0.55)})`, backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)',
+        border: `1.5px solid ${ka('#ffffff', 0.6)}`, boxShadow: `0 0 ${sx(c, hot ? 40 : 16)}px ${ka(col, hot ? 0.65 : 0.3)}, 0 ${sy(c, 8)}px ${sy(c, 22)}px rgba(0,0,0,0.35)` }} />
+      <div style={{ position: 'absolute', left: x - fs * 1.6, width: fs * 3.2, top: y - fs * 0.55, textAlign: 'center', fontFamily: FONT.ui, fontWeight: 800, fontSize: fs, lineHeight: 1.1,
+        color: hot ? '#fff' : ka('#ffffff', 0.85), direction: 'ltr', fontVariantNumeric: 'tabular-nums', filter: glowFilter(col, hot ? 1.2 : 0.5),
+        transform: `scale(${1 + 0.12 * Math.sin(Math.PI * kf)}) rotateX(${(kf > 0 && kf < 1 ? (1 - kf) * 70 : 0)}deg)` }}>{v}</div>
+      {lab[li] && <div style={{ position: 'absolute', left: 0, width: c.W, top: y + fs * 0.7, textAlign: 'center', direction: 'rtl', fontFamily: FONT.ui, fontWeight: 700, fontSize: sx(c, 38), color: '#fff', filter: glowFilter(col, 0.5) }}>{lab[li]}</div>}
+    </div>
+  );
+};
+export const GLASS_YEARS: FxDef = {
+  desc: 'Time: a glass year counter on your chest — appears on one year, rolls to another, then flips to the next with a glow (2019 → 2026 → 2027)',
+  options: 'at (appear | roll | flip), from, to, to2, labels (one per stage, |), x, y, size, color',
+  Front: YearsFx,
+};
+
+// ---------- glass-checklist: chips name each step as it is spoken; on the word they are struck through and dim (the old way) ----------
+const ChecklistFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const items = list(c, 'items', []); const T = ats(c, items.map((_, i) => 0.1 + i * 0.5)); const col = glowCol(c); const o = outK(c);
+  const strike = opt(c, 'strike', -1); const ks = strike >= 0 ? k01(c, strike, 0.5) : 0; const per = Math.max(1, opt(c, 'cols', 3));
+  const y0 = sy(c, opt(c, 'y', 1060)), rowH = sy(c, 92), gx = sx(c, 232);
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o }}>
+      {items.map((tx, i) => { const k = k01(c, T[i] ?? T[T.length - 1], 0.4); if (k <= 0) return null;
+        const r = Math.floor(i / per), n = Math.min(per, items.length - r * per), ci = i % per; const sides = str(c, 'layout', '') === 'sides';
+        // layout 'sides': chips alternate right / left beside the head, top to bottom (keeps the chest — and the caption — clear)
+        const x = sides ? sx(c, i % 2 ? opt(c, 'xl', 165) : opt(c, 'xr', 915)) : sx(c, 540) + ((n - 1) / 2 - ci) * gx;
+        const y = sides ? sy(c, opt(c, 'top', 420)) + Math.floor(i / 2) * sy(c, opt(c, 'gap', 135)) : y0 + r * rowH; const kk = clamp(ks * 1.6 - (sides ? Math.floor(i / 2) * 0.12 : (i % per) * 0.15));
+        return (
+          <div key={i} style={{ position: 'absolute', left: x, top: y, transform: `translate(-50%,-50%) translateY(${(1 - k) * sy(c, 20)}px) scale(${0.86 + 0.14 * k})`,
+            opacity: clamp(k * 1.4) * (1 - 0.55 * kk), filter: `blur(${(1 - k) * 8}px) grayscale(${kk})`, whiteSpace: 'nowrap', direction: 'rtl',
+            padding: `${sy(c, 10)}px ${sx(c, 24)}px`, borderRadius: sx(c, 999), background: `linear-gradient(160deg, ${ka('#ffffff', 0.2)}, ${ka('#141218', 0.55)})`,
+            backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)', border: `1.5px solid ${ka('#ffffff', 0.65)}`, boxShadow: `0 0 ${sx(c, 18)}px ${ka(col, 0.45)}`,
+            fontFamily: FONT.ui, fontWeight: 700, fontSize: sx(c, 36), color: '#fff' }}>
+            {tx}
+            {kk > 0 && <div style={{ position: 'absolute', right: sx(c, 14), top: '52%', height: sy(c, 4), width: `calc((100% - ${sx(c, 28)}px) * ${kk})`, background: '#ff5a6e', borderRadius: 4, boxShadow: '0 0 10px #ff5a6e' }} />}
+          </div>
+        ); })}
+    </div>
+  );
+};
+export const GLASS_CHECKLIST: FxDef = {
+  desc: 'A list as it is spoken: glass chips name each step on your chest (wrapping in rows); on a word they are struck through in red and dim — "the old way"',
+  options: 'items (|), at (per item, |), strike (second), cols, y, layout (sides = alternate right/left beside the head), xr, xl, top, gap, color',
+  Front: ChecklistFx,
+};
+
+// ---------- glass-flip: a glass card names one thing, then flips over to its new meaning (luxury → basics, before → after) ----------
+const FlipFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const T = ats(c, [0.1, 1.2]); const col = glowCol(c); const o = outK(c); const L = list(c, 'labels', ['', '']);
+  const x = sx(c, opt(c, 'x', 540)), y = sy(c, opt(c, 'y', 1170)), w = sx(c, opt(c, 'w', 520)), h = sy(c, 140);
+  const kin = k01(c, T[0], 0.45), kf = k01(c, T[1], 0.5, 'power2.inOut'); const back = kf > 0.5; const ang = kf * 180;
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o * clamp(kin * 1.4), perspective: sx(c, 1400) }}>
+      <div style={{ position: 'absolute', left: x - w / 2, top: y - h / 2 + (1 - kin) * sy(c, 26), width: w, height: h, borderRadius: sx(c, 36),
+        transform: `rotateX(${back ? ang - 180 : ang}deg) scale(${0.88 + 0.12 * kin})`, display: 'flex', alignItems: 'center', justifyContent: 'center',
+        background: back ? `linear-gradient(160deg, ${ka(col, 0.55)}, ${ka('#141218', 0.55)})` : `linear-gradient(160deg, ${ka('#ffffff', 0.16)}, ${ka('#141218', 0.6)})`,
+        backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)', border: `1.5px solid ${ka('#ffffff', back ? 0.9 : 0.55)}`,
+        boxShadow: `0 0 ${sx(c, back ? 46 : 14)}px ${ka(col, back ? 0.7 : 0.3)}, 0 ${sy(c, 8)}px ${sy(c, 22)}px rgba(0,0,0,0.35)`,
+        fontFamily: FONT.ui, fontWeight: 800, fontSize: sx(c, 64), color: back ? '#fff' : ka('#ffffff', 0.7), direction: 'rtl',
+        textDecoration: !back && kf > 0 ? 'line-through' : 'none' }}>{back ? L[1] : L[0]}</div>
+    </div>
+  );
+};
+export const GLASS_FLIP: FxDef = {
+  desc: 'A glass card names one thing, then flips over (rotateX) to its new meaning glowing in the accent colour — «كماليات → أساسيات», before → after',
+  options: 'labels (front|back), at (appear | flip), x, y, w, color',
+  Front: FlipFx,
 };

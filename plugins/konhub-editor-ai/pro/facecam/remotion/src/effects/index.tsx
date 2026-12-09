@@ -6,7 +6,7 @@ import { useFitSize } from '../lib/assets';
 import { CardRing } from './CardRing';
 import { GlassBehind, GlassFront } from './GlassWidgets';
 import { GLASS_GRAPH, GUIDE } from './guide';
-import { GLASS_CHART, GLASS_EQUATION, GLASS_LOOP, GLASS_NETWORK, GLASS_WORKFLOW, GLOW_CHEVRONS, LEVEL_LINES, STEP_CLIMB } from './StudioGlass';
+import { GLASS_CHECKLIST, GLASS_FLIP, GLASS_LOCK, GLASS_YEARS, GLASS_CHART, GLASS_EQUATION, GLASS_LOOP, GLASS_NETWORK, GLASS_WORKFLOW, GLOW_CHEVRONS, LEVEL_LINES, STEP_CLIMB } from './StudioGlass';
 import { MODEL_PROP } from './Prop3D';
 import { STUDIO_LIGHT } from './StudioLight';
 import { BOTTOM_FADE, KINETIC_CAPTION, NAME_TAG, SILHOUETTE_INTRO, WINDOW_CARDS } from './reels';
@@ -214,6 +214,10 @@ export const EFFECTS: Record<string, FxDef> = {
   'glass-network': GLASS_NETWORK,
   'glass-chart': GLASS_CHART,
   'glass-workflow': GLASS_WORKFLOW,
+  'glass-lock': GLASS_LOCK,
+  'glass-years': GLASS_YEARS,
+  'glass-checklist': GLASS_CHECKLIST,
+  'glass-flip': GLASS_FLIP,
   'kinetic-caption': KINETIC_CAPTION,
   'window-cards': WINDOW_CARDS,
   'name-tag': NAME_TAG,

@@ -66,7 +66,7 @@ the job, every entry with `buys` (what the viewer believes after it) and `on` (i
 ]}
 ```
 
-**Word-anchored timing (Konhub `pro.json`, v1.4.1):** never estimate in-effect moments in seconds. Any option value written as `@word` (or `@word+0.1`) resolves to that word's exact onset, relative to the beat start: `"at": "@كل|@كل|@كل"` (each one the next occurrence), `"ai": "@AI"`, `"glow": "@مرة"`. Plain numbers still work for steps (`"at": "@أتمتها|0.57"`). An element or sound that lands before its word is a bug.
+**Word-anchored timing (Konhub `pro.json`, v1.4.1):** never estimate in-effect moments in seconds. Any option value written as `@word` (or `@word+0.1`) resolves to that word's exact onset, relative to the beat start: `"at": "@كل|@كل|@كل"` (each one the next occurrence), `"ai": "@AI"`, `"glow": "@مرة"`. Plain numbers still work for steps (`"at": "@أتمتها|0.57"`). Words are looked up from the beat start (word − `pre`), so an anchor a little before the beat word is found too. An element or sound that lands before its word is a bug.
 
 ### 5. Pick the lane, model what is missing
 Each beat's lane is the lightest that can carry its idea: HTML/CSS + GSAP for type, cards and UI; Three.js for depth, light and
@@ -114,8 +114,12 @@ combined plans show effects working together (`examples/editorial-hook.json`, `e
 | `glass-loop` | **Studio glass:** the routine that repeats — a glowing ring circles behind your head (follows the face, stays under the top safe line) with a light running laps; glass chips name each cycle on your chest; optional AI hand-off (ring turns blue and speeds up, an AI sparkle takes over). | `at` (per chip, `\|`), `labels` (`\|`), `x` `y` `r`, `labelY`, `gap`, `labelSize`, `ai` (s), `aiLabel`, `aiColor`, `color` |
 | `glass-equation` | **Studio glass:** an equation in hollow glowing glass type on your chest, one token per spoken word (1 + 1 = 2); the result lands solid. | `tokens` (`\|`), `at` (`\|`), `x` `y` `size`, `color` |
 | `glass-network` | **Studio glass:** you are the hub — glowing lines run from behind your head to glass person-nodes beside you (delegation, a team); `glow` lights the whole team. | `at` (per node), `nodes` (`x,y\|…`), `x` `y`, `node`, `glow` (s), `color` |
-| `glass-chart` | **Studio glass:** growth — a glowing line chart climbs behind you, low on one side, passes behind your head, comes out high on the other with an arrow at the peak («توصل لمراحل», growth). | `at` (start \| peak), `x0` `x1` `y0` `y1`, `rtl`, `color` |
+| `glass-chart` | **Studio glass:** growth — a glowing line chart climbs behind you, low on one side, passes behind your head, comes out high on the other with an arrow at the peak («توصل لمراحل», growth). `slow: 1` adds a flat dim line (slow vs fast launch) with end labels. | `at` (start \| peak), `x0` `x1` `y0` `y1`, `rtl`, `slow`, `slowEnd`, `fastAt`, `labels`, `color` |
 | `glass-workflow` | **Studio glass:** automation, n8n-style — glass nodes (bolt · mail · gear · ai · check · doc) arc around your head and a glowing task runs node to node, each lighting up with a green tick. Fast and short. | `at` (first \| second node = step), `icons` (`\|`), `r`, `node`, `okColor`, `color` |
+| `glass-lock` | **Studio glass:** secrets — a glowing glass padlock whose shackle springs open on the word («تفك الأسرار»). | `at` (appear \| open), `x` `y` `size`, `label`, `color` |
+| `glass-years` | **Studio glass:** time — a glass year counter that appears, rolls, then flips to the next year with a glow (2026 → 2027). | `at` (appear \| roll \| flip), `from` `to` `to2`, `labels`, `x` `y` `size`, `color` |
+| `glass-checklist` | **Studio glass:** a spoken list — glass chips name each step on its word; on a later word they are struck through in red and dim ("the old way"). `layout: sides` alternates them right/left beside the head so the chest and caption stay clear. | `items`, `at`, `strike`, `layout`, `xr` `xl` `top` `gap`, `cols` `y`, `color` |
+| `glass-flip` | **Studio glass:** a glass card names one thing then flips (rotateX) to its new meaning glowing in the accent («كماليات → أساسيات»). | `labels` (front \| back), `at` (appear \| flip), `x` `y` `w`, `color` |
 | `tier-list` | Classic creator tier list (pastel S-D tiles, charcoal bars, white items) under the chin; items drop in every 4 frames, rows nudge as they land, status rolls to "Ranked". | `text` (topic), `S` `A` `B` `C` `D` (items with `\|`), `logos` (folder; file names = items) |
 
 ### Type and captions
