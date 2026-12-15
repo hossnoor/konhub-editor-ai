@@ -6,7 +6,7 @@ import { useFitSize } from '../lib/assets';
 import { CardRing } from './CardRing';
 import { GlassBehind, GlassFront } from './GlassWidgets';
 import { GLASS_GRAPH, GUIDE } from './guide';
-import { GLASS_CALENDAR, GLASS_GAUGE, GLASS_CHECKLIST, GLASS_FLIP, GLASS_LOCK, GLASS_YEARS, GLASS_CHART, GLASS_EQUATION, GLASS_LOOP, GLASS_NETWORK, GLASS_WORKFLOW, GLOW_CHEVRONS, LEVEL_LINES, STEP_CLIMB } from './StudioGlass';
+import { GLASS_BIGWORD, GLASS_HALO_GAUGE, GLASS_LIBRARY, GLASS_MONTHS, GLASS_STAMP, GLASS_STRETCH, GLASS_CALENDAR, GLASS_GAUGE, GLASS_CHECKLIST, GLASS_FLIP, GLASS_LOCK, GLASS_YEARS, GLASS_CHART, GLASS_EQUATION, GLASS_LOOP, GLASS_NETWORK, GLASS_WORKFLOW, GLOW_CHEVRONS, LEVEL_LINES, STEP_CLIMB } from './StudioGlass';
 import { MODEL_PROP } from './Prop3D';
 import { STUDIO_LIGHT } from './StudioLight';
 import { BOTTOM_FADE, KINETIC_CAPTION, NAME_TAG, SILHOUETTE_INTRO, WINDOW_CARDS } from './reels';
@@ -220,6 +220,12 @@ export const EFFECTS: Record<string, FxDef> = {
   'glass-flip': GLASS_FLIP,
   'glass-gauge': GLASS_GAUGE,
   'glass-calendar': GLASS_CALENDAR,
+  'glass-bigword': GLASS_BIGWORD,
+  'glass-halo-gauge': GLASS_HALO_GAUGE,
+  'glass-library': GLASS_LIBRARY,
+  'glass-stamp': GLASS_STAMP,
+  'glass-stretch': GLASS_STRETCH,
+  'glass-months': GLASS_MONTHS,
   'kinetic-caption': KINETIC_CAPTION,
   'window-cards': WINDOW_CARDS,
   'name-tag': NAME_TAG,

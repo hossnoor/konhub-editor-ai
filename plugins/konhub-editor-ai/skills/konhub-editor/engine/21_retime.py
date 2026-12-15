@@ -38,22 +38,25 @@ def energy():
     h = 160; return np.array([20 * np.log10(np.sqrt((a[i:i + h] ** 2).mean()) + 1e-9) for i in range(0, len(a) - h, h)])
 
 
-def align_to(W_, words):
-    """map caption tokens to (time, word) list by text; unmatched → interpolate."""
+def align_to(W_, words, interp=True):
+    """map caption tokens to (time, word) list by text; unmatched → interpolate (or None with interp=False)."""
     A = [nz(w['t'].split()[0]) for w in W_]; B = [nz(x[1]) for x in words]
     sm = difflib.SequenceMatcher(None, A, B, autojunk=False); T = [None] * len(W_)
     for tag, i1, i2, j1, j2 in sm.get_opcodes():
         if tag == 'equal' or (tag == 'replace' and i2 - i1 == j2 - j1):
             for k in range(i2 - i1): T[i1 + k] = words[j1 + k][0]
-    for i in [i for i, x in enumerate(T) if x is None]:
+    for i in [i for i, x in enumerate(T) if x is None and interp]:
         p = next((j for j in range(i - 1, -1, -1) if T[j] is not None), None); q = next((j for j in range(i + 1, len(T)) if T[j] is not None), None)
         T[i] = W_[i]['s'] if p is None or q is None else T[p] + (T[q] - T[p]) * (i - p) / (q - p)
     return T
 
 
 def main():
-    C = json.load(open(os.path.join(W, 'caps.json'))); WS = [w for c in C['cards'] for w in c['w']]
-    shutil.copy(os.path.join(W, 'caps.json'), os.path.join(W, 'caps_sync.json'))
+    C = json.load(open(os.path.join(W, 'caps.json')))
+    if C.get('retimed') and os.path.exists(os.path.join(W, 'caps_sync.json')):   # never retime a retimed file — start from the sync backup
+        C = json.load(open(os.path.join(W, 'caps_sync.json')))
+    else: shutil.copy(os.path.join(W, 'caps.json'), os.path.join(W, 'caps_sync.json'))
+    WS = [w for c in C['cards'] for w in c['w']]
     S = [w['s'] for w in WS]
     # 2) DTW
     wav16 = os.path.join(TMP, 'a16.wav'); subprocess.run(['ffmpeg', '-v', 'error', '-i', SP, '-ar', '16000', '-ac', '1', '-y', wav16])
@@ -61,7 +64,7 @@ def main():
     if not (os.path.exists(dj) and os.path.getmtime(dj) > os.path.getmtime(SP)):   # reuse a DTW pass made on this same speech.wav
         whisper(wav16, '-ml', '1', '-sow', '-dtw', 'large.v3', '-oj', '-of', os.path.join(TMP, 'dtw'))
     dw = [[x['offsets']['from'] / 1000, x['text'].strip()] for x in json.load(open(os.path.join(TMP, 'dtw.json')))['transcription'] if x['text'].strip()]
-    D = align_to(WS, dw); print(f'⏱ DTW: {len(dw)} كلمة')
+    D = align_to(WS, dw, interp=False); print(f'⏱ DTW: {len(dw)} كلمة')
     e = energy(); I = None
     if ISL: I = islands(WS, e)
     # consensus + snap to voice onsets
@@ -92,11 +95,20 @@ def islands(WS, e):
 def finish(C, WS, S, D, I, e, on):
     ons = np.array([i / 100 for i in range(6, len(e)) if (on[i] and not on[i - 6:i].any()) or (e[i] - e[i - 3] > 6 and on[i])])
     prev = -1; moved = []
+    gap = np.array([abs(S[i] - D[i]) if D[i] is not None else 9 for i in range(len(WS))])
+    lost = [np.median(gap[max(0, i - 3):i + 4]) > 0.6 for i in range(len(WS))]   # DTW drifted off over several words
+    print(f'⏱ DTW ضايع/ناقص عند {sum(lost)} كلمة ← توقيت sync')
     for i, w in enumerate(WS):
         if I is not None:
             c3 = sorted([S[i], D[i], I[i]])
             t = (c3[0] + c3[1]) / 2 if c3[1] - c3[0] <= 0.25 else (c3[1] + c3[2]) / 2 if c3[2] - c3[1] <= 0.25 else c3[1]
-        else: t = (S[i] + D[i]) / 2 if abs(S[i] - D[i]) <= 0.25 else D[i]
+        elif D[i] is None or lost[i]: t = S[i]                      # whisper skipped/lost this stretch → keep sync
+        elif abs(S[i] - D[i]) <= 0.25: t = (S[i] + D[i]) / 2
+        else:                                                      # disagree: the one sitting on a real voice onset wins
+            dS, dD = np.abs(ons - S[i]).min(), np.abs(ons - D[i]).min()
+            t = D[i] if dD <= dS else S[i]
+            o = S[i] if t == D[i] else D[i]
+            if t <= prev + 0.1 < o: t = o                           # the pick would collapse onto the previous word → take the other
         j = np.abs(ons - t).argmin()
         if abs(ons[j] - t) < 0.09: t = float(ons[j])
         if t <= prev + 0.06: t = prev + 0.06
@@ -105,6 +117,7 @@ def finish(C, WS, S, D, I, e, on):
     for c in C['cards']: c['s'] = round(max(0, c['w'][0]['s'] - 0.1), 3)
     for k, c in enumerate(C['cards']):
         if k + 1 < len(C['cards']): c['e'] = round(C['cards'][k + 1]['s'] - 0.02, 3)
+    C['retimed'] = True
     json.dump(C, open(os.path.join(W, 'caps.json'), 'w'), ensure_ascii=False, indent=1)
     m = np.abs(moved); print(f'✅ retime: {len(WS)} كلمة · تحرّكت {int((m > 0.07).sum())} أكثر من 70ms · أقصى {m.max():.2f}ث (النسخة القديمة: caps_sync.json)')
     if CHECK: check(WS)

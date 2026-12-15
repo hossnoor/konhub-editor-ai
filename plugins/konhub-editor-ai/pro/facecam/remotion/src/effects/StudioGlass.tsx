@@ -593,3 +593,180 @@ export const GLASS_CALENDAR: FxDef = {
   options: 'months (|), at (start | end), label (shown at the end), x, y, w, color',
   Front: CalendarFx,
 };
+
+// ======================= V1.7 — depth set: big things BEHIND the head (for wider framing) =======================
+
+// ---------- glass-bigword: a huge glowing glass word rises behind your head (the head hides its middle); it can fall (red, letters drop) or dim ----------
+const BigWordFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const words = list(c, 'text', ['']); const T = ats(c, words.map((_, i) => 0.1 + i * 0.6)); const o = outK(c);
+  const mode = str(c, 'mode', 'glow'); const tEff = opt(c, 'effect', -1); const ke = tEff >= 0 ? k01(c, tEff, 0.7, 'power2.in') : 0;
+  const pair = words.length > 1; const fs = sx(c, opt(c, 'size', pair ? 120 : 170));
+  const y = sy(c, opt(c, 'y', 0)) || c.face.top + sy(c, 120);
+  const col = mode === 'fall' ? mix(glowCol(c), '#ff4d63', ke) : glowCol(c);
+  const cols = list(c, 'colors', []); const x1 = opt(c, 'x', 0);
+  // Arabic must stay joined: never split a word into letters — fall/tilt whole words
+  const glyph = (w: string, cc: string, d: number, j: number) => (
+    <span key={j} style={{ display: 'inline-block', margin: `0 ${fs * 0.12}px`, color: ka('#ffffff', 0.18), WebkitTextStroke: `${sx(c, 2.6)}px ${ka(mix('#ffffff', cc, 0.25 + 0.6 * d), 0.95)}`,
+      filter: glowFilter(cc, 1.1), transform: `translateY(${d * d * sy(c, 110)}px) rotate(${(j % 2 ? 1 : -1) * d * 12}deg)`, opacity: 1 - 0.6 * d }}>{w}</span>);
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o }}>
+      {words.map((w, i) => {
+        const k = k01(c, T[i] ?? T[0], 0.7, 'power3.out'); if (k <= 0) return null;
+        const x = pair ? (i === 0 ? sx(c, opt(c, 'xr', 860)) : sx(c, opt(c, 'xl', 220))) : x1 ? sx(c, x1) : c.W / 2;
+        const cc = cols[i] || col; const dim = mode === 'dim' ? ke : 0;
+        const parts = w.split(' ');
+        return (
+          <div key={i} style={{ position: 'absolute', left: x - c.W, width: c.W * 2, top: y - fs * 0.62 + (1 - k) * sy(c, 80), textAlign: 'center', direction: 'rtl', whiteSpace: 'nowrap',
+            fontFamily: FONT.ui, fontWeight: 900, fontSize: fs, lineHeight: 1.1, opacity: clamp(k * 1.3) * (1 - 0.6 * dim), filter: `blur(${(1 - k) * 12}px) grayscale(${dim})` }}>
+            {parts.map((p, j) => glyph(p, cc, mode === 'fall' ? clamp((ke - j * 0.15) * 1.3) : 0, j))}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+export const GLASS_BIGWORD: FxDef = {
+  desc: 'A huge glowing glass word rises BEHIND your head (your head hides its middle — depth). mode fall: on `effect` it turns red and its letters drop; dim: it fades to grey. Two words (text: a|b) sit on the right and left of your head, each on its word',
+  options: 'text (one word, or right|left), at (per word), mode (glow|fall|dim), effect (second), size, y, x (single word beside the head instead of centred — use it when the head would hide a short word), xr, xl, colors (|), color',
+  Behind: BigWordFx,
+};
+
+// ---------- glass-halo-gauge: a performance arc wraps around your head (red → green); a glowing marker swings to each value on its word ----------
+const HaloGaugeFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const vals = list(c, 'values', ['0.85', '0.3']).map(Number); const T = ats(c, vals.map((_, i) => 0.4 + i)); const labs = list(c, 'labels', []); const o = outK(c);
+  const cx = c.face.x, cy = c.face.y + sy(c, 40), R = Math.min(sx(c, opt(c, 'r', 400)), cy - sy(c, 330));
+  const kin = k01(c, Math.max(0, T[0] - 0.45), 0.6, 'power2.out');
+  let v = 0.5, li = -1; vals.forEach((val, i) => { const k = k01(c, T[i], 0.55, 'back.out(1.5)'); if (k > 0) { v = v + (val - v) * k; li = i; } });
+  const low = li >= 0 && vals[li] < 0.45; const wob = low ? Math.sin(c.t * 22) * 0.035 * k01(c, T[li], 0.3) : 0;
+  const A0 = 200, A1 = 340; const ang = (A0 + (A1 - A0) * clamp(v + wob)) * Math.PI / 180;     // left (red) → over the head → right (green)
+  const P = (a: number, r = R) => [cx + Math.cos(a * Math.PI / 180) * r, cy + Math.sin(a * Math.PI / 180) * r];
+  const arc = (a0: number, a1: number) => { const [x0, y0] = P(a0), [x1, y1] = P(a1); return `M${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1}`; };
+  const span = (A1 - A0) * kin; const mcol = v >= 0.5 ? '#5fe3a1' : '#ff6b5a';
+  const [mx, my] = [cx + Math.cos(ang) * R, cy + Math.sin(ang) * R];
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o }}>
+      <svg style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }} width={c.W} height={c.H}>
+        <defs><linearGradient id="hg" gradientUnits="userSpaceOnUse" x1={P(A0)[0]} y1={0} x2={P(A1)[0]} y2={0}>
+          <stop offset="0" stopColor="#ff4d63" /><stop offset="0.5" stopColor="#ffc35a" /><stop offset="1" stopColor="#5fe3a1" /></linearGradient></defs>
+        <path d={arc(A0, A0 + span)} stroke="url(#hg)" strokeWidth={sx(c, 16)} fill="none" strokeLinecap="round" opacity={0.85} style={{ filter: 'drop-shadow(0 0 12px rgba(255,255,255,0.35))' }} />
+        <path d={arc(A0, A0 + span)} stroke="#fff" strokeWidth={sx(c, 2)} fill="none" opacity={0.6} transform={`translate(0,${-sx(c, 14)})`} />
+        {li >= 0 && <circle cx={mx} cy={my} r={sx(c, 24)} fill="#fff" stroke={mcol} strokeWidth={sx(c, 8)} style={{ filter: glowFilter(mcol, 1.6) }} />}
+      </svg>
+      {li >= 0 && labs[li] && (() => { const k = k01(c, T[li], 0.4); const rgt = v >= 0.5; return (
+        <div style={{ position: 'absolute', left: rgt ? mx - sx(c, 40) : mx - sx(c, 260), width: sx(c, 300), top: my + sy(c, 40), textAlign: rgt ? 'left' : 'right', direction: 'rtl',
+          fontFamily: FONT.ui, fontWeight: 800, fontSize: sx(c, 46), color: '#fff', opacity: k, filter: glowFilter(mcol, 0.9) }}>{labs[li]}</div>); })()}
+    </div>
+  );
+};
+export const GLASS_HALO_GAUGE: FxDef = {
+  desc: 'Performance as a halo: a red→amber→green arc wraps over your head (behind it); a glowing marker swings to each value on its word, shakes when low, and its word appears beside it',
+  options: 'values (0..1, |), at (|), labels (|), r, color',
+  Behind: HaloGaugeFx,
+};
+
+// ---------- glass-library: glass ad tiles (like phone screens) stack behind your head on both sides; on `fade` they lose colour and droop (fatigue) ----------
+const LibraryFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const items = list(c, 'items', []); const T = ats(c, items.map((_, i) => 0.2 + i * 0.5)); const o = outK(c); const col = glowCol(c);
+  const fade = opt(c, 'fade', -1); const kf = fade >= 0 ? k01(c, fade, 0.9) : 0; const tint = list(c, 'colors', ['#ff8a3d', '#4fc38a', '#e0b84a', '#6a8cff', '#c46aff', '#ff6b8a']);
+  const w = sx(c, opt(c, 'w', 210)), h = w * 1.3; const top = sy(c, opt(c, 'top', 420));
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, perspective: sx(c, 1500) }}>
+      {items.map((lb, i) => {
+        const k = k01(c, T[i] ?? T[0], 0.6, 'back.out(1.4)'); if (k <= 0) return null;
+        const right = i % 2 === 0; const row = Math.floor(i / 2);
+        const x = right ? c.face.x + sx(c, 210) + row * sx(c, 40) : c.face.x - sx(c, 210) - w - row * sx(c, 40);
+        const y = top + row * (h * 1.0) + kf * kf * sy(c, 30) * (1 + i * 0.2);
+        const t = tint[i % tint.length];
+        return (
+          <div key={i} style={{ position: 'absolute', left: x, top: y + (1 - k) * sy(c, 60), width: w, height: h, borderRadius: w * 0.14, opacity: clamp(k * 1.4) * (1 - 0.45 * kf),
+            transform: `rotateY(${right ? -22 : 22}deg) rotateZ(${(right ? 1 : -1) * (4 + kf * 10)}deg) scale(${0.85 + 0.15 * k})`, filter: `grayscale(${kf}) brightness(${1 - 0.35 * kf})`,
+            background: `linear-gradient(165deg, ${ka(t, 0.75)}, ${ka('#141218', 0.75)} 70%)`, border: `1.5px solid ${ka('#ffffff', 0.7)}`,
+            boxShadow: `0 0 ${sx(c, 26)}px ${ka(t, 0.55 * (1 - kf))}, 0 ${sy(c, 10)}px ${sy(c, 26)}px rgba(0,0,0,0.45)` }}>
+            <svg width={w} height={h} style={{ position: 'absolute', left: 0, top: 0 }}>
+              <circle cx={w / 2} cy={h * 0.4} r={w * 0.16} fill={ka('#ffffff', 0.25)} stroke="#fff" strokeWidth={2} />
+              <path d={`M${w / 2 - w * 0.05},${h * 0.4 - w * 0.08} L${w / 2 + w * 0.08},${h * 0.4} L${w / 2 - w * 0.05},${h * 0.4 + w * 0.08} Z`} fill="#fff" />
+              <rect x={w * 0.14} y={h * 0.62} width={w * 0.72} height={h * 0.04} rx={4} fill={ka('#ffffff', 0.35)} />
+            </svg>
+            <div style={{ position: 'absolute', left: 0, right: 0, bottom: h * 0.08, textAlign: 'center', direction: 'rtl', fontFamily: FONT.ui, fontWeight: 800, fontSize: w * 0.15, color: '#fff' }}>{lb}</div>
+          </div>
+        );
+      })}
+      {kf > 0 && str(c, 'fadeLabel', '') && <div style={{ position: 'absolute', left: 0, width: c.W, top: c.face.top - sy(c, 10), textAlign: 'center', fontFamily: FONT.ui, fontWeight: 900, fontSize: sx(c, 110), direction: 'ltr',
+        color: ka('#ffffff', 0.16), WebkitTextStroke: `${sx(c, 2.4)}px ${ka('#ffffff', 0.9 * kf)}`, filter: glowFilter(col, kf), opacity: kf }}>{str(c, 'fadeLabel', '')}</div>}
+    </div>
+  );
+};
+export const GLASS_LIBRARY: FxDef = {
+  desc: 'A content library: glass ad tiles (phone-screen cards with a play button and a label) appear behind your head, alternating right/left, each on its word; on `fade` they turn grey and droop (audience fatigue), with an optional big word behind the head',
+  options: 'items (|), at (|), fade (second), fadeLabel, colors (|), w, top, color',
+  Behind: LibraryFx,
+};
+
+// ---------- glass-stamp: the same glass tag is stamped again and again around your head, one per word (reusing the same thing) ----------
+const StampFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const T = ats(c, [0.2, 0.8, 1.4, 2.0]); const o = outK(c); const col = glowCol(c); const lab = str(c, 'label', '');
+  const POS = [[-1.0, -0.55], [1.0, -0.6], [-1.05, 0.15], [1.05, 0.1], [-0.6, -1.0], [0.6, -1.0]];
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o }}>
+      {T.map((t, i) => { const k = k01(c, t, 0.35, 'back.out(2.4)'); if (k <= 0) return null; const [px, py] = POS[i % POS.length];
+        const x = c.face.x + px * sx(c, 330), y = c.face.y + py * sy(c, 300); const fresh = i === T.filter((tt) => c.t >= tt).length - 1;
+        return (
+          <div key={i} style={{ position: 'absolute', left: x, top: y, transform: `translate(-50%,-50%) rotate(${(i % 2 ? 1 : -1) * 8}deg) scale(${1.6 - 0.6 * k})`, opacity: clamp(k * 1.5) * (fresh ? 1 : 0.7),
+            padding: `${sy(c, 14)}px ${sx(c, 30)}px`, borderRadius: sx(c, 22), whiteSpace: 'nowrap', direction: 'rtl',
+            background: `linear-gradient(160deg, ${ka(col, 0.6)}, ${ka('#141218', 0.6)})`, border: `2px solid ${ka('#ffffff', 0.85)}`,
+            boxShadow: `0 0 ${sx(c, fresh ? 40 : 14)}px ${ka(col, 0.7)}, 0 ${sy(c, 8)}px ${sy(c, 20)}px rgba(0,0,0,0.4)`,
+            fontFamily: FONT.ui, fontWeight: 900, fontSize: sx(c, 44), color: '#fff' }}>{lab}</div>
+        ); })}
+    </div>
+  );
+};
+export const GLASS_STAMP: FxDef = {
+  desc: 'Repetition: the same glass tag (e.g. «عرض فائز») is stamped again and again around your head, one stamp per word — the last one glows',
+  options: 'label, at (per stamp, |), color',
+  Behind: StampFx,
+};
+
+// ---------- glass-stretch: a glass timeline bar behind your head — appears short on one month, then stretches across the frame (a long period), then dulls ----------
+const StretchFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const T = ats(c, [0.2, 2.0, 4.0]); const o = outK(c); const col = glowCol(c); const L = list(c, 'labels', ['سبتمبر', 'نوفمبر']);
+  const y = sy(c, opt(c, 'y', 0)) || c.face.top + sy(c, 60); const xr = sx(c, 1000), xl = sx(c, 80);
+  const kin = k01(c, T[0], 0.5); const ks = k01(c, T[1], 1.2, 'power2.inOut'); const kd = T[2] !== undefined ? k01(c, T[2], 0.8) : 0;
+  const x0 = xr, x1 = lerp(xr - sx(c, 180), xl, ks); const h = sy(c, 26);
+  const ticks = Array.from({ length: 9 }, (_, i) => i / 8);
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o * clamp(kin * 1.4), filter: `grayscale(${kd * 0.8})` }}>
+      <div style={{ position: 'absolute', left: x1, top: y - h / 2, width: x0 - x1, height: h, borderRadius: h,
+        background: `linear-gradient(270deg, ${col}, ${ka(col, 0.25 + 0.5 * (1 - kd))})`, boxShadow: `0 0 ${sx(c, 30 * (1 - kd) + 8)}px ${ka(col, 0.8)}`, border: `1.5px solid ${ka('#ffffff', 0.8)}` }} />
+      {ticks.map((u, i) => { const x = x0 - u * (x0 - x1); return <div key={i} style={{ position: 'absolute', left: x - 2, top: y + h, width: 4, height: sy(c, 18), background: ka('#ffffff', 0.6 * ks) }} />; })}
+      <div style={{ position: 'absolute', left: x0 - sx(c, 200), width: sx(c, 200), top: y - h - sy(c, 62), textAlign: 'right', direction: 'rtl', fontFamily: FONT.ui, fontWeight: 800, fontSize: sx(c, 46), color: '#fff', filter: glowFilter(col, 0.8) }}>{L[0]}</div>
+      {ks > 0.6 && <div style={{ position: 'absolute', left: x1, width: sx(c, 220), top: y - h - sy(c, 62), textAlign: 'left', direction: 'rtl', fontFamily: FONT.ui, fontWeight: 800, fontSize: sx(c, 46), color: '#fff', opacity: clamp((ks - 0.6) * 2.5), filter: glowFilter(col, 0.8) }}>{L[1]}</div>}
+    </div>
+  );
+};
+export const GLASS_STRETCH: FxDef = {
+  desc: 'A long period: a glass timeline bar behind your head appears short on its first month, then stretches across the whole frame (behind the head) to the last month, then dulls (people got bored)',
+  options: 'labels (first|last), at (appear | stretch | dull), y, color',
+  Behind: StretchFx,
+};
+
+// ---------- glass-months: twelve glowing dots arc around your head and light one after another — the whole year ----------
+const MonthsFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const T = ats(c, [0.1, 1.4]); const o = outK(c); const col = glowCol(c);
+  const cx = c.face.x, cy = c.face.y + sy(c, 40), R = Math.min(sx(c, opt(c, 'r', 410)), cy - sy(c, 330));
+  const n = 12; const kl = k01(c, T[0], Math.max(0.3, T[1] - T[0]), 'none');
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o }}>
+      <svg style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }} width={c.W} height={c.H}>
+        {Array.from({ length: n }, (_, i) => { const a = (340 - (140 * i) / (n - 1)) * Math.PI / 180; const x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R;
+          const on = clamp(kl * n - i); const kin = k01(c, T[0] - 0.4 + i * 0.02, 0.4);
+          return <g key={i} opacity={kin}><circle cx={x} cy={y} r={sx(c, 16 + 6 * on)} fill={on > 0 ? col : ka('#ffffff', 0.12)} stroke="#fff" strokeWidth={sx(c, 2)} style={{ filter: on > 0 ? glowFilter(col, 1.2) : undefined }} /></g>; })}
+      </svg>
+      {str(c, 'label', '') && <div style={{ position: 'absolute', left: 0, width: c.W, top: cy - R - sy(c, 10), textAlign: 'center', direction: 'rtl', fontFamily: FONT.ui, fontWeight: 900, fontSize: sx(c, 52), color: '#fff', opacity: k01(c, T[1] - 0.2, 0.4), filter: glowFilter(col, 0.9) }}>{str(c, 'label', '')}</div>}
+    </div>
+  );
+};
+export const GLASS_MONTHS: FxDef = {
+  desc: 'The whole year: twelve glowing dots arc over your head (behind it) and light one after another; an optional word appears above when they are all lit',
+  options: 'at (start | all lit), label, r, color',
+  Behind: MonthsFx,
+};
