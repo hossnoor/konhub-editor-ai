@@ -309,10 +309,13 @@ export const GLASS_NETWORK: FxDef = {
 // ---------- glass-chart: a glowing growth line climbs behind you — starts low on one side, passes behind your head, comes out high on the other ----------
 const CHART_PTS = [[0, 0.04], [0.12, 0.16], [0.21, 0.1], [0.33, 0.3], [0.44, 0.24], [0.56, 0.47], [0.67, 0.41], [0.79, 0.68], [0.9, 0.63], [1, 1]];
 const ChartFx: React.FC<{ c: FxCtx }> = ({ c }) => {
-  const T = ats(c, [0.1, 2.6]); const col = glowCol(c); const o = outK(c);
+  const T = ats(c, [0.1, 2.6]); const o = outK(c); const col = opt(c, 'fall', 0) > 0 ? str(c, 'fallColor', '#ff5a6e') : glowCol(c);
   const x0 = sx(c, opt(c, 'x0', 80)), x1 = sx(c, opt(c, 'x1', 1000)), y0 = sy(c, opt(c, 'y0', 950)), y1 = sy(c, opt(c, 'y1', 330));
   const rtl = opt(c, 'rtl', 0) > 0;   // rtl:1 → climbs from right to left
-  const P = CHART_PTS.map(([u, v]) => [rtl ? x1 - u * (x1 - x0) : x0 + u * (x1 - x0), y0 - v * (y0 - y1)]);
+  // V1.6: fall:1 → the line drops (a failed season), wave:1 → ups and downs (طلوع ونزول)
+  const fall = opt(c, 'fall', 0) > 0, wave = opt(c, 'wave', 0) > 0;
+  const PTS = wave ? Array.from({ length: 13 }, (_, i) => [i / 12, 0.5 + 0.38 * Math.sin(i * 1.15) * (i % 2 ? 0.8 : 1)]) : fall ? CHART_PTS.map(([u, v]) => [u, 1 - v]) : CHART_PTS;
+  const P = PTS.map(([u, v]) => [rtl ? x1 - u * (x1 - x0) : x0 + u * (x1 - x0), y0 - v * (y0 - y1)]);
   const F0 = opt(c, 'fastAt', -1) >= 0 ? opt(c, 'fastAt', 0) : T[0];   // slow:1 → the bright (fast) line can start later, on its own word
   const k = k01(c, F0, Math.max(0.3, T[1] - F0), opt(c, 'fastAt', -1) >= 0 ? 'power3.in' : 'power2.inOut'); const kg = k01(c, T[0] - 0.3, 0.5);
   const d = P.map(([x, y], i) => `${i ? 'L' : 'M'}${x},${y}`).join(' ');
@@ -344,7 +347,8 @@ const ChartFx: React.FC<{ c: FxCtx }> = ({ c }) => {
         {slow && <path d={ds} fill="none" stroke={ka('#ffffff', 0.55)} strokeWidth={sx(c, 4)} strokeLinejoin="round" strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - kSlow} />}
         {k > 0.02 && <circle cx={hx} cy={hy} r={sx(c, 12 + 8 * kPeak)} fill="#fff" style={{ filter: glowFilter(col, 1.6) }} />}
         {kPeak > 0 && (() => { const [px, py] = P[P.length - 1], a = sx(c, 34);
-          return <path d={`M${px - a * 0.8},${py - a * 0.2} L${px},${py - a * 1.1} L${px + a * 0.8},${py - a * 0.2}`} transform={`translate(0,${(1 - kPeak) * sy(c, 20)})`}
+          if (wave) return null; const dn = fall ? -1 : 1;
+          return <path d={`M${px - a * 0.8},${py - dn * a * 0.2} L${px},${py - dn * a * 1.1} L${px + a * 0.8},${py - dn * a * 0.2}`} transform={`translate(0,${(1 - kPeak) * sy(c, 20) * dn})`}
             fill="none" stroke="#fff" strokeWidth={sx(c, 6)} strokeLinecap="round" strokeLinejoin="round" opacity={kPeak} style={{ filter: glowFilter(col, 1.3) }} />; })()}
       </svg>
       {labs[1] && <Label c={c} x={P[P.length - 1][0] + sx(c, 10)} y={P[P.length - 1][1] + sy(c, 40)} k={kPeak} text={labs[1]} size={34} />}
@@ -354,7 +358,7 @@ const ChartFx: React.FC<{ c: FxCtx }> = ({ c }) => {
 };
 export const GLASS_CHART: FxDef = {
   desc: 'Growth: a glowing line chart climbs behind you — starts low on one side, passes behind your head and comes out high on the other, with a glowing tip and an arrow at the peak',
-  options: 'at (start | peak, seconds), x0, x1, y0, y1 (1080×1920 units), rtl (1 = climbs right→left), slow (1 = a second flat dim line: slow vs fast), slowEnd (when the slow line finishes), fastAt (when the bright line starts — it then shoots up), labels (slow|fast — shown at the line ends), color',
+  options: 'at (start | peak, seconds), x0, x1, y0, y1 (1080×1920 units), rtl (1 = climbs right→left), fall (1 = the line drops, red), wave (1 = ups and downs), slow (1 = a second flat dim line: slow vs fast), slowEnd (when the slow line finishes), fastAt (when the bright line starts — it then shoots up), labels (slow|fast — shown at the line ends), color',
   Behind: ChartFx,
 };
 
@@ -528,4 +532,64 @@ export const GLASS_FLIP: FxDef = {
   desc: 'A glass card names one thing, then flips over (rotateX) to its new meaning glowing in the accent colour — «كماليات → أساسيات», before → after',
   options: 'labels (front|back), at (appear | flip), x, y, w, color',
   Front: FlipFx,
+};
+
+// ---------- glass-gauge: a glowing glass performance dial on your chest; the needle swings to each value on its word ----------
+const GaugeFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const vals = list(c, 'values', ['0.8', '0.3']).map(Number); const T = ats(c, vals.map((_, i) => 0.3 + i * 0.8)); const labs = list(c, 'labels', []);
+  const o = outK(c); const x = sx(c, opt(c, 'x', 540)), y = sy(c, opt(c, 'y', 1330)), R = sx(c, opt(c, 'r', 150));
+  const kin = k01(c, Math.max(0, T[0] - 0.3), 0.45);
+  let v = 0.1, li = -1;
+  vals.forEach((val, i) => { const k = k01(c, T[i], 0.5, 'back.out(1.6)'); if (k > 0) { v = v + (val - v) * k; li = i; } });
+  const wob = li >= 0 && vals[li] < 0.45 ? Math.sin(c.t * 18) * 0.04 * k01(c, T[li], 0.3) : 0;   // a shaky needle when performance is low
+  const ang = Math.PI * (1 + clamp(v + wob)); const nx = x + Math.cos(ang) * R * 0.86, ny = y + Math.sin(ang) * R * 0.86;
+  const good = v >= 0.5; const ncol = good ? '#5fe3a1' : '#ff8a5a';
+  const arc = (a0: number, a1: number, r: number) => `M${x + Math.cos(Math.PI * (1 + a0)) * r},${y + Math.sin(Math.PI * (1 + a0)) * r} A${r},${r} 0 0 1 ${x + Math.cos(Math.PI * (1 + a1)) * r},${y + Math.sin(Math.PI * (1 + a1)) * r}`;
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o * clamp(kin * 1.4), filter: `blur(${(1 - Math.min(o, kin)) * 10}px)` }}>
+      <div style={{ position: 'absolute', left: x - R * 1.22, top: y - R * 1.18, width: R * 2.44, height: R * 1.5, borderRadius: R * 0.3,
+        background: `linear-gradient(160deg, ${ka('#ffffff', 0.18)}, ${ka('#141218', 0.6)})`, backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)',
+        border: `1.5px solid ${ka('#ffffff', 0.6)}`, boxShadow: `0 0 ${sx(c, 24)}px ${ka(ncol, 0.45)}, 0 ${sy(c, 8)}px ${sy(c, 22)}px rgba(0,0,0,0.35)` }} />
+      <svg style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }} width={c.W} height={c.H}>
+        <path d={arc(0, 0.33, R)} stroke="#ff5a6e" strokeWidth={sx(c, 12)} fill="none" strokeLinecap="round" opacity={0.8} />
+        <path d={arc(0.35, 0.65, R)} stroke="#ffc35a" strokeWidth={sx(c, 12)} fill="none" opacity={0.8} />
+        <path d={arc(0.67, 1, R)} stroke="#5fe3a1" strokeWidth={sx(c, 12)} fill="none" strokeLinecap="round" opacity={0.8} />
+        <line x1={x} y1={y} x2={nx} y2={ny} stroke="#fff" strokeWidth={sx(c, 7)} strokeLinecap="round" style={{ filter: glowFilter(ncol, 1.2) }} />
+        <circle cx={x} cy={y} r={sx(c, 14)} fill="#fff" style={{ filter: glowFilter(ncol, 1) }} />
+      </svg>
+      {li >= 0 && labs[li] && <div style={{ position: 'absolute', left: 0, width: c.W, top: y + R * 0.4, textAlign: 'center', direction: 'rtl', fontFamily: FONT.ui, fontWeight: 800, fontSize: sx(c, 40), color: '#fff', filter: glowFilter(ncol, 0.7) }}>{labs[li]}</div>}
+    </div>
+  );
+};
+export const GLASS_GAUGE: FxDef = {
+  desc: 'Performance: a glass dial (red → amber → green) on your chest; the needle swings to each value on its word and shakes when it is low («الأداء كويس… مترنح»)',
+  options: 'values (0..1, |), at (per value, |), labels (per value, |), x, y, r, color',
+  Front: GaugeFx,
+};
+
+// ---------- glass-calendar: a glass calendar page — its month pages flip from the first month to the last (a long period) ----------
+const CalendarFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const M = list(c, 'months', ['سبتمبر', 'أكتوبر', 'نوفمبر']); const T = ats(c, [0.2, 1.6]); const col = glowCol(c); const o = outK(c);
+  const x = sx(c, opt(c, 'x', 540)), y = sy(c, opt(c, 'y', 1320)), w = sx(c, opt(c, 'w', 300)), h = sy(c, 230);
+  const kin = k01(c, Math.max(0, T[0] - 0.25), 0.45); const kr = k01(c, T[0], Math.max(0.3, T[1] - T[0]), 'none');
+  const pos = kr * (M.length - 1), i = Math.min(M.length - 1, Math.floor(pos)), f = pos - i; const flip = i < M.length - 1 ? clamp(f * 1.4) : 0;
+  const page = (txt: string, rot: number, z: number) => (
+    <div style={{ position: 'absolute', left: x - w / 2, top: y - h / 2 + sy(c, 26), width: w, height: h - sy(c, 26), borderRadius: sx(c, 24), transformOrigin: 'top center',
+      transform: `rotateX(${rot}deg)`, backfaceVisibility: 'hidden', zIndex: z, display: 'flex', alignItems: 'center', justifyContent: 'center',
+      background: `linear-gradient(160deg, ${ka('#ffffff', 0.22)}, ${ka('#141218', 0.62)})`, backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)',
+      border: `1.5px solid ${ka('#ffffff', 0.65)}`, fontFamily: FONT.ui, fontWeight: 800, fontSize: sx(c, 56), color: '#fff', direction: 'rtl' }}>{txt}</div>
+  );
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o * clamp(kin * 1.4), perspective: sx(c, 1200) }}>
+      <div style={{ position: 'absolute', left: x - w / 2, top: y - h / 2, width: w, height: sy(c, 40), borderRadius: `${sx(c, 24)}px ${sx(c, 24)}px 0 0`, background: col, boxShadow: `0 0 ${sx(c, 30)}px ${ka(col, 0.7)}`, zIndex: 3 }} />
+      {page(M[Math.min(M.length - 1, i + (flip > 0 ? 1 : 0))], 0, 1)}
+      {flip > 0 && flip < 1 && page(M[i], -flip * 180, 2)}
+      {str(c, 'label', '') && <div style={{ position: 'absolute', left: 0, width: c.W, top: y + h / 2 + sy(c, 12), textAlign: 'center', direction: 'rtl', fontFamily: FONT.ui, fontWeight: 700, fontSize: sx(c, 36), color: '#fff', opacity: k01(c, T[1], 0.4), filter: glowFilter(col, 0.6) }}>{str(c, 'label', '')}</div>}
+    </div>
+  );
+};
+export const GLASS_CALENDAR: FxDef = {
+  desc: 'A long period: a glass calendar on your chest flips its month pages from the first month to the last («من أول سبتمبر… لين الجمعة البيضاء»)',
+  options: 'months (|), at (start | end), label (shown at the end), x, y, w, color',
+  Front: CalendarFx,
 };
