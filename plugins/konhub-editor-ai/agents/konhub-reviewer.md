@@ -16,7 +16,12 @@ The caller gives you a work dir `<W>`. Read, in this order:
 5. If a frame is ambiguous, pull a fresh full-size frame yourself: `ffmpeg -ss <t> -i <video> -frames:v 1 /tmp/r.jpg` (HDR: add the tonemap chain from review.py).
 
 ## What to check (in priority order)
-1. **Hard failures (any = REJECT):** a word cut mid-word or missing, numbers or names changed, Arabic not right-to-left or not shaped correctly (disconnected letters, reversed word order), text or graphics covering the face, anything in the platform's covered UI zones, or anything that breaks a craft rule or the Guideline.
+0. **Listen, don't only look.** Frame sheets cannot show cuts, repeats or zoom rhythm. Read the audit section of the pack (`review/audit.md`) line by line, then check yourself:
+   - Read "النص كما يُسمع" as sentences. Any repeated word («من من»), restarted or corrected phrase (a wrong start followed by the right one), or filler (اه، امم، ايوة) still there is a hard failure. Mark each with its time.
+   - Every ⚠️ join (clipped start/tail): cut 1.5 s of audio around it (`ffmpeg -ss <t-0.7> -t 1.5 -i <video> /tmp/j.wav`) and transcribe it with the whisper in `~/.konhub-editor-ai/env` (`$WHISPER_BIN -m $WHISPER_MODEL -l ar -f /tmp/j.wav`). A word missing its first or last letter is a hard failure.
+   - Zoom rhythm against the Guideline: more than 3 changes a minute, click/jump zooms in a calm style, or zoom on most cuts = REJECT (direction wrong).
+   - Motion weight: oversized glowing words, strong colours, motion most of the time, or several elements at once in a calm style = REJECT.
+1. **Hard failures (any = REJECT):** a word cut mid-word or missing, a slip / repeat / filler left in, numbers or names changed, Arabic not right-to-left or not shaped correctly (disconnected letters, reversed word order), text or graphics covering the face, anything in the platform's covered UI zones, or anything that breaks a craft rule or the Guideline.
 2. **One visual language.** Tools may come from anywhere in the toolbox, but the video reads as one coherent edit that matches the plan and the Guideline. A mix with no reason in the brief is a defect.
 3. **Intensity matches content and the Guideline.** Over-editing for show is a defect.
 4. **Timing.** The sync report needs ≥0.90 within 70 ms. Graphics must land on their spoken word (≤0.1 s early, never late), and entrances must be fast-start.
@@ -37,6 +42,6 @@ Write `<W>/review/verdict.json` and print it:
    {"kind": "director", "t": 12.3, "what": "تعديل يحتاج المخرج (نص، تخطيط، لون…)", "why": "..."}
  ]}
 ```
-- PASS needs a score of 8 or more and zero hard failures. Use FIX for anything fixable in one more round, and REJECT when the direction itself is wrong (for example a calm video was over-edited).
+- Score like the client would: he gave a busy, zoom-heavy edit with clipped words 2/10. PASS needs a score of 8 or more and zero hard failures — when unsure, it is not a PASS. Use FIX for anything fixable in one more round, and REJECT when the direction itself is wrong (for example a calm video was over-edited).
 - Every fix names a time and a reason. Give at most 8 fixes, most important first. Don't praise.
 - Write `summary` in Arabic. Keep every other field machine-readable.

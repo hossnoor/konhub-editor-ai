@@ -34,6 +34,9 @@ if [ ! -d "$H/node_modules/three-0.147.0" ] || [ ! -d "$H/node_modules/us-atlas"
 mkdir -p "$H/models"
 [ -s "$H/models/rvm_mobilenetv3_fp32.onnx" ] || curl -sSLf --retry 3 -o "$H/models/rvm_mobilenetv3_fp32.onnx.part" https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_mobilenetv3_fp32.onnx && [ -s "$H/models/rvm_mobilenetv3_fp32.onnx.part" ] && mv "$H/models/rvm_mobilenetv3_fp32.onnx.part" "$H/models/rvm_mobilenetv3_fp32.onnx"
 $PY -c "import onnxruntime" 2>/dev/null || $PY -m pip install $PIPF onnxruntime >/dev/null 2>&1
+# V1.8: كاشف الكلام للقص النظيف (Silero VAD — MIT، نموذج ONNX داخل الحزمة، بدون torch)
+$PY -c "import silero_vad" 2>/dev/null || $PY -m pip install $PIPF --no-deps silero-vad >/dev/null 2>&1
+$PY -c "import silero_vad" 2>/dev/null && ok "كاشف الكلام (16_vadcut)" || bad "كاشف الكلام ناقص — 16_vadcut ما بيشتغل"
 [ -s "$H/models/rvm_mobilenetv3_fp32.onnx" ] && $PY -c "import onnxruntime" 2>/dev/null && ok "قص الشخص (headout · cutout · behind)" || bad "قص الشخص ناقص — التخطيطات headout/cutout/behind ما بتشتغل"
 [ -d "$H/node_modules/gsap" ] && ok "GSAP + lottie (طبقة HTML)" || bad "GSAP ناقص — مشاهد HTML ما بتشتغل (npm i gsap بـ$H)"
 

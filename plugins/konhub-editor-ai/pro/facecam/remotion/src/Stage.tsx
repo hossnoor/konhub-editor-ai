@@ -55,7 +55,7 @@ const Slot: React.FC<{ p: Props; a: Active; slot: SlotName; map?: (f: Face) => F
 
 const Layer: React.FC<{ p: Props; a: Active; slot: SlotName; style?: React.CSSProperties; map?: (f: Face) => Face }> =
   ({ p, a, slot, style, map }) => (
-    <AbsoluteFill style={p.hdrGfx ? { ...style, filter: [style?.filter, `brightness(${p.hdrGfx})`].filter(Boolean).join(' ') } : style}>
+    <AbsoluteFill style={{ ...(p.hdrGfx ? { ...style, filter: [style?.filter, `brightness(${p.hdrGfx})`].filter(Boolean).join(' ') } : style), opacity: Number((a.o as any)?.opacity ?? 1) }}>
       {a.def.blur && (slot === 'Behind' || slot === 'Front')
         ? <CameraMotionBlur samples={a.def.blur} shutterAngle={200}><Slot p={p} a={a} slot={slot} map={map} /></CameraMotionBlur>
         : <Slot p={p} a={a} slot={slot} map={map} />}

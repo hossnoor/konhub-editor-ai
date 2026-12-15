@@ -35,6 +35,7 @@
 `bash skills/konhub-editor/scripts/setup.sh` (مرة بكل جلسة) — والمسارات الثانية: `bash studio/scripts/00_setup.sh`.
 
 ## السجل
+- **v1.8.0** — **قص نظيف حقيقي:** `14_vad.py` (Silero VAD بدون torch) · `16_vadcut.py` (كل سكتة تروح بلا ما تنقص حرف) · `17_verbatim.py` (تفريغ حرفي يكشف التكرار والتصحيح) · `18_audit.py` (يفحص كل نقطة قص، التكرار الباقي، إيقاع الزوم — والمراجع النهائي يقرأه ويسمع بنفسه). توهّج الزجاج صار أخف، و`opacity` لأي مؤثر.
 - **v1.7.0** — **`engine/15_tighten.py`:** يقص كل السكتات حتى وسط الجملة (بالطاقة كل 10ms). **`21_retime.py`** صار يتحمّل تخطّي Whisper (يرجع لـsync بدل ما يسحب الكلمات ثواني) وما يعيد retime على ملف معدّل. **مؤثرات عمق ورا الراس:** `glass-bigword` · `glass-halo-gauge` · `glass-library` · `glass-stamp` · `glass-stretch` · `glass-months`. والمخرج صار يدرس التأطير ويبني استعارة لكل فيديو بدل تكرار نفس الحركات.
 - **v1.6.0** — **`engine/21_retime.py`:** توقيت الكلمات بالمللي بعد القص (sync + Whisper DTW + تثبيت على بداية الصوت) وفحص كلمات الموشن بالسمع. مؤثرات زجاج جديدة: `glass-gauge` · `glass-calendar` · `glass-chart` بـ`fall` و`wave`.
 - **v1.5.0** — أربع مؤثرات زجاج جديدة: `glass-lock` · `glass-years` · `glass-checklist` (مع `layout: sides` جنب الراس) · `glass-flip`، و`glass-chart` صار يرسم خطين (بطيء/سريع). «@كلمة» صارت تنلقى من بداية المؤثر (قبل كلمته داخل `pre`).

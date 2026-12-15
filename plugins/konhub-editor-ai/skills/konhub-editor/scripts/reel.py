@@ -555,7 +555,8 @@ def cmd_cut(w):
         WJ(w, "probe.json", J(w, "probe_hdr.json")); os.remove(os.path.join(w, "probe_hdr.json"))
     probe = J(w, "probe.json"); hdr = probe["hdr"]; reel = J(w, "reel.json", {})
     k = J(w, "cut.json")["keep"]; video = probe["video"]
-    if reel.get("tailGuard", True):                                   # V4: نهايات الكلمات بالصوت (reel.json ← tailGuard:false يقفله)
+    if reel.get("tailGuard", True) and J(w, "cut.json").get("method") != "vadcut":   # V1.8: 16_vadcut already pads by voice, and its slip edges are verified by ear — never move them
+                                                                      # V4: نهايات الكلمات بالصوت (reel.json ← tailGuard:false يقفله)
         k2, moved = _tailguard(w, k)
         if moved:
             cj = J(w, "cut.json"); cj["keep_before_tailguard"] = cj.get("keep_before_tailguard", k); cj["keep"] = k2; WJ(w, "cut.json", cj); k = k2

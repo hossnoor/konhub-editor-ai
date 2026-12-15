@@ -76,6 +76,8 @@ def pack(w, video=None):
           "", "## نوافذ الموشن", *[f"- {m}" for m in reel.get("motion", [])],
           "", "## فحص المناطق الآمنة", ((safe.stdout + safe.stderr)[-1500:] if safe else "—"),
           "", "## البريف", brief or "—"]
+    au = subprocess.run([sys.executable, os.path.join(HERE, "..", "engine", "18_audit.py"), w], capture_output=True, text=True, timeout=900)
+    md += ["", "## ⛔ التدقيق الآلي (18_audit — نقاط القص، التكرار الباقي، إيقاع الزوم)", open(os.path.join(R, "audit.md"), encoding="utf-8").read() if os.path.exists(os.path.join(R, "audit.md")) else (au.stdout + au.stderr)[-2000:]]
     open(os.path.join(R, "pack.md"), "w", encoding="utf-8").write("\n".join(md))
     print(f"→ {os.path.join(R, 'pack.md')} · {len(sheets)} ورقة لقطات")
 

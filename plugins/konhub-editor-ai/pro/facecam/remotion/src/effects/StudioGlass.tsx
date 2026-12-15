@@ -12,8 +12,9 @@ const sy = (c: FxCtx, v: number) => (v * c.H) / 1920;
 const glowCol = (c: FxCtx) => str(c, 'color', K.acc);
 const light = (c: FxCtx) => mix('#ffffff', glowCol(c), 0.18);
 // a soft dark contact shadow first (reads on light shirts and bright walls), then the warm light
+// V1.8 calm studio: the glow is a soft halo, not a neon sign (حسام: «مشع بدرجة بسيطة»)
 const glowFilter = (col: string, k = 1) =>
-  `drop-shadow(0 ${2 * k}px ${5 * k}px rgba(0,0,0,0.45)) drop-shadow(0 0 ${4 * k}px ${ka(col, 1)}) drop-shadow(0 0 ${14 * k}px ${ka(col, 0.7)}) drop-shadow(0 0 ${36 * k}px ${ka(col, 0.38)})`;
+  `drop-shadow(0 ${2 * k}px ${5 * k}px rgba(0,0,0,0.4)) drop-shadow(0 0 ${3 * k}px ${ka(col, 0.75)}) drop-shadow(0 0 ${12 * k}px ${ka(col, 0.32)})`;
 const ats = (c: FxCtx, d: number[]) => list(c, 'at', d.map(String)).map(Number);
 /** 0→1 over `dur` from `t0`, smooth. */
 const k01 = (c: FxCtx, t0: number, dur = 0.45, ease = 'expo.out') => e(ease, c.t, t0, dur);
@@ -648,13 +649,13 @@ const HaloGaugeFx: React.FC<{ c: FxCtx }> = ({ c }) => {
       <svg style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }} width={c.W} height={c.H}>
         <defs><linearGradient id="hg" gradientUnits="userSpaceOnUse" x1={P(A0)[0]} y1={0} x2={P(A1)[0]} y2={0}>
           <stop offset="0" stopColor="#ff4d63" /><stop offset="0.5" stopColor="#ffc35a" /><stop offset="1" stopColor="#5fe3a1" /></linearGradient></defs>
-        <path d={arc(A0, A0 + span)} stroke="url(#hg)" strokeWidth={sx(c, 16)} fill="none" strokeLinecap="round" opacity={0.85} style={{ filter: 'drop-shadow(0 0 12px rgba(255,255,255,0.35))' }} />
+        <path d={arc(A0, A0 + span)} stroke="url(#hg)" strokeWidth={sx(c, opt(c, 'stroke', 8))} fill="none" strokeLinecap="round" opacity={0.8} style={{ filter: 'drop-shadow(0 0 12px rgba(255,255,255,0.35))' }} />
         <path d={arc(A0, A0 + span)} stroke="#fff" strokeWidth={sx(c, 2)} fill="none" opacity={0.6} transform={`translate(0,${-sx(c, 14)})`} />
-        {li >= 0 && <circle cx={mx} cy={my} r={sx(c, 24)} fill="#fff" stroke={mcol} strokeWidth={sx(c, 8)} style={{ filter: glowFilter(mcol, 1.6) }} />}
+        {li >= 0 && <circle cx={mx} cy={my} r={sx(c, 15)} fill="#fff" stroke={mcol} strokeWidth={sx(c, 5)} style={{ filter: glowFilter(mcol, 1.6) }} />}
       </svg>
       {li >= 0 && labs[li] && (() => { const k = k01(c, T[li], 0.4); const rgt = v >= 0.5; return (
         <div style={{ position: 'absolute', left: rgt ? mx - sx(c, 40) : mx - sx(c, 260), width: sx(c, 300), top: my + sy(c, 40), textAlign: rgt ? 'left' : 'right', direction: 'rtl',
-          fontFamily: FONT.ui, fontWeight: 800, fontSize: sx(c, 46), color: '#fff', opacity: k, filter: glowFilter(mcol, 0.9) }}>{labs[li]}</div>); })()}
+          fontFamily: FONT.ui, fontWeight: 700, fontSize: sx(c, opt(c, 'labelSize', 36)), color: '#fff', opacity: k, filter: glowFilter(mcol, 0.6) }}>{labs[li]}</div>); })()}
     </div>
   );
 };
@@ -714,8 +715,8 @@ const StampFx: React.FC<{ c: FxCtx }> = ({ c }) => {
           <div key={i} style={{ position: 'absolute', left: x, top: y, transform: `translate(-50%,-50%) rotate(${(i % 2 ? 1 : -1) * 8}deg) scale(${1.6 - 0.6 * k})`, opacity: clamp(k * 1.5) * (fresh ? 1 : 0.7),
             padding: `${sy(c, 14)}px ${sx(c, 30)}px`, borderRadius: sx(c, 22), whiteSpace: 'nowrap', direction: 'rtl',
             background: `linear-gradient(160deg, ${ka(col, 0.6)}, ${ka('#141218', 0.6)})`, border: `2px solid ${ka('#ffffff', 0.85)}`,
-            boxShadow: `0 0 ${sx(c, fresh ? 40 : 14)}px ${ka(col, 0.7)}, 0 ${sy(c, 8)}px ${sy(c, 20)}px rgba(0,0,0,0.4)`,
-            fontFamily: FONT.ui, fontWeight: 900, fontSize: sx(c, 44), color: '#fff' }}>{lab}</div>
+            boxShadow: `0 0 ${sx(c, fresh ? 22 : 8)}px ${ka(col, 0.5)}, 0 ${sy(c, 8)}px ${sy(c, 20)}px rgba(0,0,0,0.4)`,
+            fontFamily: FONT.ui, fontWeight: 800, fontSize: sx(c, opt(c, 'size', 34)), color: '#fff' }}>{lab}</div>
         ); })}
     </div>
   );
@@ -731,15 +732,15 @@ const StretchFx: React.FC<{ c: FxCtx }> = ({ c }) => {
   const T = ats(c, [0.2, 2.0, 4.0]); const o = outK(c); const col = glowCol(c); const L = list(c, 'labels', ['سبتمبر', 'نوفمبر']);
   const y = sy(c, opt(c, 'y', 0)) || c.face.top + sy(c, 60); const xr = sx(c, 1000), xl = sx(c, 80);
   const kin = k01(c, T[0], 0.5); const ks = k01(c, T[1], 1.2, 'power2.inOut'); const kd = T[2] !== undefined ? k01(c, T[2], 0.8) : 0;
-  const x0 = xr, x1 = lerp(xr - sx(c, 180), xl, ks); const h = sy(c, 26);
+  const x0 = xr, x1 = lerp(xr - sx(c, 180), xl, ks); const h = sy(c, opt(c, 'h', 14));
   const ticks = Array.from({ length: 9 }, (_, i) => i / 8);
   return (
     <div style={{ position: 'absolute', inset: 0, opacity: o * clamp(kin * 1.4), filter: `grayscale(${kd * 0.8})` }}>
       <div style={{ position: 'absolute', left: x1, top: y - h / 2, width: x0 - x1, height: h, borderRadius: h,
-        background: `linear-gradient(270deg, ${col}, ${ka(col, 0.25 + 0.5 * (1 - kd))})`, boxShadow: `0 0 ${sx(c, 30 * (1 - kd) + 8)}px ${ka(col, 0.8)}`, border: `1.5px solid ${ka('#ffffff', 0.8)}` }} />
+        background: `linear-gradient(270deg, ${col}, ${ka(col, 0.25 + 0.5 * (1 - kd))})`, boxShadow: `0 0 ${sx(c, 14 * (1 - kd) + 4)}px ${ka(col, 0.55)}`, border: `1.5px solid ${ka('#ffffff', 0.8)}` }} />
       {ticks.map((u, i) => { const x = x0 - u * (x0 - x1); return <div key={i} style={{ position: 'absolute', left: x - 2, top: y + h, width: 4, height: sy(c, 18), background: ka('#ffffff', 0.6 * ks) }} />; })}
-      <div style={{ position: 'absolute', left: x0 - sx(c, 200), width: sx(c, 200), top: y - h - sy(c, 62), textAlign: 'right', direction: 'rtl', fontFamily: FONT.ui, fontWeight: 800, fontSize: sx(c, 46), color: '#fff', filter: glowFilter(col, 0.8) }}>{L[0]}</div>
-      {ks > 0.6 && <div style={{ position: 'absolute', left: x1, width: sx(c, 220), top: y - h - sy(c, 62), textAlign: 'left', direction: 'rtl', fontFamily: FONT.ui, fontWeight: 800, fontSize: sx(c, 46), color: '#fff', opacity: clamp((ks - 0.6) * 2.5), filter: glowFilter(col, 0.8) }}>{L[1]}</div>}
+      <div style={{ position: 'absolute', left: x0 - sx(c, 200), width: sx(c, 200), top: y - h - sy(c, 62), textAlign: 'right', direction: 'rtl', fontFamily: FONT.ui, fontWeight: 700, fontSize: sx(c, 36), color: '#fff', filter: glowFilter(col, 0.5) }}>{L[0]}</div>
+      {ks > 0.6 && <div style={{ position: 'absolute', left: x1, width: sx(c, 220), top: y - h - sy(c, 62), textAlign: 'left', direction: 'rtl', fontFamily: FONT.ui, fontWeight: 700, fontSize: sx(c, 36), color: '#fff', opacity: clamp((ks - 0.6) * 2.5), filter: glowFilter(col, 0.5) }}>{L[1]}</div>}
     </div>
   );
 };
@@ -759,7 +760,7 @@ const MonthsFx: React.FC<{ c: FxCtx }> = ({ c }) => {
       <svg style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }} width={c.W} height={c.H}>
         {Array.from({ length: n }, (_, i) => { const a = (340 - (140 * i) / (n - 1)) * Math.PI / 180; const x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R;
           const on = clamp(kl * n - i); const kin = k01(c, T[0] - 0.4 + i * 0.02, 0.4);
-          return <g key={i} opacity={kin}><circle cx={x} cy={y} r={sx(c, 16 + 6 * on)} fill={on > 0 ? col : ka('#ffffff', 0.12)} stroke="#fff" strokeWidth={sx(c, 2)} style={{ filter: on > 0 ? glowFilter(col, 1.2) : undefined }} /></g>; })}
+          return <g key={i} opacity={kin}><circle cx={x} cy={y} r={sx(c, opt(c, 'dot', 10) * (1 + 0.35 * on))} fill={on > 0 ? col : ka('#ffffff', 0.12)} stroke="#fff" strokeWidth={sx(c, 2)} style={{ filter: on > 0 ? glowFilter(col, 1.2) : undefined }} /></g>; })}
       </svg>
       {str(c, 'label', '') && <div style={{ position: 'absolute', left: 0, width: c.W, top: cy - R - sy(c, 10), textAlign: 'center', direction: 'rtl', fontFamily: FONT.ui, fontWeight: 900, fontSize: sx(c, 52), color: '#fff', opacity: k01(c, T[1] - 0.2, 0.4), filter: glowFilter(col, 0.9) }}>{str(c, 'label', '')}</div>}
     </div>
