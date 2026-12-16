@@ -15,12 +15,15 @@ The caller gives you a work dir `<W>`. Read, in this order:
 4. The user's Guideline, if it exists. Run `python3 <plugin>/skills/konhub-editor/scripts/guideline.py show`, which prints identity, profile and taste. A Guideline rule overrides the route's defaults.
 5. If a frame is ambiguous, pull a fresh full-size frame yourself: `ffmpeg -ss <t> -i <video> -frames:v 1 /tmp/r.jpg` (HDR: add the tonemap chain from review.py).
 
+## How to judge
+The user's Guideline is a **style and a feel, not a rulebook**. Technical specs (delivery, grade, caption spec, cover, end card, safe zones, timing, clean cuts) are checked to the letter. Directing (motion, zoom, emphasis, key moments) is judged **like a creative director watching as a viewer**: does each choice fit *this* shot and *this* sentence? Is it beautiful? Does it read? Does it ever annoy the eye? Did the key moments (hook, core term, conclusion) get a moment designed for them? Never pass or fail on counts — explain what you saw and why it works or does not.
+
 ## What to check (in priority order)
 0. **Listen, don't only look.** Frame sheets cannot show cuts, repeats or zoom rhythm. Read the audit section of the pack (`review/audit.md`) line by line, then check yourself:
    - Read "النص كما يُسمع" as sentences. Any repeated word («من من»), restarted or corrected phrase (a wrong start followed by the right one), or filler (اه، امم، ايوة) still there is a hard failure. Mark each with its time.
    - Every ⚠️ join (clipped start/tail): cut 1.5 s of audio around it (`ffmpeg -ss <t-0.7> -t 1.5 -i <video> /tmp/j.wav`) and transcribe it with the whisper in `~/.konhub-editor-ai/env` (`$WHISPER_BIN -m $WHISPER_MODEL -l ar -f /tmp/j.wav`). A word missing its first or last letter is a hard failure.
-   - Zoom rhythm against the Guideline: more than 3 changes a minute, click/jump zooms in a calm style, or zoom on most cuts = REJECT (direction wrong).
-   - Motion weight: oversized glowing words, strong colours, motion most of the time, or several elements at once in a calm style = REJECT.
+   - Zoom: watch it. Sudden jumps landing on consecutive cuts tire the eye (REJECT). A frame that never breathes feels dead (FIX). The calm studio style lives on smooth zoom-in / zoom-out that follows the thought.
+   - Motion: is each piece light, beautiful and readable in this framing (not hidden behind the head, not covering the face)? Does it fit the sentence? Heavy, noisy or decorative-for-nothing motion in a calm style = REJECT.
 1. **Hard failures (any = REJECT):** a word cut mid-word or missing, a slip / repeat / filler left in, numbers or names changed, Arabic not right-to-left or not shaped correctly (disconnected letters, reversed word order), text or graphics covering the face, anything in the platform's covered UI zones, or anything that breaks a craft rule or the Guideline.
 2. **One visual language.** Tools may come from anywhere in the toolbox, but the video reads as one coherent edit that matches the plan and the Guideline. A mix with no reason in the brief is a defect.
 3. **Intensity matches content and the Guideline.** Over-editing for show is a defect.

@@ -81,9 +81,14 @@ if mv:
     gaps = np.diff([m['t'] for m in ch]) if len(ch) > 1 else [99]
     rate = len(ch) / dur * 60
     out.append(f'## الزوم: {len(ch)} تغيير · {rate:.1f}/دقيقة · قفزات فورية {len(jumps)} · أقصر فاصل {min(gaps):.2f}ث')
-    if rate > 18: out.append('- ⚠️ زوم كثير (مزعج) — الهدف ~10–14/دقيقة متنوّع'); bad += 1
-    if rate < 6: out.append('- ⚠️ زوم قليل («كأنه معدوم») — الهدف ~10–14/دقيقة: دفع بطيء، دفعة سريعة، قطع مباشر على جملة جديدة'); bad += 1
-    if len(jumps) > 0.6 * len(ch): out.append('- ⚠️ أغلب الزوم قفزات فورية — نوّع بالدفع البطيء والسريع'); bad += 1
+    out.append('- (وصف بس — الحكم بالعين: هل الزوم يمشي مع الفكرة ولا يقفز مع القصات؟)')
+    cuts = []; acc = 0
+    for s_, e_ in keep: acc += DUR(s_, e_); cuts.append(acc)
+    on_cut = [m for m in jumps if any(abs(m['t'] - c) < 0.12 for c in cuts)]
+    run = 0; worst = 0
+    for i in range(1, len(on_cut)):
+        run = run + 1 if on_cut[i]['t'] - on_cut[i - 1]['t'] < 6 else 0; worst = max(worst, run)
+    if worst >= 2: out.append(f'- ⚠️ قفزات زوم ورا بعض على قصات متتالية ({worst + 1} بأقل من 6ث بين كل وحدة) — العين تتعب'); bad += 1
 # 4) motion share
 pro = J('pro.json', {})
 if pro.get('beats'):
