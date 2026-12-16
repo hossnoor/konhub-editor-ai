@@ -604,7 +604,7 @@ const BigWordFx: React.FC<{ c: FxCtx }> = ({ c }) => {
   const pair = words.length > 1; const fs = sx(c, opt(c, 'size', pair ? 120 : 170));
   const y = sy(c, opt(c, 'y', 0)) || c.face.top + sy(c, 120);
   const col = mode === 'fall' ? mix(glowCol(c), '#ff4d63', ke) : glowCol(c);
-  const cols = list(c, 'colors', []); const x1 = opt(c, 'x', 0);
+  const cols = list(c, 'colors', []); const x1 = opt(c, 'x', 0); const tS = opt(c, 'strike', -1);
   // Arabic must stay joined: never split a word into letters — fall/tilt whole words
   const glyph = (w: string, cc: string, d: number, j: number) => (
     <span key={j} style={{ display: 'inline-block', margin: `0 ${fs * 0.12}px`, color: ka('#ffffff', 0.18), WebkitTextStroke: `${sx(c, 2.6)}px ${ka(mix('#ffffff', cc, 0.25 + 0.6 * d), 0.95)}`,
@@ -614,12 +614,15 @@ const BigWordFx: React.FC<{ c: FxCtx }> = ({ c }) => {
       {words.map((w, i) => {
         const k = k01(c, T[i] ?? T[0], 0.7, 'power3.out'); if (k <= 0) return null;
         const x = pair ? (i === 0 ? sx(c, opt(c, 'xr', 860)) : sx(c, opt(c, 'xl', 220))) : x1 ? sx(c, x1) : c.W / 2;
-        const cc = cols[i] || col; const dim = mode === 'dim' ? ke : 0;
+        const cc = cols[i] || col; const dim = mode === 'dim' ? ke : (tS >= 0 ? 0.45 * k01(c, tS + 0.2, 0.6) : 0);
         const parts = w.split(' ');
         return (
           <div key={i} style={{ position: 'absolute', left: x - c.W, width: c.W * 2, top: y - fs * 0.62 + (1 - k) * sy(c, 80), textAlign: 'center', direction: 'rtl', whiteSpace: 'nowrap',
             fontFamily: FONT.ui, fontWeight: 900, fontSize: fs, lineHeight: 1.1, opacity: clamp(k * 1.3) * (1 - 0.6 * dim), filter: `blur(${(1 - k) * 12}px) grayscale(${dim})` }}>
             {parts.map((p, j) => glyph(p, cc, mode === 'fall' ? clamp((ke - j * 0.15) * 1.3) : 0, j))}
+            {tS >= 0 && (() => { const ks = k01(c, tS + i * 0.12, 0.45, 'power2.out'); return ks > 0 ? (
+              <div style={{ position: 'absolute', left: '50%', top: '52%', width: `${fs * 0.55 * Array.from(w).length * ks}px`, transform: `translate(-50%, -50%) rotate(-4deg)`,
+                height: sy(c, 5), borderRadius: sy(c, 4), background: '#ff5a6a', boxShadow: `0 0 ${sx(c, 10)}px ${ka('#ff5a6a', 0.7)}` }} />) : null; })()}
           </div>
         );
       })}
@@ -628,7 +631,7 @@ const BigWordFx: React.FC<{ c: FxCtx }> = ({ c }) => {
 };
 export const GLASS_BIGWORD: FxDef = {
   desc: 'A huge glowing glass word rises BEHIND your head (your head hides its middle — depth). mode fall: on `effect` it turns red and its letters drop; dim: it fades to grey. Two words (text: a|b) sit on the right and left of your head, each on its word',
-  options: 'text (one word, or right|left), at (per word), mode (glow|fall|dim), effect (second), size, y, x (single word beside the head instead of centred — use it when the head would hide a short word), xr, xl, colors (|), color',
+  options: 'text (one word, or right|left), at (per word), mode (glow|fall|dim), effect (second), strike (second: a thin red glass line crosses each word and it dims), size, y, x (single word beside the head instead of centred — use it when the head would hide a short word), xr, xl, colors (|), color',
   Behind: BigWordFx,
 };
 
@@ -692,8 +695,8 @@ const LibraryFx: React.FC<{ c: FxCtx }> = ({ c }) => {
           </div>
         );
       })}
-      {kf > 0 && str(c, 'fadeLabel', '') && <div style={{ position: 'absolute', left: 0, width: c.W, top: c.face.top - sy(c, 10), textAlign: 'center', fontFamily: FONT.ui, fontWeight: 900, fontSize: sx(c, 110), direction: 'ltr',
-        color: ka('#ffffff', 0.16), WebkitTextStroke: `${sx(c, 2.4)}px ${ka('#ffffff', 0.9 * kf)}`, filter: glowFilter(col, kf), opacity: kf }}>{str(c, 'fadeLabel', '')}</div>}
+      {kf > 0 && str(c, 'fadeLabel', '') && <div style={{ position: 'absolute', left: 0, width: c.W, textAlign: 'center', fontFamily: FONT.ui, fontWeight: 800, fontSize: sx(c, opt(c, 'fadeSize', 110)), direction: 'ltr',
+        color: ka('#ffffff', 0.14), WebkitTextStroke: `${sx(c, 2)}px ${ka('#ffffff', 0.85 * kf)}`, filter: glowFilter(col, 0.7 * kf), opacity: kf, top: c.face.top - sy(c, opt(c, 'fadeY', 10)) }}>{str(c, 'fadeLabel', '')}</div>}
     </div>
   );
 };

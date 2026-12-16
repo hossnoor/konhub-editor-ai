@@ -81,8 +81,9 @@ if mv:
     gaps = np.diff([m['t'] for m in ch]) if len(ch) > 1 else [99]
     rate = len(ch) / dur * 60
     out.append(f'## الزوم: {len(ch)} تغيير · {rate:.1f}/دقيقة · قفزات فورية {len(jumps)} · أقصر فاصل {min(gaps):.2f}ث')
-    if rate > 3: out.append('- ⚠️ زوم كثير — الأسلوب الرايق: تغيير كل 15–30ث تقريباً، على انتقال فكرة، مو على كل قص'); bad += 1
-    if min(gaps) < 2: out.append('- ⚠️ حركتين زوم ورا بعض بأقل من ثانيتين'); bad += 1
+    if rate > 18: out.append('- ⚠️ زوم كثير (مزعج) — الهدف ~10–14/دقيقة متنوّع'); bad += 1
+    if rate < 6: out.append('- ⚠️ زوم قليل («كأنه معدوم») — الهدف ~10–14/دقيقة: دفع بطيء، دفعة سريعة، قطع مباشر على جملة جديدة'); bad += 1
+    if len(jumps) > 0.6 * len(ch): out.append('- ⚠️ أغلب الزوم قفزات فورية — نوّع بالدفع البطيء والسريع'); bad += 1
 # 4) motion share
 pro = J('pro.json', {})
 if pro.get('beats'):

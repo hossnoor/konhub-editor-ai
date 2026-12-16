@@ -121,6 +121,37 @@ def _match_lut(outs, bases, pre):
     return lut
 
 
+def _person_fix(job, pairs):
+    """V1.8.1 — while an effect is on, Remotion redraws you from person.webm (VP9 + alpha), and Chrome decodes that a few
+    levels darker in the shadows (black shirt −6…−8) — حسام: «مع لقطات الموشن لون الفيديو يتغير». Measure the drift on your
+    solid core (matte ≈ 1, no graphics over you) against the untouched frame and pull it back, only where you are."""
+    import cv2
+    mk = os.path.join(job, "matte.mkv")
+    if not os.path.exists(mk) or not pairs: return 0
+    H, W = cv2.imread(pairs[0][1]).shape[:2]
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", mk, "-vf", f"scale={W}:{H}", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True).stdout
+    M = np.frombuffer(raw, np.uint8).reshape(-1, H, W)
+    fixed = 0
+    for dst, base, j in pairs:
+        if j >= len(M) or not os.path.exists(base): continue
+        O = cv2.imread(dst); B = cv2.imread(base); m = M[j]
+        core = (m > 250)[::4, ::4]; o4 = O[::4, ::4].astype(np.int16); b4 = B[::4, ::4].astype(np.int16)
+        ok = core & (np.abs(o4 - b4).max(axis=2) < 25)
+        if ok.sum() < 2000: continue
+        if np.abs(np.median((o4 - b4)[ok], axis=0)).max() < 1.5: continue      # no drift on this frame (person layer not drawn)
+        lut = np.zeros((3, 256), np.uint8); v = np.arange(256, dtype=np.float32)
+        for ch in range(3):
+            x = b4[..., ch][ok].astype(np.float32); y = o4[..., ch][ok].astype(np.float32)
+            g, o = np.polyfit(x, y, 1)
+            if abs(g - 1) > 0.15 or abs(o) > 20: break
+            lut[ch] = np.clip(np.round((v - o) / g), 0, 255).astype(np.uint8)
+        else:
+            C = np.stack([cv2.LUT(O[..., ch], lut[ch]) for ch in range(3)], axis=2)
+            a = cv2.GaussianBlur(m, (0, 0), 1.5).astype(np.float32)[..., None] / 255
+            cv2.imwrite(dst, (O * (1 - a) + C * a + 0.5).astype(np.uint8), [cv2.IMWRITE_JPEG_QUALITY, 95]); fixed += 1
+    return fixed
+
+
 # ── 3) كل مقطع: تتبّع ← خطة ← رندر Remotion ← فريماته ترجع مكانها
 pro_dir = os.path.join(w, "pro"); os.makedirs(pro_dir, exist_ok=True)
 only = int(sys.argv[sys.argv.index("--only-seg") + 1]) if "--only-seg" in sys.argv else None
@@ -177,7 +208,8 @@ for k, sg in enumerate(segs):
             if lut_ is None: shutil.copy(f, dst_)
             else: A_ = np.asarray(Image.open(f).convert("RGB")); Image.fromarray(np.stack([lut_[q_][A_[..., q_]] for q_ in range(3)], axis=2)).save(dst_, quality=95)
             got.append(f)
-    print(f"  ✅ مقطع {k}: {len(got)} فريم رجعت مكانها", flush=True)
+    nf = _person_fix(job, [(os.path.join(sdr, f"{i0 + j:05d}.jpg"), os.path.join(base_sdr, f"{i0 + j:05d}.jpg"), j) for j in range(len(got))])
+    print(f"  ✅ مقطع {k}: {len(got)} فريم رجعت مكانها" + (f" · لون الشخص انضبط بـ{nf} فريم" if nf else ""), flush=True)
 if "--still" in sys.argv: sys.exit()
 
 # ── 4) الشغل يصير SDR: الفريمات + الألوان + الكابشن يختفي وقت المؤثر اللي فيه نص + بلا زوم داخل المؤثرات
