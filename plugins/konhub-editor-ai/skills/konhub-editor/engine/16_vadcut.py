@@ -15,9 +15,10 @@ sp = importlib.util.spec_from_file_location('vad', os.path.join(HERE, '14_vad.py
 wav = os.path.join(W, 'a.wav'); P, a = V.probs(wav); FR = 0.032; dur = len(a) / 16000
 h = 160; e = np.array([20 * np.log10(np.sqrt((a[i:i + h] ** 2).mean()) + 1e-9) for i in range(0, len(a) - h, h)])
 floor = np.percentile(e, 8)
+THR = max(floor + QUIET, np.percentile(e, 92) - 27)   # V1.9: a very quiet room (external mic) puts floor+20 below breaths and room tail — also measure down from the speech level
 p10 = np.array([P[min(len(P) - 1, int(i * 0.01 / FR))] for i in range(len(e))])
 # silence = level near the room floor, or (detector sure there is no voice and level low: soft breaths)
-q = (e < floor + QUIET) | ((p10 < 0.3) & (e < floor + 28))   # breaths and soft hums between phrases (≈ floor+10…20 dB) are silence; speech sits at floor+30…40
+q = (e < THR) | ((p10 < 0.3) & (e < THR + 7))   # breaths and soft hums between phrases (≈ floor+10…20 dB) are silence; speech sits at floor+30…40
 R, i, last = [], 0, 0.0
 while i < len(q):
     if q[i]:
