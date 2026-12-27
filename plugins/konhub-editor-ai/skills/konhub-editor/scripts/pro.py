@@ -228,8 +228,8 @@ for f_ in ("hoss.js", "motion-kit.js", "blocks.js", "mblur.js", "hlayer.js"):   
 cap["hide"] = [[b["s"], b["e"]] for b in beats if b["hide"]]; r["caption"] = cap
 r["name"] = (r.get("name") or "reel").replace(" Pro", "") + " Pro"; WJ("reel.json", r)
 z = J("zoom.json", {"moves": []})
-z["moves"] = [m for m in z["moves"] if m.get("why") != "رجوع قبل مؤثر Pro" and not any(b["s"] - 0.8 <= m["t"] <= b["e"] + 0.2 for b in beats)]
-for b in beats: z["moves"].append({"t": round(b["s"] - 0.05, 2), "dur": 0, "to": 1.0, "why": "رجوع قبل مؤثر Pro"})
+# V1.9: الزوم يمشي بنعومة داخل الموشن (الرسومات محروقة بالفريمات فتتحرك مع الكادر). قبل: كان ينحذف ويرجع 1.0 بقفزة قبل كل مؤثر ← زوم مفاجئ.
+z["moves"] = [m for m in z["moves"] if m.get("why") != "رجوع قبل مؤثر Pro"]
 z["moves"].sort(key=lambda m: m["t"]); WJ("zoom.json", z)
 S = os.path.join(HERE, "reel.py")
 pick = sys.argv[sys.argv.index("--pick") + 1] if "--pick" in sys.argv else None

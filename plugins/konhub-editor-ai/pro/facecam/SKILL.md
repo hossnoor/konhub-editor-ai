@@ -127,6 +127,9 @@ combined plans show effects working together (`examples/editorial-hook.json`, `e
 | `glass-stamp` | **Studio depth:** repetition — the same glass tag is stamped around the head again and again, one per word. | `label`, `at` |
 | `glass-stretch` | **Studio depth:** a long period — a timeline bar behind the head appears short, stretches across the frame, then dulls. | `labels` (first\|last), `at` (appear\|stretch\|dull), `y` |
 | `glass-months` | **Studio depth:** the whole year — 12 glowing dots arc over the head and light one after another. | `at` (start\|all lit), `label`, `r` |
+| `glass-ad-feed` | **Studio, close framing:** a small glass phone beside the head shows an ad; on each `swipes` word the feed scrolls and the SAME ad returns (day counter, colour loss); on `gone` it is flicked away. | `swipes`, `gone`, `unit`, `day`, `tired`, `tired0`, `x` `y` `w` |
+| `glass-cart` | **Studio, close framing:** persuasion — a cart beside the head fills with light; each message travels behind the head and drops in on its word; `shake` = not enough; `full` = glow + tick. | `hits`, `levels`, `level0`, `shake`, `full`, `x` `y` `size` |
+| `glass-funnel` | **Studio, close framing:** a tall funnel beside the head; people fall through; from `leak` most slip out early (red); on `close` a lid shuts. | `leak`, `close`, `x` `y` `w` `h`, `every`, `speed` |
 | `glass-calendar` | **Studio glass:** a long period — a glass calendar flips its month pages from the first month to the last. | `months` (\|), `at` (start \| end), `label`, `x` `y` `w`, `color` |
 | `tier-list` | Classic creator tier list (pastel S-D tiles, charcoal bars, white items) under the chin; items drop in every 4 frames, rows nudge as they land, status rolls to "Ranked". | `text` (topic), `S` `A` `B` `C` `D` (items with `\|`), `logos` (folder; file names = items) |
 

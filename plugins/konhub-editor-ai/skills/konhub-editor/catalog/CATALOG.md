@@ -52,7 +52,7 @@ _السكتات، التأتأة، الإعادات، الحذف_
 | `X-07` | سماع فترة | قبل أي قص تردد أو remove | `reel.py listen <work> من إلى` | Hoss |
 | `X-08` | تصحيحات محفوظة | اسم يتكرر غلط | `reel.py correct <work> «غلط» «صح»` | Hoss |
 | `X-09` | حذف جملة كاملة | جملة زايدة | `engine/10_script_edit.py <work> drop N` | Hoss |
-| `X-10` | قفزات القص (Jump cut zoom) | تلقائي (cutZoom) | `reel.json ← cutZoom` | Hoss |
+| `X-10` | قفزات القص (Jump cut zoom) | مطفي افتراضياً (cutZoom) | `reel.json ← cutZoom` | Hoss |
 | `X-12` | فحص الملابس (قشور، غير مكوية) | كل فيديو — تلقائي بمسار الكلام | `تلقائي داخل cut (reel.json ← clothes) · Studio: reel.py clothes - <الفيديو>` | Hoss |
 | `X-11` | الضحكة ووقفة النكتة | كوميدي/عفوي | `references/cutting.md` | Hoss |
 

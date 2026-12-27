@@ -110,7 +110,7 @@ def cmd_init(video, w):
     Image.new("RGBA", (8, 8), (0, 0, 0, 0)).save(os.path.join(w, "logo.png"))
     if not J(w, "reel.json"):
         WJ(w, "reel.json", {"motion": [], "cover": None, "caption": {"style": "brand", "maxLines": 1, "anchor": 700, "hideInMotion": True},
-                            "endFade": 1.0, "cutZoom": True, "audio": {"clean": "auto"}, "progressBar": False})
+                            "endFade": 1.0, "cutZoom": False, "audio": {"clean": "auto"}, "progressBar": False})
     if not J(w, "sfx.json"): WJ(w, "sfx.json", {"outro": 0.8})
     sh([PY, os.path.join(ENGINE, "01_cut_plan.py"), w], stdout=subprocess.DEVNULL)
     nf = _noise_floor(os.path.join(w, "a.wav"))
@@ -562,7 +562,7 @@ def cmd_cut(w):
             cj = J(w, "cut.json"); cj["keep_before_tailguard"] = cj.get("keep_before_tailguard", k); cj["keep"] = k2; WJ(w, "cut.json", cj); k = k2
             print(f"🔚 حارس نهايات الكلمات: {moved} حد اتعدّل عشان ما ينقص ذيل كلمة — الكابشن ينعاد محاذاته")
             if os.path.exists(os.path.join(w, "caps.json")): sh([PY, os.path.join(ENGINE, "02_captions.py"), w], stdout=subprocess.DEVNULL)
-    Z = [1.00, 1.06, 1.00, 1.04, 1.00, 1.08, 1.03, 1.10, 1.00, 1.06] if reel.get("cutZoom", True) else [1.0]
+    Z = [1.00, 1.06, 1.00, 1.04, 1.00, 1.08, 1.03, 1.10, 1.00, 1.06] if reel.get("cutZoom", False) else [1.0]   # V1.9: off by default — a new static scale on every cut reads as random sudden zoom
     sd = os.path.join(w, "segs"); shutil.rmtree(sd, ignore_errors=True); os.makedirs(sd)
     W_, H_ = 1080, 1920; fmt = "yuv420p10le" if (hdr or "10" in (probe.get("pix_fmt") or "")) else "yuv420p"
     sw, sh_ = probe["w"], probe["h"]; fr = []
@@ -737,13 +737,13 @@ def _zinit(x):
     global _ZW; _ZW = x
 
 def _zone(i):
-    from PIL import Image
+    # V1.9: sub-pixel warp (was: resize + crop rounded to whole pixels → a slow zoom trembled)
+    import cv2, numpy as np
     v, mv, c0 = _ZW; z, CX, CY = _zat(mv, (i - 1) / 30, c0)
-    if z <= 1.001: return
-    p = os.path.join(v, f"{i:05d}.jpg"); im = Image.open(p); W_, H_ = im.size
-    nw, nh = round(W_ * z), round(H_ * z); im = im.resize((nw, nh), Image.LANCZOS)
-    x = max(0, min(nw - W_, round(CX * z - CX))); y = max(0, min(nh - H_, round(CY * z - CY)))
-    im.crop((x, y, x + W_, y + H_)).save(p, quality=92)
+    if z <= 1.0005: return
+    p = os.path.join(v, f"{i:05d}.jpg"); im = cv2.imread(p); H_, W_ = im.shape[:2]
+    x = max(0.0, min(W_ * z - W_, CX * z - CX)); y = max(0.0, min(H_ * z - H_, CY * z - CY))
+    cv2.imwrite(p, cv2.warpAffine(im, np.float32([[z, 0, -x], [0, z, -y]]), (W_, H_), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE), [cv2.IMWRITE_JPEG_QUALITY, 96])
 
 
 def cmd_zoomplan(w):

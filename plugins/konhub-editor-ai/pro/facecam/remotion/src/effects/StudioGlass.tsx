@@ -774,3 +774,121 @@ export const GLASS_MONTHS: FxDef = {
   options: 'at (start | all lit), label, r, color',
   Behind: MonthsFx,
 };
+
+// ======================= V1.9 — ads & persuasion set: a phone beside you, a cart that fills, a leaking funnel =======================
+
+const PhoneAd: React.FC<{ c: FxCtx; x: number; y: number; w: number; k: number; swipes: number[]; tired: number; gone: number }> = ({ c, x, y, w, k, swipes, tired, gone }) => {
+  const h = w * 1.95, col = glowCol(c), pitch = h * 0.9;
+  const off = swipes.reduce((a, t) => a + k01(c, t, 0.5, 'power3.inOut'), 0) + gone * 5;
+  const n = swipes.length + 8;
+  return (
+    <div style={{ position: 'absolute', left: x, top: y + (1 - k) * sy(c, 90), width: w, height: h, opacity: clamp(k * 1.3), borderRadius: w * 0.17, overflow: 'hidden',
+      transform: `perspective(${sx(c, 1100)}px) rotateY(16deg) rotateZ(-3deg)`, filter: `saturate(${1 - 0.85 * tired}) brightness(${1 - 0.3 * tired})`,
+      background: `linear-gradient(160deg, ${ka('#ffffff', 0.2)}, ${ka('#0d0a08', 0.62)} 45%)`, border: `${sx(c, 2.4)}px solid ${ka('#ffffff', 0.78)}`,
+      boxShadow: `0 0 ${sx(c, 26)}px ${ka(col, 0.4 * (1 - tired))}, 0 ${sy(c, 14)}px ${sy(c, 34)}px rgba(0,0,0,0.5)` }}>
+      <div style={{ position: 'absolute', inset: 0, filter: gone > 0 && gone < 1 ? `blur(${Math.sin(gone * Math.PI) * 5}px)` : undefined }}>
+        {Array.from({ length: n }, (_, i) => {
+          const ty = h * 0.05 + (i - off) * pitch; if (ty > h || ty < -pitch) return null;
+          return (
+            <div key={i} style={{ position: 'absolute', left: w * 0.09, right: w * 0.09, top: ty, height: pitch * 0.93, borderRadius: w * 0.11,
+              background: `linear-gradient(170deg, ${ka(col, 0.5)}, ${ka(col, 0.1)})`, border: `1px solid ${ka('#ffffff', 0.35)}` }}>
+              <svg viewBox="0 0 100 100" style={{ position: 'absolute', left: '18%', top: '16%', width: '64%' }} fill="none" stroke="#fff" strokeWidth={4} strokeLinejoin="round" strokeLinecap="round">
+                <path d="M50 12 L86 30 V70 L50 90 L14 70 V30 Z" fill={ka('#ffffff', 0.14)} /><path d="M14 30 L50 49 L86 30 M50 49 V90 M32 21 L68 40" /></svg>
+              <div style={{ position: 'absolute', left: '12%', right: '12%', bottom: '9%', height: '15%', borderRadius: 99, background: ka('#ffffff', 0.92), color: '#1d1510',
+                display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONT.ui, fontWeight: 700, fontSize: w * 0.125, direction: 'rtl' }}>اشترِ الآن</div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+// ---------- glass-ad-feed: a small glass phone beside your head where the SAME ad keeps coming back; a day counter; then the viewer flicks it away ----------
+const AdFeedFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const S = list(c, 'swipes', []).map(Number); const o = outK(c); const tIn = opt(c, 'in', 0.05); const tGone = opt(c, 'gone', -1);
+  const k = k01(c, tIn, 0.8, 'power3.out'); const w = sx(c, opt(c, 'w', 172)), x = sx(c, opt(c, 'x', 78)), y = sy(c, opt(c, 'y', 520));
+  const done = S.filter((t) => c.t >= t + 0.2).length; const d0 = opt(c, 'day', 1); const tired = clamp(opt(c, 'tired0', 0) + (S.length ? S.reduce((a, t) => a + k01(c, t, 0.6), 0) / S.length : 0) * opt(c, 'tired', 0));
+  const last = S.filter((t) => c.t >= t + 0.2).slice(-1)[0] ?? tIn; const pop = k01(c, last + 0.05, 0.35, 'power2.out');
+  const unit = str(c, 'unit', '');
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      <PhoneAd c={c} x={x} y={y} w={w} k={k} swipes={S} tired={tired} gone={tGone >= 0 ? k01(c, tGone, 0.8, 'power3.out') : 0} />
+      {unit && <div style={{ position: 'absolute', left: x - sx(c, 30), width: w + sx(c, 60), top: y - sy(c, 66), textAlign: 'center', direction: 'rtl', fontFamily: FONT.ui, fontWeight: 700, fontSize: sx(c, 38), color: '#fff',
+        opacity: k * (0.4 + 0.6 * pop), transform: `translateY(${(1 - pop) * sy(c, 10)}px)`, filter: glowFilter(glowCol(c), 0.5) }}>{unit} {d0 + done}</div>}
+    </div>
+  );
+};
+export const GLASS_AD_FEED: FxDef = {
+  desc: 'Ad repetition: a small glass phone rises beside your head showing an ad; on each `swipes` word the feed scrolls and the SAME ad comes back while a day counter ticks and the ad loses its colour; on `gone` the viewer flicks it away',
+  options: 'swipes (seconds |), gone (second), unit (counter word), day (first number), tired (0..1 colour loss), tired0, x, y, w, color',
+  Behind: AdFeedFx,
+};
+
+// ---------- glass-cart: persuasion as a cart that fills — each message travels behind your head and drops into it; it glows only when full ----------
+const CartFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const H = list(c, 'hits', []).map(Number), L = list(c, 'levels', H.map((_, i) => String((i + 1) / H.length))).map(Number);
+  const o = outK(c), col = glowCol(c); const tIn = opt(c, 'in', 0.05), k = k01(c, tIn, 0.7, 'power3.out');
+  const s = sx(c, opt(c, 'size', 168)), x = sx(c, opt(c, 'x', 846)), y = sy(c, opt(c, 'y', 560)); const fx0 = sx(c, opt(c, 'from', 250)), fy0 = sy(c, opt(c, 'fromY', 640)); const FL = 0.62;
+  let lv = opt(c, 'level0', 0); H.forEach((t, i) => { lv = lerp(lv, L[i] ?? 1, k01(c, t, 0.6, 'power2.out')); });
+  const shake = opt(c, 'shake', -1); const sk = shake >= 0 && c.t > shake ? Math.sin((c.t - shake) * 26) * Math.exp(-(c.t - shake) * 5) * sx(c, 8) : 0;
+  const full = opt(c, 'full', -1); const kf = full >= 0 ? k01(c, full, 0.7, 'power2.out') : 0;
+  const hit = H.reduce((a, t) => Math.max(a, c.t >= t ? Math.exp(-(c.t - t) * 6) : 0), 0);
+  const top = 66 - 38 * lv; const wv = (p: number) => Math.sin(c.t * 4 + p) * 1.3 * (lv > 0.02 ? 1 : 0);
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      {H.map((t, i) => { const u = clamp((c.t - (t - FL)) / FL); if (u <= 0 || u >= 1) return null; const v = u * u * (3 - 2 * u);
+        const px = lerp(fx0, x + s * 0.58, v), py = lerp(fy0, y + s * 0.3, v) - Math.sin(v * Math.PI) * sy(c, 150);
+        return <div key={i} style={{ position: 'absolute', left: px - sx(c, 12), top: py - sx(c, 9), width: sx(c, 26), height: sx(c, 18), borderRadius: sx(c, 5), background: ka('#ffffff', 0.92), boxShadow: `0 0 ${sx(c, 18)}px ${sx(c, 4)}px ${ka(col, 0.65)}`, opacity: Math.min(1, u * 6) }} />; })}
+      <svg viewBox="0 0 100 100" width={s} height={s} style={{ position: 'absolute', left: x + sk, top: y + (1 - k) * sy(c, 60), overflow: 'visible', opacity: clamp(k * 1.3), transform: `scale(${1 + 0.05 * hit + 0.07 * kf})`, filter: glowFilter(col, 0.8 + 0.9 * kf) }}>
+        <defs><clipPath id="cartclip"><path d="M22 28 H94 L82 66 H32 Z" /></clipPath>
+          <linearGradient id="cartliq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={mix('#ffffff', col, 0.45)} /><stop offset="1" stopColor={col} /></linearGradient></defs>
+        <path d="M22 28 H94 L82 66 H32 Z" fill={ka('#ffffff', 0.1)} />
+        <g clipPath="url(#cartclip)"><path d={`M10 ${top + wv(0)} Q34 ${top - 2 + wv(1.5)} 58 ${top + wv(3)} T104 ${top + wv(4.5)} V80 H10 Z`} fill="url(#cartliq)" opacity={lv > 0.01 ? 0.9 : 0} /></g>
+        <path d="M4 14 H17 L32 66 H82 L94 28 H22" fill="none" stroke="#fff" strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - k} />
+        <circle cx={41} cy={81} r={5} fill="none" stroke="#fff" strokeWidth={3.2} opacity={k} /><circle cx={73} cy={81} r={5} fill="none" stroke="#fff" strokeWidth={3.2} opacity={k} />
+        {kf > 0 && <path d="M45 47 L55 57 L74 37" fill="none" stroke="#fff" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - kf} />}
+      </svg>
+    </div>
+  );
+};
+export const GLASS_CART: FxDef = {
+  desc: 'Persuasion: a thin glass shopping cart beside your head fills with light — each message travels behind your head and drops into it on its word (`hits`), raising the level; `shake` = not enough yet; `full` = it glows and gets a tick',
+  options: 'hits (seconds |), levels (0..1 |), level0, shake (second), full (second), from, fromY, x, y, size, color',
+  Behind: CartFx,
+};
+
+// ---------- glass-funnel: a tall thin glass funnel stands beside your head; people fall in from the top; on `leak` they slip out early; on `close` a lid shuts and the rest fade ----------
+const FunnelFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const o = outK(c), col = glowCol(c); const k = k01(c, opt(c, 'in', 0.05), 0.9, 'power3.out'); const leak = opt(c, 'leak', 1e9), close = opt(c, 'close', 1e9);
+  const cx = sx(c, opt(c, 'x', 152)), wT = sx(c, opt(c, 'w', 166)) / 2, wB = wT * 0.27, y0 = sy(c, opt(c, 'y', 540)), H = sy(c, opt(c, 'h', 400)); const kc = k01(c, close, 0.45, 'power3.out');
+  const NECK = 0.62; const half = (u: number) => lerp(wT, wB, clamp(u / NECK)); const every = opt(c, 'every', 0.3), P = opt(c, 'speed', 2.6); const RED = '#ff7a66';
+  const pts = (g: number) => `M${cx + g * wT},${y0} L${cx + g * wB},${y0 + H * NECK} V${y0 + H}`; const n = Math.ceil(c.d / every);
+  const fade = c.t > close ? Math.exp(-(c.t - close) * 0.9) : 1;
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      <svg style={{ position: 'absolute', left: 0, top: 0, overflow: 'visible' }} width={c.W} height={c.H}>
+        <defs><linearGradient id="fnl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity={0.2} /><stop offset="1" stopColor={col} stopOpacity={0.12} /></linearGradient></defs>
+        <g opacity={k} style={{ filter: glowFilter(col, 0.7) }}>
+          <path d={`M${cx - wT},${y0} L${cx - wB},${y0 + H * NECK} V${y0 + H} H${cx + wB} V${y0 + H * NECK} L${cx + wT},${y0} Z`} fill="url(#fnl)" />
+          {[-1, 1].map((g) => <path key={g} d={pts(g)} fill="none" stroke="#fff" strokeWidth={sx(c, 3.4)} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - k} />)}
+          <path d={`M${cx - wT * (1 - kc)},${y0} H${cx - wT} M${cx + wT * (1 - kc)},${y0} H${cx + wT}`} stroke={RED} strokeWidth={sx(c, 6)} strokeLinecap="round" opacity={kc > 0 ? 1 : 0} />
+        </g>
+        {Array.from({ length: n }, (_, i) => {
+          const t0 = 0.4 + i * every; const age = c.t - t0; if (age < 0 || t0 > close - 0.1) return null;
+          const rr = Math.abs((Math.sin((i + 1) * 12.9898) * 43758.5453) % 1), sd = rr * 2 - 1; const exitU = 0.2 + 0.28 * rr; const out = t0 + exitU * P > leak && i % 5 !== 0; const u = age / P;
+          let x = cx + sd * 0.62 * half(Math.max(0, u)), y = lerp(y0 - sy(c, 46), y0 + H + sy(c, 30), Math.min(1, u)), op = clamp(u * 10) * clamp((1.02 - u) * 10), cc = u > 0.72 ? '#ffffff' : mix('#ffffff', col, 0.35), rot = 0;
+          if (out && u > exitU) { const q = (u - exitU) * P, g = sd < 0 ? -1 : 1; const yE = lerp(y0 - sy(c, 46), y0 + H + sy(c, 30), exitU);
+            x = cx + sd * 0.62 * half(exitU) + g * (sx(c, 95) * (1 - Math.exp(-q * 2.6))); y = yE + q * q * sy(c, 210); rot = g * q * 50; op = clamp(1.15 - q * 1.1); cc = RED; }
+          if (op <= 0) return null;
+          return (<g key={i} opacity={op * fade * k} style={{ filter: `drop-shadow(0 0 ${sx(c, 6)}px ${ka(cc === RED ? RED : col, 0.7)})` }} transform={`translate(${x},${y}) rotate(${rot})`}>
+            <circle cx={0} cy={-sx(c, 8)} r={sx(c, 7)} fill={cc} /><path d={`M${-sx(c, 12)},${sx(c, 14)} a${sx(c, 12)},${sx(c, 12)} 0 0 1 ${sx(c, 24)},0 Z`} fill={cc} /></g>); })}
+      </svg>
+    </div>
+  );
+};
+export const GLASS_FUNNEL: FxDef = {
+  desc: 'Marketing funnel: a tall thin glass funnel stands beside your head (partly behind it), small people fall in from the top and pass through; from `leak` most of them slip out through the walls early (red); on `close` a lid shuts so nobody new enters and the rest fade',
+  options: 'leak (second), close (second), x (centre), y, w, h, every (seconds between people), speed, color',
+  Behind: FunnelFx,
+};
