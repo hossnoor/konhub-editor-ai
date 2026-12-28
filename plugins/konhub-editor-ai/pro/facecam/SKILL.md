@@ -130,6 +130,11 @@ combined plans show effects working together (`examples/editorial-hook.json`, `e
 | `glass-ad-feed` | **Studio, close framing:** a small glass phone beside the head shows an ad; on each `swipes` word the feed scrolls and the SAME ad returns (day counter, colour loss); on `gone` it is flicked away. | `swipes`, `gone`, `unit`, `day`, `tired`, `tired0`, `x` `y` `w` |
 | `glass-cart` | **Studio, close framing:** persuasion — a cart beside the head fills with light; each message travels behind the head and drops in on its word; `shake` = not enough; `full` = glow + tick. | `hits`, `levels`, `level0`, `shake`, `full`, `x` `y` `size` |
 | `glass-funnel` | **Studio, close framing:** a tall funnel beside the head; people fall through; from `leak` most slip out early (red); on `close` a lid shuts. | `leak`, `close`, `x` `y` `w` `h`, `every`, `speed` |
+| `glass-two-people` | **Studio, close framing:** a cold stranger and a warm known customer on both sides of the head; `same` = the same message to both, `wrong` = it does not fit the stranger. | `at`, `labels`, `same`, `wrong` |
+| `glass-radar` | **Studio, close framing:** prospecting — a radar finds new (cold) people; `exclude` pushes out the ones who know you; `enter` = one walks in and warms up. | `exclude`, `enter`, `label` |
+| `glass-return` | **Studio, close framing:** retargeting — each follow-up (ad, reminder, answer) reaches one person on its word and warms them. | `at`, `icons`, `solve`, `label` |
+| `glass-link` | **Studio, close framing:** two teams joined by a line behind the head; `pulses` flash them in turn as each speaks. | `at`, `labels`, `link`, `pulses` |
+| `glass-stages` | **Studio, close framing:** a person walks down 3 stages, cold → warm. | `at`, `labels`, `all` |
 | `glass-calendar` | **Studio glass:** a long period — a glass calendar flips its month pages from the first month to the last. | `months` (\|), `at` (start \| end), `label`, `x` `y` `w`, `color` |
 | `tier-list` | Classic creator tier list (pastel S-D tiles, charcoal bars, white items) under the chin; items drop in every 4 frames, rows nudge as they land, status rolls to "Ranked". | `text` (topic), `S` `A` `B` `C` `D` (items with `\|`), `logos` (folder; file names = items) |
 

@@ -892,3 +892,156 @@ export const GLASS_FUNNEL: FxDef = {
   options: 'leak (second), close (second), x (centre), y, w, h, every (seconds between people), speed, color',
   Behind: FunnelFx,
 };
+
+// ======================= V1.9.2 — customer temperature set: cold = new to you, warm = knows you =======================
+const COLD = '#a9cdea';
+const Person: React.FC<{ x: number; y: number; s: number; col: string; fill?: number; k?: number; op?: number; glow?: number }> = ({ x, y, s, col, fill = 0.25, k = 1, op = 1, glow = 0.8 }) => (
+  <g transform={`translate(${x},${y}) scale(${s / 100})`} opacity={op * clamp(k * 1.4)} style={{ filter: glowFilter(col, glow) }}>
+    <circle cx={0} cy={-26} r={19} fill={ka(col, fill)} stroke={mix('#ffffff', col, 0.25)} strokeWidth={4.5} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - k} />
+    <path d="M-36 42 C-36 12 -20 2 0 2 C20 2 36 12 36 42 Z" fill={ka(col, fill)} stroke={mix('#ffffff', col, 0.25)} strokeWidth={4.5} strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - k} />
+  </g>
+);
+const Tag: React.FC<{ c: FxCtx; x: number; y: number; k: number; text: string; col: string; size?: number }> = ({ c, x, y, k, text, col, size = 34 }) => (
+  <div style={{ position: 'absolute', left: x - sx(c, 200), width: sx(c, 400), top: y, textAlign: 'center', direction: 'rtl', whiteSpace: 'nowrap', fontFamily: FONT.ui, fontWeight: 700, fontSize: sx(c, size), color: '#fff',
+    opacity: clamp(k * 1.3), transform: `translateY(${(1 - k) * sy(c, 12)}px)`, filter: glowFilter(col, 0.45) }}>{text}</div>
+);
+const svgFull: React.CSSProperties = { position: 'absolute', left: 0, top: 0, overflow: 'visible' };
+
+// ---------- glass-two-people: a stranger (cold) on one side of you and someone who knows you (warm) on the other; the SAME message sent to both does not fit ----------
+const TwoPeopleFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const T = ats(c, [0.2, 1.6]); const o = outK(c); const warm = glowCol(c); const L = list(c, 'labels', ['جديد', 'يعرفك']); const same = opt(c, 'same', -1), wrong = opt(c, 'wrong', -1);
+  const xl = sx(c, opt(c, 'xl', 140)), xr = sx(c, opt(c, 'xr', 940)), y = sy(c, opt(c, 'y', 720)), s = sx(c, opt(c, 'size', 128));
+  const ks = same >= 0 ? k01(c, same, 0.5, 'back.out(1.6)') : 0; const kw = wrong >= 0 ? k01(c, wrong, 0.35) : 0; const sh = kw > 0 ? Math.sin((c.t - wrong) * 28) * Math.exp(-(c.t - wrong) * 5) * sx(c, 9) : 0;
+  const cols = [COLD, warm]; const bub = (x: number, i: number) => ks > 0 && (
+    <div key={i} style={{ position: 'absolute', left: x - sx(c, 62) + (i === 0 ? sh : 0), top: y - sy(c, 190), width: sx(c, 124), height: sy(c, 74), borderRadius: sx(c, 24), transform: `scale(${ks})`, transformOrigin: '50% 100%',
+      background: `linear-gradient(160deg, ${ka(i === 0 && kw > 0 ? mix('#ffffff', '#ff7a66', kw) : '#ffffff', 0.34)}, ${ka('#15100c', 0.5)})`, border: `${sx(c, 2.4)}px solid ${ka(i === 0 ? mix('#ffffff', '#ff7a66', kw) : '#ffffff', 0.85)}`, boxShadow: `0 0 ${sx(c, 18)}px ${ka(i === 0 && kw > 0.5 ? '#ff7a66' : warm, 0.35)}`,
+      display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', gap: sy(c, 11) }}>
+      {[0.62, 0.42].map((w, j) => <div key={j} style={{ width: `${w * 100}%`, height: sy(c, 8), borderRadius: 9, background: ka('#ffffff', 0.92) }} />)}
+    </div>);
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      <svg style={svgFull} width={c.W} height={c.H}>{[xl, xr].map((x, i) => { const k = k01(c, T[i], 0.8, 'power2.out'); return k > 0 ? <Person key={i} x={x} y={y} s={s} col={cols[i]} fill={i ? 0.55 : 0.12} k={k} /> : null; })}</svg>
+      {[xl, xr].map((x, i) => <Tag key={i} c={c} x={x} y={y + sy(c, 72)} k={k01(c, T[i] + 0.2, 0.45)} text={L[i] ?? ''} col={cols[i]} />)}
+      {[xl, xr].map(bub)}
+    </div>
+  );
+};
+export const GLASS_TWO_PEOPLE: FxDef = {
+  desc: 'New customer vs a customer who knows you: a cold outline person on one side of your head and a warm glowing one on the other, each on its word; `same` gives both the SAME message bubble; `wrong` shakes the stranger’s bubble red (it does not fit)',
+  options: 'at (stranger | known), labels (|), same (second), wrong (second), xl, xr, y, size, color',
+  Behind: TwoPeopleFx,
+};
+
+// ---------- glass-radar: prospecting — a glass radar sweeps and finds new (cold) people; on `exclude` the ones who already know you (warm) are pushed out ----------
+const RadarFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const o = outK(c), warm = glowCol(c); const k = k01(c, opt(c, 'in', 0.05), 0.8, 'power3.out'); const ex = opt(c, 'exclude', -1), en = opt(c, 'enter', -1);
+  const x = sx(c, opt(c, 'x', 146)), y = sy(c, opt(c, 'y', 700)), R = sx(c, opt(c, 'r', 98)); const P = 2.6, a0 = (c.t / P) * 360; const D = Math.PI / 180;
+  const pts = [[-70, 0.62, 0], [15, 0.5, 1], [75, 0.72, 0], [140, 0.42, 0], [205, 0.7, 0], [262, 0.5, 1], [318, 0.8, 0]];
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      <svg style={svgFull} width={c.W} height={c.H}>
+        <defs><radialGradient id="rdg"><stop offset="0" stopColor={COLD} stopOpacity={0.28} /><stop offset="1" stopColor="#0f1720" stopOpacity={0.4} /></radialGradient></defs>
+        <g opacity={clamp(k * 1.3)} transform={`translate(${x},${y}) scale(${0.8 + 0.2 * k})`}>
+          <g style={{ filter: glowFilter(COLD, 0.7) }}><circle r={R} fill="url(#rdg)" stroke="#fff" strokeWidth={sx(c, 3.2)} />
+            {[0.66, 0.33].map((q) => <circle key={q} r={R * q} fill="none" stroke={ka('#ffffff', 0.35)} strokeWidth={sx(c, 1.6)} />)}</g>
+          {Array.from({ length: 14 }, (_, i) => { const a = (a0 - i * 4) * D, b = (a0 - (i + 1) * 4) * D; return <path key={i} d={`M0 0 L${Math.cos(a) * R} ${Math.sin(a) * R} A${R} ${R} 0 0 0 ${Math.cos(b) * R} ${Math.sin(b) * R} Z`} fill={ka(COLD, 0.42 * (1 - i / 14))} />; })}
+          {pts.map(([an, rr, known], i) => {
+            const hit = (((an - 0) % 360) + 360) % 360 / 360 * P; const n = Math.floor((c.t - hit) / P); if (c.t < hit) return null; const since = c.t - hit - n * P; const first = clamp((c.t - hit) * 4); const pulse = Math.exp(-since * 2.2);
+            const q = known && ex >= 0 ? k01(c, ex + i * 0.06, 0.8, 'power3.inOut') : 0; const d = (rr + q * (1.42 - rr)) * R; const col = known ? warm : COLD;
+            return <g key={i} opacity={first * (1 - 0.4 * q) * (known && ex >= 0 ? 1 - k01(c, ex + 1.1, 0.8) : 1)}><Person x={Math.cos(an * D) * d} y={Math.sin(an * D) * d} s={sx(c, 27) * (1 + 0.25 * pulse)} col={col} fill={0.75} glow={0.35 + 0.6 * pulse} /></g>; })}
+          {ex >= 0 && c.t > ex && <circle r={R} fill="none" stroke={warm} strokeWidth={sx(c, 6)} opacity={Math.exp(-(c.t - ex) * 1.6)} />}
+          {en >= 0 && c.t > en && (() => { const q = k01(c, en, 1.0, 'power2.inOut'); return <Person x={0} y={lerp(-R * 1.6, 0, q)} s={sx(c, 48)} op={clamp(q * 5)} col={mix(COLD, warm, q)} fill={0.7} />; })()}
+        </g>
+      </svg>
+      {str(c, 'label', '') && <Tag c={c} x={x} y={y + R + sy(c, 22)} k={k01(c, opt(c, 'in', 0.05) + 0.35, 0.45)} text={str(c, 'label', '')} col={COLD} size={32} />}
+    </div>
+  );
+};
+export const GLASS_RADAR: FxDef = {
+  desc: 'Prospecting: a small glass radar beside your head sweeps and lights up new people (cold); on `exclude` the ones who already know you (warm) are pushed out of the circle; optional `enter`: one person walks in and warms up',
+  options: 'exclude (second), enter (second), label, x, y, r, color',
+  Behind: RadarFx,
+};
+
+// ---------- glass-return: retargeting — one person beside your head warms up as each follow-up (ad, reminder, answer) reaches them on its word ----------
+const ICONS: Record<string, React.ReactNode> = {
+  play: <path d="M-12 -17 L18 0 L-12 17 Z" />,
+  bell: <><path d="M-17 12 C-12 6 -13 -2 -12 -7 C-10 -17 10 -17 12 -7 C13 -2 12 6 17 12 Z" /><path d="M-5 17 a5 5 0 0 0 10 0" /></>,
+  ask: <><path d="M-10 -8 C-10 -21 11 -21 11 -8 C11 0 0 0 0 9" /><circle cx={0} cy={17} r={1.6} /></>,
+  check: <path d="M-15 1 L-4 13 L17 -12" />,
+};
+const ReturnFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const o = outK(c), warm = glowCol(c); const T = ats(c, [1, 2, 3]), I = list(c, 'icons', ['play', 'bell', 'ask']); const solve = opt(c, 'solve', -1);
+  const px = sx(c, opt(c, 'x', 940)), py = sy(c, opt(c, 'y', 800)), ix = sx(c, opt(c, 'ix', 146)), iy = sy(c, opt(c, 'iy', 520)), gap = sy(c, opt(c, 'gap', 122)); const kin = k01(c, opt(c, 'in', 0.05), 0.8, 'power2.out');
+  const w = T.reduce((a, t) => a + k01(c, t + 0.55, 0.5), 0) / T.length; const col = mix(COLD, warm, w); const hit = T.reduce((a, t) => Math.max(a, c.t > t + 0.55 ? Math.exp(-(c.t - t - 0.55) * 5) : 0), 0);
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      <svg style={svgFull} width={c.W} height={c.H}>
+        <Person x={px} y={py} s={sx(c, 136) * (1 + 0.06 * hit)} col={col} fill={0.12 + 0.5 * w} k={kin} glow={0.7 + 0.7 * hit} />
+        {T.map((t, i) => { const k = k01(c, t, 0.45, 'back.out(1.7)'); if (k <= 0) return null; const y = iy + i * gap; const u = clamp((c.t - t - 0.1) / 0.5), v = u * u * (3 - 2 * u); const ks = i === T.length - 1 && solve >= 0 ? k01(c, solve, 0.5) : 0;
+          return (<g key={i}>
+            {u > 0 && u < 1 && <circle cx={lerp(ix, px, v)} cy={lerp(y, py - sy(c, 20), v) - Math.sin(v * Math.PI) * sy(c, 60)} r={sx(c, 9)} fill="#fff" style={{ filter: glowFilter(warm, 1.5) }} />}
+            <g transform={`translate(${ix},${y}) scale(${(sx(c, 1.25)) * k})`} style={{ filter: glowFilter(warm, 0.7) }}>
+              <rect x={-40} y={-40} width={80} height={80} rx={24} fill={ka(warm, 0.26)} stroke={ka('#ffffff', 0.85)} strokeWidth={2.4} />
+              <g fill="none" stroke="#fff" strokeWidth={4.6} strokeLinecap="round" strokeLinejoin="round"><g opacity={1 - ks}>{ICONS[I[i]] ?? ICONS.play}</g>{ks > 0 && <g opacity={ks}>{ICONS.check}</g>}</g></g>
+          </g>); })}
+      </svg>
+      {str(c, 'label', '') && <Tag c={c} x={px} y={py + sy(c, 78)} k={k01(c, 0.4, 0.45)} text={str(c, 'label', '')} col={col} />}
+    </div>
+  );
+};
+export const GLASS_RETURN: FxDef = {
+  desc: 'Retargeting: a cold person on one side of your head warms up step by step — on each word a small glass follow-up (play = another ad, bell = reminder, ask = question) appears on the other side and sends a spark behind your head to them; `solve` turns the last one into a tick',
+  options: 'at (|), icons (play|bell|ask|check), solve (second), label, x, y, ix, iy, gap, color',
+  Behind: ReturnFx,
+};
+
+// ---------- glass-link: two teams on both sides of you joined by a glowing line that runs behind your head; pulses travel between them ----------
+const LinkFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const o = outK(c), warm = glowCol(c); const T = ats(c, [0.1, 0.9]), L = list(c, 'labels', ['ميديا باير', 'كونتنت']), link = opt(c, 'link', 1.6), P = list(c, 'pulses', []).map(Number);
+  const xr = sx(c, opt(c, 'xr', 938)), xl = sx(c, opt(c, 'xl', 142)), y = sy(c, opt(c, 'y', 640)), r = sx(c, 56); const kl = k01(c, link, 0.9, 'power2.inOut'); const bow = sy(c, opt(c, 'bow', 150));
+  const at = (u: number) => [lerp(xr - r, xl + r, u), y - Math.sin(u * Math.PI) * bow] as const; const path = Array.from({ length: 41 }, (_, i) => at(i / 40)).map(([a, b], i) => `${i ? 'L' : 'M'}${a},${b}`).join(' ');
+  const auto = c.t > link + 0.9 ? ((c.t - link) * 0.55) % 1 : -1;
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      <svg style={svgFull} width={c.W} height={c.H}>
+        <path d={path} fill="none" stroke={mix('#ffffff', warm, 0.4)} strokeWidth={sx(c, 4)} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - kl} style={{ filter: glowFilter(warm, 0.9) }} />
+        {auto >= 0 && [auto, 1 - auto].map((u, i) => { const [a, b] = at(u); return <circle key={i} cx={a} cy={b} r={sx(c, 7)} fill="#fff" style={{ filter: glowFilter(warm, 1.4) }} />; })}
+        {[xr, xl].map((x, i) => { const k = k01(c, T[i], 0.6, 'back.out(1.5)'); if (k <= 0) return null; const p = P.reduce((a, t, j) => (j % 2 === i && c.t > t ? Math.max(a, Math.exp(-(c.t - t) * 3.5)) : a), 0);
+          return (<g key={i} transform={`translate(${x},${y}) scale(${k * (1 + 0.09 * p)})`} style={{ filter: glowFilter(warm, 0.8 + p) }}>
+            <circle r={r} fill={ka(warm, 0.24 + 0.3 * p)} stroke="#fff" strokeWidth={sx(c, 3.2)} />
+            <g transform={`scale(${sx(c, 1.05)})`} fill="none" stroke="#fff" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round">
+              {i === 0 ? <path d="M-22 18 V4 M-7 18 V-6 M8 18 V-1 M23 18 V-18 M-22 -8 L-7 -18 L8 -13 L22 -26" /> : <><rect x={-24} y={-17} width={33} height={34} rx={8} /><path d="M9 -5 L25 -14 V14 L9 5" /></>}</g></g>); })}
+      </svg>
+      {[xr, xl].map((x, i) => <Tag key={i} c={c} x={x} y={y + r + sy(c, 16)} k={k01(c, T[i] + 0.2, 0.45)} text={L[i] ?? ''} col={warm} />)}
+    </div>
+  );
+};
+export const GLASS_LINK: FxDef = {
+  desc: 'Two teams that must talk: a glass node on each side of your head (chart = media buyer, camera = content), a glowing line runs behind your head and joins them on `link`, light travels both ways; `pulses` flash the nodes in turn (right, left, right…) as each side speaks',
+  options: 'at (right | left), labels (right|left), link (second), pulses (seconds |), xr, xl, y, bow, color',
+  Behind: LinkFx,
+};
+
+// ---------- glass-stages: a customer walks down three stages beside your head and warms from cold to gold, one per word ----------
+const StagesFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const o = outK(c), warm = glowCol(c); const T = ats(c, [0.4, 1.2, 2]), L = list(c, 'labels', ['البداية', 'النص', 'النهاية']); const x = sx(c, opt(c, 'x', 98)), y0 = sy(c, opt(c, 'y', 540)), gap = sy(c, opt(c, 'gap', 150)); const n = T.length;
+  const kin = k01(c, opt(c, 'in', 0.05), 0.9, 'power2.out'); let pos = 0; T.forEach((t, i) => { if (i) pos = lerp(pos, i, k01(c, t - 0.05, 0.6, 'power3.inOut')); }); const seen = k01(c, T[0], 0.5, 'back.out(1.6)');
+  const cl = (i: number) => mix(COLD, warm, i / (n - 1)); const all = opt(c, 'all', -1); const ka_ = all >= 0 ? k01(c, all, 0.6) : 0;
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      <svg style={svgFull} width={c.W} height={c.H}>
+        <defs><linearGradient id="stg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={COLD} /><stop offset="1" stopColor={warm} /></linearGradient></defs>
+        <rect x={x - sx(c, 2.5)} y={y0} width={sx(c, 5)} height={gap * (n - 1) * kin} rx={3} fill="url(#stg)" opacity={0.75} />
+        {T.map((t, i) => { const k = k01(c, t, 0.5); const kn = clamp(kin * n - i); return <g key={i} style={{ filter: glowFilter(cl(i), 0.4 + 0.8 * k) }}><circle cx={x} cy={y0 + i * gap} r={sx(c, 15) * kn} fill={ka(cl(i), 0.2 + 0.8 * Math.max(k, ka_))} stroke="#fff" strokeWidth={sx(c, 3)} /></g>; })}
+        {seen > 0 && <Person x={x} y={y0 + pos * gap - sy(c, 4)} s={sx(c, 74) * seen} col={mix(COLD, warm, pos / (n - 1))} fill={0.85} glow={1.1} />}
+      </svg>
+      {T.map((t, i) => <Tag key={i} c={c} x={x + sx(c, opt(c, 'labelX', 90))} y={y0 + i * gap - sy(c, 26)} k={k01(c, t, 0.45)} text={L[i] ?? ''} col={cl(i)} size={30} />)}
+    </div>
+  );
+};
+export const GLASS_STAGES: FxDef = {
+  desc: 'Customer stages: a thin glass line with three stops beside your head; a small person walks down it, one stop per word, turning from cold to warm gold (top / middle / bottom of funnel)',
+  options: 'at (|), labels (|), all (second: every stop lights), x, y, gap, color',
+  Behind: StagesFx,
+};
