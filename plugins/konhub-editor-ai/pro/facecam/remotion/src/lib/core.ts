@@ -16,6 +16,7 @@ export type Props = {
   track: Track; effects: FxSpec[]; cards: string[]; hasRoom: boolean;
   intro?: IntroSpec | null;                    // play ChatRender first, then cut to the clip
   clip?: { from?: number; to?: number } | null; // with an intro: the part of the clip that follows it (seconds)
+  noPerson?: boolean;                          // render only the shot + graphics (pro.py adds what the graphics changed onto the untouched frames)
   silent?: boolean;                            // no audio (the intro's frozen preview of the first frame)
   hdrGfx?: number | null;                      // Hoss: الفيديو بإشارة HLG — الرسوم تنخفض لمستوى الأبيض المنتشر (≈0.75)
 };
