@@ -143,6 +143,10 @@ combined plans show effects working together (`examples/editorial-hook.json`, `e
 | `glass-drain` | **Studio:** glass funnel full of light with people dropping in; empties a step per word, then refills slowly. | `run`, `stop`, `drops`, `refill`, `eyes`, `eyesEnd` |
 | `glass-toggle` | **Studio:** ON switch that springs back whenever something tries to turn it off. | `tries`, `off`, `label` |
 | `glass-circle` | **Studio:** the customer ring behind your head draws, restarts from zero, or cracks and falls dark. | `draw`, `restart`, `slow`, `break`, `n` |
+| `glass-content` | **Studio:** marketing card (magnet) vs selling card (price tag); pick one, or give each its customer. | `at`, `pick`, `pull`, `assign`, `labels`, `who` |
+| `glass-gate` | **Studio:** Prospecting / Retargeting circles; old customers leave the first behind your head, one tries to return and bounces. | `mark`, `out`, `back`, `left`, `warm` |
+| `glass-angles` | **Studio:** icon cards pop on alternating sides per word; `swing` pulses right/left in turn. | `at`, `icons`, `labels`, `swing` |
+| `glass-weight` | **Studio:** ordinary hook = balloon drifting off, heavy hook = kettlebell dropping. | `light`, `heavy`, `labels` |
 | `glass-calendar` | **Studio glass:** a long period — a glass calendar flips its month pages from the first month to the last. | `months` (\|), `at` (start \| end), `label`, `x` `y` `w`, `color` |
 | `tier-list` | Classic creator tier list (pastel S-D tiles, charcoal bars, white items) under the chin; items drop in every 4 frames, rows nudge as they land, status rolls to "Ranked". | `text` (topic), `S` `A` `B` `C` `D` (items with `\|`), `logos` (folder; file names = items) |
 

@@ -1285,3 +1285,115 @@ export const GLASS_CIRCLE: FxDef = {
   options: 'draw, drawDur, restart, restartDur, restartTo, slow, break (seconds), n, x, y, r, color',
   Behind: CircleFx,
 };
+
+// ======================= V1.12 — market-to-new / sell-to-old set =======================
+const Ico: React.FC<{ kind: string; col: string; k?: number }> = ({ kind, col, k = 1 }) => {
+  const p = { fill: 'none', stroke: '#fff', strokeWidth: 5, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, pathLength: 1, strokeDasharray: 1, strokeDashoffset: 1 - k };
+  const soft = ka(col, 0.45 * k);
+  switch (kind) {
+    case 'magnet': return <g transform="rotate(38)" opacity={clamp(k * 1.5)}><path d="M-19 -22 V4 A19 19 0 0 0 19 4 V-22" fill="none" stroke="#fff" strokeWidth={19} /><path d="M-19 -9 V4 A19 19 0 0 0 19 4 V-9" fill="none" stroke={mix(col, '#2a3a48', 0.45)} strokeWidth={13} /><path d="M-19 -34 V-40 M19 -34 V-40 M-8 -36 L-5 -41 M8 -36 L5 -41" stroke="#fff" strokeWidth={4} strokeLinecap="round" /></g>;
+    case 'tag': return <g><path d="M-28 -6 L-6 -28 H24 A4 4 0 0 1 28 -24 V6 L6 28 A5 5 0 0 1 -1 28 L-28 1 A5 5 0 0 1 -28 -6 Z" {...p} fill={soft} /><circle cx={13} cy={-13} r={5} {...p} /></g>;
+    case 'msg': return <g><path d="M-30 -22 H30 V14 H-6 L-20 27 V14 H-30 Z" {...p} fill={soft} /><path d="M-16 -9 H16 M-16 2 H6" {...p} /></g>;
+    case 'image': return <g><rect x={-31} y={-25} width={62} height={50} rx={8} {...p} fill={soft} /><path d="M-26 18 L-8 -3 L5 11 L13 3 L27 18" {...p} /><circle cx={14} cy={-11} r={5} {...p} /></g>;
+    case 'video': return <g><rect x={-31} y={-25} width={62} height={50} rx={10} {...p} fill={soft} /><path d="M-8 -12 L13 0 L-8 12 Z" fill="#fff" opacity={k} /></g>;
+    case 'left': return <g><path d="M30 0 H-26 M-6 -21 L-28 0 L-6 21" {...p} /></g>;
+    case 'right': return <g><path d="M-30 0 H26 M6 -21 L28 0 L6 21" {...p} /></g>;
+    case 'list': return <g><path d="M-8 -18 H28 M-8 0 H28 M-8 18 H28" {...p} />{[-18, 0, 18].map((y) => <circle key={y} cx={-24} cy={y} r={4.6 * k} fill="#fff" />)}</g>;
+    case 'faq': return <g><path d="M13 -16 C9 -28 -14 -28 -14 -12 C-14 -1 0 -1 0 10" transform="scale(-1,1)" {...p} strokeWidth={6.5} /><circle cx={0} cy={24} r={4.6 * k} fill="#fff" /></g>;
+    case 'star': return <path d="M0 -29 L8.6 -10 L29 -8 L13.5 6 L18 26 L0 15.5 L-18 26 L-13.5 6 L-29 -8 L-8.6 -10 Z" {...p} fill={soft} />;
+    case 'alert': return <g><path d="M0 -27 L31 25 H-31 Z" {...p} fill={soft} /><path d="M0 -9 V7" {...p} /><circle cx={0} cy={16} r={3.6 * k} fill="#fff" /></g>;
+    default: return null;
+  }
+};
+const GCard: React.FC<{ c: FxCtx; x: number; y: number; s: number; kind: string; col: string; k: number; lit?: number; dim?: number; rot?: number }> = ({ c, x, y, s, kind, col, k, lit = 0, dim = 0, rot = 0 }) => k <= 0 ? null : (
+  <g transform={`translate(${x},${y}) rotate(${rot}) scale(${sx(c, s) / 100 * (0.82 + 0.18 * k) * (1 + 0.07 * lit)})`} opacity={clamp(k * 1.4) * (1 - 0.62 * dim)} style={{ filter: glowFilter(col, 0.45 + 0.8 * lit) }}>
+    <rect x={-58} y={-50} width={116} height={100} rx={26} fill={ka(mix('#1b140f', col, 0.25 + 0.35 * lit), 0.56)} stroke={ka('#ffffff', 0.88)} strokeWidth={3} /><path d="M-40 -42 H22" stroke={ka('#ffffff', 0.35)} strokeWidth={3} strokeLinecap="round" />
+    <Ico kind={kind} col={col} k={clamp((k - 0.25) / 0.75)} />
+  </g>);
+
+// ---------- glass-content: two kinds of content — marketing (magnet) and selling (price tag); choose one, or give each its customer ----------
+const ContentFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const o = outK(c), warm = glowCol(c); const T = ats(c, [0.2, 1.2]), L = list(c, 'labels', ['تسويقي', 'بيعي']), W2 = list(c, 'who', ['للجديد', 'للقديم']); const pick = opt(c, 'pick', -1), pull = opt(c, 'pull', -1); const A = list(c, 'assign', []).map(Number);
+  const X = [sx(c, opt(c, 'xr', 918)), sx(c, opt(c, 'xl', 150))], y = sy(c, opt(c, 'y', 540)), C = [COLD, warm]; const kp = pick >= 0 ? k01(c, pick, 0.7) : 0; const kd = [0, kp];
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      <svg style={svgFull} width={c.W} height={c.H}>
+        {pull >= 0 && Array.from({ length: 40 }, (_, j) => { const u = (c.t - pull - j * 0.55) / 1.5; if (u <= 0 || u >= 1) return null; const q = u * u; const sd = Math.sin(j * 3.7); return <Person key={j} x={lerp(X[0] - sx(c, 330), X[0] - sx(c, 40), q)} y={y + sy(c, 190) + sd * sy(c, 60) - q * sy(c, 150 + sd * 50)} s={sx(c, 52) * (1 - 0.45 * q)} col={COLD} fill={0.7} op={clamp(u * 6) * clamp((1 - u) * 4)} glow={0.5} />; })}
+        {[0, 1].map((i) => { const ka1 = A[i] !== undefined ? k01(c, A[i], 0.5) : 0; return <GCard key={i} c={c} x={X[i]} y={y + Math.sin(c.t * 1.5 + i * 2) * sy(c, 4)} s={118} kind={i ? 'tag' : 'magnet'} col={C[i]} k={k01(c, T[i], 0.7, 'power3.out')} lit={i === 0 ? Math.max(kp * 0.7, ka1) : ka1} dim={kd[i]} />; })}
+        {A.length > 0 && [0, 1].map((i) => { const k = k01(c, A[i] ?? 1e9, 0.7, 'power2.out'); return k > 0 ? <Person key={'p' + i} x={X[i]} y={y + sy(c, 236)} s={sx(c, 96)} col={C[i]} fill={0.2 + 0.4 * i} k={k} /> : null; })}
+      </svg>
+      {[0, 1].map((i) => <Tag key={i} c={c} x={X[i]} y={y + sy(c, 68)} k={k01(c, T[i] + 0.15, 0.45) * (1 - 0.55 * kd[i])} text={L[i]} col={C[i]} size={36} />)}
+      {A.map((t, i) => <Tag key={'w' + i} c={c} x={X[i]} y={y + sy(c, 288)} k={k01(c, t + 0.2, 0.45)} text={W2[i]} col={C[i]} size={33} />)}
+    </div>
+  );
+};
+export const GLASS_CONTENT: FxDef = {
+  desc: 'Marketing vs selling content: a magnet card and a price-tag card on both sides of your head; `pick` lights marketing and dims selling, `pull` = new people drift to the magnet; `assign` gives each card its customer (marketing → new, selling → old)',
+  options: 'at (|), labels (|), pick, pull (seconds), assign (seconds |), who (|), xr, xl, y, color',
+  Behind: ContentFx,
+};
+
+// ---------- glass-gate: two glass circles (Prospecting / Retargeting); people who already know you are pulled out of the first, cross behind your head to the second, and one who tries to go back bounces off the closed circle ----------
+const GateFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const o = outK(c), warm = glowCol(c); const mk = opt(c, 'mark', 1), out = opt(c, 'out', 3), bk = opt(c, 'back', -1), wn = opt(c, 'warm', 1e9); const L = list(c, 'labels', ['Prospecting', 'Retargeting']);
+  const xr = sx(c, opt(c, 'xr', 912)), xl = sx(c, opt(c, 'xl', 158)), y = sy(c, opt(c, 'y', 610)), R = sx(c, opt(c, 'r', 94)); const kR = k01(c, opt(c, 'right', 0.05), 0.8, 'power2.out'), kL = k01(c, opt(c, 'left', out), 0.8, 'power2.out'); const S = sx(c, 56);
+  const home = [[-0.42, -0.4], [0.36, -0.46], [-0.02, 0.02], [-0.5, 0.42], [0.46, 0.36]] as const, old = [1, 3, 4]; const seat = [[-0.34, -0.3], [0.38, -0.12], [-0.08, 0.42]] as const;
+  const bu = bk >= 0 ? (c.t - bk) / 1.7 : -1; const hit = bk >= 0 && c.t > bk + 0.8 ? Math.exp(-(c.t - bk - 0.8) * 4) : 0; const kw = k01(c, wn, 0.8);
+  const ring = (x: number, k: number, col: string, g: number) => k > 0 ? <g style={{ filter: glowFilter(col, 0.55 + g) }}><circle cx={x} cy={y} r={R} fill={ka(mix('#15100c', col, 0.3 + 0.3 * g), 0.42 * k)} stroke={mix('#ffffff', col, 0.25 + 0.4 * g)} strokeWidth={sx(c, 3.6 + 2 * g)} pathLength={1} strokeDasharray={1} strokeDashoffset={1 - k} transform={`rotate(-90 ${x} ${y})`} /></g> : null;
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      <svg style={svgFull} width={c.W} height={c.H}>
+        {ring(xr, kR, mix(COLD, RED2, hit), hit)}{ring(xl, kL, warm, 0.5 * kw)}
+        {home.map(([hx, hy], i) => { const j = old.indexOf(i); const br = Math.sin(c.t * 1.3 + i * 1.7) * sy(c, 4); const k = k01(c, 0.3 + i * 0.1, 0.5); let px = xr + hx * R, py = y + hy * R + br, w = 0;
+          if (j >= 0) { w = k01(c, mk + j * 0.16, 0.5); const q = k01(c, out + j * 0.28, 1.25, 'power2.inOut'); px = lerp(px, xl + seat[j][0] * R, q); py = lerp(py, y + seat[j][1] * R + br, q) - Math.sin(q * Math.PI) * sy(c, 60);
+            if (j === 0 && bu > 0 && bu < 1) { const go = bu < 0.47 ? e('power2.in', bu, 0, 0.47) : 1 - e('power2.out', bu, 0.47, 0.53); px = lerp(px, xr - R - S * 0.55, go); py -= Math.sin(go * Math.PI) * sy(c, 30); } }
+          return <Person key={i} x={px} y={py} s={S * (1 + 0.12 * w * (j >= 0 ? 1 : 0))} col={mix(COLD, warm, w)} fill={0.35 + 0.4 * w} k={k} glow={0.5 + 0.5 * w} />; })}
+      </svg>
+      <Tag c={c} x={xr} y={y + R + sy(c, 14)} k={kR} text={L[0] ?? ''} col={COLD} size={30} /><Tag c={c} x={xl} y={y + R + sy(c, 14)} k={kL} text={L[1] ?? ''} col={warm} size={30} />
+    </div>
+  );
+};
+export const GLASS_GATE: FxDef = {
+  desc: 'Exclude the old from prospecting: two glass circles with people inside; those who already know you turn warm (`mark`), leave (`out`) and cross behind your head to Retargeting; on `back` one tries to return and bounces off the closed circle',
+  options: 'right, left, mark, out, back, warm (seconds), labels (|), xr, xl, y, r, color',
+  Behind: GateFx,
+};
+
+// ---------- glass-angles: come at them from every side — glass cards (arrow, message, image, video, list, faq, star, alert) pop right and left of your head on their words; `swing` words make the two sides pulse in turn ----------
+const AnglesFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const o = outK(c), warm = glowCol(c); const T = ats(c, [0.2, 0.9, 1.6]), K2 = list(c, 'icons', ['left', 'right', 'msg']), SW = list(c, 'swing', []).map(Number); const y0 = sy(c, opt(c, 'y', 470)), gap = sy(c, opt(c, 'gap', 142)); const X = [sx(c, opt(c, 'xr', 920)), sx(c, opt(c, 'xl', 146))]; const lab = list(c, 'labels', []);
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      <svg style={svgFull} width={c.W} height={c.H}>
+        {T.map((t, i) => { const side = i % 2, row = Math.floor(i / 2); const k = k01(c, t, 0.6, 'back.out(1.25)'); if (k <= 0) return null; const dir = side ? 1 : -1; const nw = c.t > t ? Math.exp(-(c.t - t) * 1.6) : 0; const sw = SW.reduce((a, s, j) => a + (j % 2 === side && c.t > s ? Math.exp(-(c.t - s) * 4.5) * Math.min(1, (c.t - s) * 14) : 0), 0);
+          return <GCard key={i} c={c} x={X[side] - dir * (1 - k) * sx(c, 90) + dir * sw * sx(c, 20)} y={y0 + row * gap + Math.sin(c.t * 1.4 + i * 1.3) * sy(c, 4)} s={104} kind={K2[i] ?? 'msg'} col={warm} k={k} lit={Math.min(1, Math.max(nw, sw))} rot={dir * (3 - 9 * (1 - k)) * (row % 2 ? -1 : 1)} />; })}
+      </svg>
+      {lab.map((s, i) => s && T[i] !== undefined ? <Tag key={i} c={c} x={X[i % 2]} y={y0 + Math.floor(i / 2) * gap + sy(c, 58)} k={k01(c, T[i] + 0.2, 0.45)} text={s} col={warm} size={30} /> : null)}
+    </div>
+  );
+};
+export const GLASS_ANGLES: FxDef = {
+  desc: 'Come at them from every angle: glass icon cards pop on alternating sides of your head, one per word (right, left, message, image, video…); on `swing` words («يمين ويسار يمين ويسار») the sides nudge toward the viewer in turn',
+  options: 'at (seconds |), icons (left|right|msg|image|video|list|faq|star|alert|tag|magnet), labels (|), swing (seconds |), xr, xl, y, gap, color',
+  Behind: AnglesFx,
+};
+
+// ---------- glass-weight: light hook vs heavy hook — a feather-light balloon drifts away and a solid glass weight drops with real mass ----------
+const WeightFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const o = outK(c), warm = glowCol(c); const li = opt(c, 'light', 0.2), hv = opt(c, 'heavy', 1.8); const xl = sx(c, opt(c, 'xl', 150)), xr = sx(c, opt(c, 'xr', 914)), y = sy(c, opt(c, 'y', 660)); const L = list(c, 'labels', ['هوك عادي', 'هوك ثقيل']); const k = k01(c, li, 0.7), go = k01(c, hv - 0.1, 1.8, 'power1.in'); const f = clamp((c.t - hv + 0.26) / 0.26); const fall = f * f; const im = c.t > hv ? Math.exp(-(c.t - hv) * 5) : 0; const wob = Math.sin(c.t * 1.8) * sx(c, 8); const S = sx(c, 1.5);
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      <svg style={svgFull} width={c.W} height={c.H}>
+        <g transform={`translate(${xl + wob},${y - sy(c, 60) - go * sy(c, 190)}) scale(${S * (0.8 + 0.2 * k)}) rotate(${wob * 0.5})`} opacity={clamp(k * 1.3) * (1 - 0.75 * go)} style={{ filter: glowFilter(COLD, 0.5) }}><ellipse cx={0} cy={-14} rx={29} ry={35} fill={ka(COLD, 0.2)} stroke="#fff" strokeWidth={3} /><path d="M-5 25 L0 20 L5 25 Z" fill="#fff" /><path d={`M0 26 C${-8 + wob * 0.4} 42 ${8 + wob * 0.4} 52 0 68`} fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" /></g>
+        {f > 0 && <g transform={`translate(${xr},${y - (1 - fall) * sy(c, 360)}) scale(${S},${S * (1 - 0.1 * im)})`} opacity={clamp(f * 3)} style={{ filter: glowFilter(warm, 0.7 + 0.9 * im) }}><path d="M-20 -14 C-34 -58 34 -58 20 -14" fill="none" stroke="#fff" strokeWidth={13} strokeLinecap="round" /><path d="M-24 48 A40 40 0 1 1 24 48 Z" fill={mix('#2a1c10', warm, 0.62)} stroke="#fff" strokeWidth={3.6} strokeLinejoin="round" /><path d="M-26 4 A30 30 0 0 0 -27 26" fill="none" stroke={ka('#ffffff', 0.6)} strokeWidth={5} strokeLinecap="round" /></g>}
+        {c.t > hv && [-1, 1].map((d) => [0, 1, 2].map((j) => { const u = clamp((c.t - hv) / 0.7); return <circle key={d + '' + j} cx={xr + d * (sx(c, 56) + e('power2.out', u, 0, 1) * sx(c, 22 + j * 10))} cy={y + sy(c, 74) - Math.sin(u * Math.PI) * sy(c, 10 + j * 10)} r={sx(c, 6 - j)} fill="#fff" opacity={(1 - u) * 0.8} />; }))}
+      </svg>
+      <Tag c={c} x={xl} y={y + sy(c, 84)} k={k * (1 - go)} text={L[0] ?? ''} col={COLD} size={32} /><Tag c={c} x={xr} y={y + sy(c, 84)} k={k01(c, hv + 0.05, 0.4)} text={L[1] ?? ''} col={warm} size={34} />
+    </div>
+  );
+};
+export const GLASS_WEIGHT: FxDef = {
+  desc: 'Light vs heavy: a glass balloon (the ordinary hook) floats up and away while a solid glass weight (the heavy one) drops beside your head with real mass',
+  options: 'light, heavy (seconds), labels (|), xl, xr, y, color',
+  Behind: WeightFx,
+};
