@@ -21,7 +21,7 @@
   (وضع HD: reel.json ← "hd": true — بس لو طلبه بوضوح · يتطبّق داخل cut)
   listen <work> 41 44         يفرّغ فترة قصيرة لحالها بتوقيت دقيق — إلزامي قبل أي قص «آآ/اه» أو remove
   split <work> [--seam=0.5]  وضع الشاشة المقسومة (شير سكرين فوق + الشخص تحت): بلا زوم، كابشن سطر واحد على الحد، الشاشة تنزل وقت الموشن
-  render <work> --draft      معاينة فيديو سريعة بالصوت (720p · 15 فريم) للموافقة قبل النهائي — مو للتسليم
+  render <work> --draft      معاينة فيديو سريعة بالصوت (720p · 15 فريم) لمراجعتك الداخلية قبل النهائي — ما ترسل للمستخدم
   render <work> [--force]    المؤثرات → الرسم → الفحص → التجميع النهائي (HDR/SDR) → srt
 """
 import glob, sys, os, json, subprocess, shutil, math, hashlib, re
@@ -1438,14 +1438,14 @@ def _encode_chunks(w, folder, n, fs, fd, venc, outp):
     print(f"⚡ الترميز: {len(todo)} قطعة جديدة من {len(parts)}", flush=True)
 
 def _draft(w):
-    """معاينة فيديو سريعة (720×1280 · 15 فريم) — للموافقة على الزوم والموشن والكابشن قبل الرندر النهائي. مو للتسليم."""
+    """معاينة فيديو سريعة (720×1280 · 15 فريم) — لمراجعة السكيل الداخلية قبل الرندر النهائي. ما ترسل للمستخدم."""
     sh(["node", os.path.join(ENGINE, "04_render_frames.js"), w, "draft"], stdout=subprocess.DEVNULL)
     o = os.path.join(w, "draft.mp4")
     sh(["ffmpeg", "-v", "error", "-framerate", "15", "-i", os.path.join(w, "draft", "%05d.jpg"), "-i", os.path.join(w, "speech.wav"), "-i", os.path.join(w, "sfx.wav"),
         "-filter_complex", "[0:v]scale=720:1280:in_range=pc:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709,format=yuv420p[v];[1:a]apad=pad_dur=2[s];[s][2:a]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5[a]",
         "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-shortest", "-movflags", "+faststart", "-y", o])
     shutil.rmtree(os.path.join(w, "draft"), ignore_errors=True)
-    print(f"✅ {o} — معاينة للموافقة (مو للتسليم)")
+    print(f"✅ {o} — للمراجعة الداخلية بس (ما ترسل للمستخدم)")
 
 def cmd_render(w, force):
     probe = J(w, "probe.json"); reel = J(w, "reel.json", {}); hdr = probe["hdr"]
