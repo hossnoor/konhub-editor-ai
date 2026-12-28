@@ -76,7 +76,7 @@ const plans = String(args.plan).split(',').map((pp, k) => {
   // the ChatRender intro: from the plan, or --intro (command and description then come from the first effect)
   const intro = raw.intro ? (raw.intro === true ? {} : raw.intro) : args.intro ? {} : null;
   const clip = intro && args.range ? (([a, b]) => ({ from: a, to: b }))(String(args.range).split('-').map(Number)) : null;
-  return { name: path.basename(pp).replace(/\.json$/, ''), id: 'Facecam', inputProps: { track, effects, cards, hasRoom: fs.existsSync(path.join(job, 'room.mp4')), intro, clip, hdrGfx: Array.isArray(raw) ? null : (raw.hdrGfx ?? null) } };
+  return { name: path.basename(pp).replace(/\.json$/, ''), id: 'Facecam', inputProps: { track, effects, cards, hasRoom: fs.existsSync(path.join(job, 'room.mp4')), intro, clip, hdrGfx: Array.isArray(raw) ? null : (raw.hdrGfx ?? null), noPerson: Array.isArray(raw) ? false : !!raw.noPerson } };
 });
 
 const t0 = Date.now();

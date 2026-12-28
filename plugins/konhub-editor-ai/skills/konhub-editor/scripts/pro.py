@@ -121,6 +121,42 @@ def _match_lut(outs, bases, pre):
     return lut
 
 
+def _behind_only(fxs):
+    """effects that only draw BETWEEN the room and you (no camera, no grade, nothing over you) — read from the effect sources."""
+    ok = set()
+    for f_ in glob.glob(os.path.join(FCM, "remotion", "src", "effects", "*.tsx")):
+        t_ = open(f_, encoding="utf-8").read()
+        for m_ in re.finditer(r"export const (\w+): FxDef = \{(.*?)\n\};", t_, re.S):
+            keys = set(re.findall(r"^  (\w+)\s*[:(]", m_.group(2), re.M))
+            if "Behind" in keys and not keys - {"desc", "options", "Behind", "blur"}: ok.add(m_.group(1))
+    idx = open(os.path.join(FCM, "remotion", "src", "effects", "index.tsx"), encoding="utf-8").read()
+    names = {k for k, v in re.findall(r"'([\w-]+)':\s*(\w+),", idx) if v in ok}
+    return all(x in names for x in fxs)
+
+def _add_graphics(job, pairs):
+    """V1.9.1 — you are never redrawn. حسام: «بحس الشخصية مقصوصة من الخلفية». The effect is rendered over the plain shot (noPerson);
+    only what it ADDED (render − shot) goes onto the untouched frame, and less of it where the matte says you are.
+    Every pixel without graphics stays exactly the camera's, so there is no edge line and no lifted shadow around you."""
+    import cv2
+    H, W = cv2.imread(pairs[0][1]).shape[:2]
+    p_ = subprocess.Popen(["ffmpeg", "-v", "error", "-i", os.path.join(job, "matte.mkv"), "-vf", f"scale={W}:{H}", "-f", "rawvideo", "-pix_fmt", "gray", "-"], stdout=subprocess.PIPE)
+    M = np.zeros((H, W), np.uint8)
+    for dst, base in pairs:
+        b_ = p_.stdout.read(H * W)
+        if len(b_) == H * W: M = np.frombuffer(b_, np.uint8).reshape(H, W)
+        R = cv2.imread(dst); B = cv2.imread(base)
+        diff = cv2.absdiff(R, B).max(axis=2); m_ = cv2.GaussianBlur(cv2.medianBlur(diff, 5), (0, 0), 5)
+        on = np.clip((m_.astype(np.float32) - 1.6) / 3.0, 0, 1)                      # codec noise → 0, glow and glass → 1
+        if on.max() <= 0: shutil.copyfile(base, dst); continue
+        keep = (on * (1 - M.astype(np.float32) / 255))[..., None]
+        ys, xs = np.where(keep[..., 0] > 0.004)
+        if not len(ys): shutil.copyfile(base, dst); continue
+        y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1; r_ = (slice(y0, y1), slice(x0, x1))
+        O = B.copy(); O[r_] = np.clip(B[r_] + (R[r_].astype(np.float32) - B[r_]) * keep[r_] + 0.5, 0, 255).astype(np.uint8)
+        cv2.imwrite(dst, O, [cv2.IMWRITE_JPEG_QUALITY, 96])
+    p_.stdout.close(); p_.wait()
+
+
 def _person_fix(job, pairs):
     """V1.8.1 — while an effect is on, Remotion redraws you from person.webm (VP9 + alpha), and Chrome decodes that a few
     levels darker in the shadows (black shirt −6…−8) — حسام: «مع لقطات الموشن لون الفيديو يتغير». Measure the drift on your
@@ -177,7 +213,7 @@ for k, sg in enumerate(segs):
         o = dict(b["opts"]); o["start"] = round(b["s"] - a0, 3); o["end"] = round(b["e"] - a0, 3)
         if "times" in o: o["times"] = [round(t, 3) for t in o["times"]]
         eff.append(o)
-    pf = os.path.join(sd, "plan.json"); _th = J("theme.json", {}) or {}; json.dump({"effects": eff, "look": plan.get("look") or ({k: _th[k] for k in ("acc", "acc2", "bg", "ink", "surface") if isinstance(_th.get(k), str) and _th[k].startswith("#")} or "night"), "font": plan.get("font") or _th.get("font"), "hdrGfx": plan.get("hdrGfx", 0.75) if MODE == "hdr" else None}, open(pf, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    pf = os.path.join(sd, "plan.json"); _th = J("theme.json", {}) or {}; _np = _behind_only([e_["fx"] for e_ in eff]) and "--still" not in sys.argv; json.dump({"effects": eff, "noPerson": _np, "look": plan.get("look") or ({k: _th[k] for k in ("acc", "acc2", "bg", "ink", "surface") if isinstance(_th.get(k), str) and _th[k].startswith("#")} or "night"), "font": plan.get("font") or _th.get("font"), "hdrGfx": plan.get("hdrGfx", 0.75) if MODE == "hdr" else None}, open(pf, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     # V1.3: الرندر المحفوظ (out_*.mp4) مربوط بالخطة اللي انرسم بها (out.plan) — أي تغيير بالخطة أو المحرّك ← رندر جديد
     _cur = open(pf, encoding="utf-8").read() + "".join(str(os.path.getmtime(p_)) for p_ in sorted(glob.glob(os.path.join(FCM, "remotion", "src", "**", "*.tsx"), recursive=True) + [os.path.join(FCM, "remotion", "render.mjs"), os.path.abspath(__file__)]))
     _op = os.path.join(sd, "out.plan")
@@ -208,7 +244,9 @@ for k, sg in enumerate(segs):
             if lut_ is None: shutil.copy(f, dst_)
             else: A_ = np.asarray(Image.open(f).convert("RGB")); Image.fromarray(np.stack([lut_[q_][A_[..., q_]] for q_ in range(3)], axis=2)).save(dst_, quality=95)
             got.append(f)
-    nf = _person_fix(job, [(os.path.join(sdr, f"{i0 + j:05d}.jpg"), os.path.join(base_sdr, f"{i0 + j:05d}.jpg"), j) for j in range(len(got))])
+    if _np:
+        nf = 0; _add_graphics(job, [(os.path.join(sdr, f"{i0 + j:05d}.jpg"), os.path.join(base_sdr, f"{i0 + j:05d}.jpg")) for j in range(len(got))])
+    else: nf = _person_fix(job, [(os.path.join(sdr, f"{i0 + j:05d}.jpg"), os.path.join(base_sdr, f"{i0 + j:05d}.jpg"), j) for j in range(len(got))])
     print(f"  ✅ مقطع {k}: {len(got)} فريم رجعت مكانها" + (f" · لون الشخص انضبط بـ{nf} فريم" if nf else ""), flush=True)
 if "--still" in sys.argv: sys.exit()
 
