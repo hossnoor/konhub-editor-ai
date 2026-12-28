@@ -154,15 +154,28 @@ if (args.still) {
 } else {
   const { id, inputProps } = plans[0];
   const composition = await selectComposition({ serveUrl, id, inputProps, chromiumOptions, browserExecutable });
-  const out = path.resolve(args.out ?? path.join(job, 'out.mp4'));
-  let last = -1;
-  await renderMedia({
+  // one MP4; frames = [first, last] or undefined for the whole clip. Each call opens its own browser (a long WebGL run on a CPU loses its context).
+  const renderOne = (out, frames) => { let last = -1; return renderMedia({
     composition, serveUrl, codec: 'h264', outputLocation: out, inputProps, chromiumOptions, browserExecutable, scale,
-    frameRange: args.range && !inputProps.clip ? String(args.range).split('-').map((v, i) => Math.min(composition.durationInFrames - 1, Math.max(0, Math.round(Number(v) * composition.fps) - i))) : undefined,
+    frameRange: frames,
     crf: Number(args.crf ?? 16), pixelFormat: 'yuv420p', colorSpace: 'bt709', imageFormat: 'png',   // V1.3.1: ألوان المقطع = ألوان باقي الفيديو
     concurrency: Number(args.concurrency ?? Math.max(1, Math.min(8, Math.floor(os.cpus().length / 2)))),
     muted: !track.audio || id === 'Outro',
     onProgress: ({ progress }) => { const p = Math.floor(progress * 10); if (p !== last) { last = p; console.log(`  ${p * 10}% ${secs()}`); } },
-  });
+  }); };
+  if (args.chunks) {
+    // ⚡ --chunks <frames> --out-dir <dir>: out_0000.mp4, out_0060.mp4 … from one bundle; chunks already there are skipped, so a crash resumes
+    const size = Number(args.chunks), total = composition.durationInFrames, dir = path.resolve(args['out-dir'] ?? job);
+    // --parallel N: N chunks at a time, each with its own browser (one chunk alone leaves most of the CPU idle)
+    const queue = []; for (let c = 0; c < total; c += size) queue.push(c);
+    const lane = async () => { for (let c; (c = queue.shift()) !== undefined;) {
+      const f = path.join(dir, `out_${String(c).padStart(4, '0')}.mp4`); if (fs.existsSync(f)) continue;
+      const tmp = f.replace(/out_(\d+)\.mp4$/, 'part_$1.mp4'); await renderOne(tmp, [c, Math.min(total, c + size) - 1]); fs.renameSync(tmp, f); console.log('chunk', c, secs());
+    } };
+    await Promise.all(Array.from({ length: Math.max(1, Number(args.parallel ?? 1)) }, lane));
+    process.exit(0);
+  }
+  const out = path.resolve(args.out ?? path.join(job, 'out.mp4'));
+  await renderOne(out, args.range && !inputProps.clip ? String(args.range).split('-').map((v, i) => Math.min(composition.durationInFrames - 1, Math.max(0, Math.round(Number(v) * composition.fps) - i))) : undefined);
   console.log('Done:', out, secs());
 }

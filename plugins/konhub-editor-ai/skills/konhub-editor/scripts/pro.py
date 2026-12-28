@@ -190,15 +190,17 @@ for k, sg in enumerate(segs):
         print(f"  🖼️ {sd}/stills"); continue
     print(f"  🎬 رندر مقطع {k} ({', '.join(e['fx'] for e in eff)})…", flush=True)
     # رندر على قطع ~2ث (كروم بلا GPU يفقد سياق WebGL بالرندر الطويل لمؤثرات Three.js) — كل قطعة فريماتها ترجع بمكانها
-    CH = 60; got = []
+    # ⚡ V1.10: تجهيز المحرّك مرة وحدة للمقطع، والقطع ترسم أكثر من وحدة مع بعض (نفس الفريمات بالضبط). لو طاحت: القطع الجاهزة تبقى والإعادة وحدة وحدة
+    CH = 60; got = []; par = max(2, min(4, (os.cpu_count() or 2) // 2))
+    want = [os.path.join(sd, f"out_{c0:04d}.mp4") for c0 in range(0, cnt, CH)]
+    for tr in range(4):
+        if all(os.path.exists(o) for o in want): break
+        subprocess.run(["node", os.path.join(FCM, "remotion", "render.mjs"), "--job", job, "--plan", pf, "--chunks", str(CH), "--parallel", str(par if tr == 0 else 1), "--out-dir", sd,
+                        "--crf", "12", "--concurrency", "1"], env=ENV, stdout=subprocess.DEVNULL, stderr=open(os.path.join(sd, "render.log"), "w"))
+    miss = [o for o in want if not os.path.exists(o)]
+    if miss: sys.exit(f"❌ رندر مقطع {k}: {len(miss)} قطعة فشلت — السبب بـ{sd}/render.log")
     for c0 in range(0, cnt, CH):
         c1 = min(cnt, c0 + CH); out = os.path.join(sd, f"out_{c0:04d}.mp4")
-        if not os.path.exists(out):
-            for tr in range(3):
-                r_ = subprocess.run(["node", os.path.join(FCM, "remotion", "render.mjs"), "--job", job, "--plan", pf, "--out", out, "--crf", "12", "--concurrency", "1",
-                                     "--range", f"{c0 / FPS:.4f}-{c1 / FPS:.4f}"], env=ENV, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                if r_.returncode == 0 and os.path.exists(out): break
-            else: sys.exit(f"❌ رندر مقطع {k} قطعة {c0} فشل 3 مرات")
         tmp = os.path.join(sd, "fr"); shutil.rmtree(tmp, ignore_errors=True); os.makedirs(tmp)
         sh(["ffmpeg", "-v", "error", "-i", out, "-vf", "scale=1080:1920:flags=lanczos+accurate_rnd+full_chroma_int:in_color_matrix=bt709:in_range=tv,format=rgb24", "-frames:v", str(c1 - c0), "-q:v", "2", os.path.join(tmp, "%05d.jpg")])
         fs_ = sorted(glob.glob(os.path.join(tmp, "*.jpg")))

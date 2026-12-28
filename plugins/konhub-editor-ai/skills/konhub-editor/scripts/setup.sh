@@ -91,6 +91,12 @@ if [ -d "$PRO" ]; then
   fi
 fi
 
+# كاشف الوجه YuNet: التحليل والقص يحتاجونه بـengine/models (ملفات onnx ما تنرفع مع الريبو) — ننسخه من محرّك Pro لو نزل هناك
+YN="$ENGINE/models/yunet.onnx"; [ -s "$YN" ] || cp "$PRO/models/yunet.onnx" "$YN" 2>/dev/null
+[ -s "$YN" ] && ok "كاشف الوجه" || bad "كاشف الوجه ناقص (engine/models/yunet.onnx) — inspect · analyze · matte ومحرّك Pro ما بيشتغلون"
+for m_ in $(grep -oE "from '\./[A-Za-z]+'" "$PRO/remotion/src/effects/index.tsx" 2>/dev/null | sed "s|from './||;s|'||"); do
+  [ -f "$PRO/remotion/src/effects/$m_.tsx" ] || [ -f "$PRO/remotion/src/effects/$m_.ts" ] || bad "ملف مؤثرات ناقص من الريبو: $m_.tsx — مؤثرات Pro ما بترندر"; done
+
 # V5.6 — باقي المحركات المفعّلة: الـ36 مؤثر · قوالب Novitckii · ghost-editor · المحاذاة الدقيقة
 ROOTP="$HERE/../../../pro"
 FX="$ROOTP/fx36"

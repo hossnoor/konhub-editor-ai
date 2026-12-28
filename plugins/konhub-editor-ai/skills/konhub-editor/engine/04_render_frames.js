@@ -37,14 +37,29 @@ function findChrome(){
   throw new Error('ما لقيت كروم — حدّد CHROME_PATH');
 }
 const CHROME=findChrome();
+/* ⚡ V1.10: الرسم على كل المعالجات. كل فريم ينرسم لحاله من الزمن t فالتقسيم ما يغيّر ولا بكسل (متحقق بايت ببايت).
+   كل عامل = كروم مستقل يرسم فترة متصلة (mode=part). KONHUB_WORKERS=1 يرجّع الرسم المتسلسل. */
+const {spawn}=require('child_process'), os=require('os');
+const WORKERS=Math.max(1,Number(process.env.KONHUB_WORKERS)||Math.min(8,os.cpus().length,Math.max(1,Math.floor(os.totalmem()/1.5e9))));
+async function drawParts(i0,i1,step,dir){
+  const k=Math.min(WORKERS,Math.max(1,Math.ceil((i1-i0)/60))), size=Math.ceil((i1-i0)/k/step)*step;
+  const codes=await Promise.all([...Array(k).keys()].map(j=>new Promise(r=>{
+    const a=i0+j*size,b=Math.min(i1,a+size); if(a>=b) return r(0);
+    spawn(process.execPath,[__filename,W,'part',String(a),String(b),String(step),dir],{stdio:['ignore','ignore','inherit'],env:process.env}).on('close',r).on('error',()=>r(1)); })));
+  if(codes.some(c=>c)) throw new Error('عامل رسم طاح — أعد التشغيل بلا --force ويكمّل الناقص بس');
+}
 (async()=>{
   const puppeteer=resolvePuppeteer();
   const mode=process.argv[3]||'all';
   const caps=JSON.parse(fs.readFileSync(W+'caps.json','utf8'));
   const NVF=fs.readdirSync(W+'vfr').filter(f=>f.endsWith('.jpg')).length;
   const dur=caps.total+OUT_D;
-  const b=await puppeteer.launch({executablePath:CHROME,headless:'new',
+  /* العامل الرئيسي بـall ما يحتاج كروم لحاله */
+  const SPLIT=(mode==='all'||mode==='draft');
+  const b=SPLIT?null:await puppeteer.launch({executablePath:CHROME,headless:'new',
     args:['--no-sandbox','--allow-file-access-from-files','--font-render-hinting=none','--force-color-profile=srgb']});
+  let grab=null;
+  if(!SPLIT){
   const p=await b.newPage();
   /* أخطاء الصفحة تطلع بالطرفية (stderr) — بدونها المشهد اللي يسقط يتخطّى بصمت وما تدري ليش ما طلع */
   const _seen=new Set(), perr=m=>{ if(_seen.has(m)) return; _seen.add(m); process.stderr.write('[compose] '+m+'\n'); };
@@ -90,7 +105,7 @@ const CHROME=findChrome();
     const mc=await p.evaluate(()=>{window.MBLUR=true;return window.MBLUR_CFG||null;});
     if(mc) console.log('🌀 موشن بلور: '+mc.samples+' لقطات · غالق '+mc.shutter+'° · '+(mc.where==='all'?'كل الفيديو':'نوافذ الموشن'));
   }
-  const grab=async(t,file,q)=>{
+  grab=async(t,file,q)=>{
     const i=Math.min(NVF,Math.max(1,Math.round(t*FPS)+1));
     const id=String(i).padStart(5,'0');
     await p.evaluate(s=>window.setFrame(s),fileURL(W+'vfr/'+id+'.jpg'));
@@ -102,9 +117,17 @@ const CHROME=findChrome();
     }
     if(HASCOVER){const cf=W+'cover/'+id+'.png';await p.evaluate(s=>window.setCover?window.setCover(s):0, fs.existsSync(cf)?('file://'+cf):null);}
     const d=await p.evaluate(async(t,q)=>{ if(window.HL_preload) await window.HL_preload(t); window.draw(t);return window.shot(q);},t,q);
-    fs.writeFileSync(file,Buffer.from(d.split(',')[1],'base64'));
+    fs.writeFileSync(file+'.tmp',Buffer.from(d.split(',')[1],'base64')); fs.renameSync(file+'.tmp',file);   // فريم ناقص ما ينحسب جاهز لو انقطع
   };
-  if(mode==='preview'){
+  }
+  const isDone=f=>{try{return fs.statSync(f).size>2000;}catch(e){return false;}};
+  if(mode==='part'){
+    const [a,z,step]=process.argv.slice(4,7).map(Number), dir=process.argv[7];
+    for(let i=a;i<z;i+=step){ const f=dir+String(i/step).padStart(5,'0')+'.jpg'; if(!isDone(f)) await grab(i/FPS,f,0.95); }
+  }else if(mode==='draft'){                       // معاينة فيديو سريعة: نص الفريمات (15 بالثانية) بمجلد مستقل
+    const dir=W+'draft/'; fs.rmSync(dir,{recursive:true,force:true}); fs.mkdirSync(dir,{recursive:true});
+    await drawParts(0,Math.round(dur*FPS),2,dir); console.log('تم رسم المعاينة');
+  }else if(mode==='preview'){
     fs.mkdirSync(W+'prev',{recursive:true});
     for(const t of process.argv.slice(4).map(Number)){await grab(t,W+'prev/t'+t.toFixed(2)+'.jpg',0.9);console.log('معاينة',t);}
   }else{
@@ -133,8 +156,10 @@ const CHROME=findChrome();
       if(!isFinite(a)||!isFinite(b)) throw new Error('range يحتاج وقتين: <من> <إلى>');
       i0=Math.max(0,Math.floor(a*FPS)); i1=Math.min(n,Math.ceil(b*FPS)+1);
     }
-    const done=f=>{try{return fs.statSync(f).size>2000;}catch(e){return false;}};
+    const done=isDone;
     let skipped=0,drawn=0;
+    if(mode==='all'){ for(let i=i0;i<i1;i++) if(done(W+'out/'+String(i).padStart(5,'0')+'.jpg')) skipped++; await drawParts(i0,i1,1,W+'out/'); drawn=n-skipped; }
+    else
     for(let i=i0;i<i1;i++){
       const f=W+'out/'+String(i).padStart(5,'0')+'.jpg';
       if(mode==='all'&&!force&&done(f)){skipped++;continue;}
@@ -148,6 +173,6 @@ const CHROME=findChrome();
       if(miss)console.log('⚠️ ناقص',miss,'فريماً — أعد التشغيل قبل 06_encode.sh');
     }
   }
-  await b.close();
+  if(b) await b.close();
   setTimeout(()=>process.exit(0),300);   // (16 سبتمبر) كروم أحياناً ما يقفل فيتعلّق السكربت بعد ما يخلص الرسم — نخرج بأنفسنا
 })();

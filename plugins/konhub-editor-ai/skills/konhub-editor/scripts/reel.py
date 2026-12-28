@@ -21,6 +21,7 @@
   (وضع HD: reel.json ← "hd": true — بس لو طلبه بوضوح · يتطبّق داخل cut)
   listen <work> 41 44         يفرّغ فترة قصيرة لحالها بتوقيت دقيق — إلزامي قبل أي قص «آآ/اه» أو remove
   split <work> [--seam=0.5]  وضع الشاشة المقسومة (شير سكرين فوق + الشخص تحت): بلا زوم، كابشن سطر واحد على الحد، الشاشة تنزل وقت الموشن
+  render <work> --draft      معاينة فيديو سريعة بالصوت (720p · 15 فريم) للموافقة قبل النهائي — مو للتسليم
   render <work> [--force]    المؤثرات → الرسم → الفحص → التجميع النهائي (HDR/SDR) → srt
 """
 import glob, sys, os, json, subprocess, shutil, math, hashlib, re
@@ -564,25 +565,41 @@ def cmd_cut(w):
             if os.path.exists(os.path.join(w, "caps.json")): sh([PY, os.path.join(ENGINE, "02_captions.py"), w], stdout=subprocess.DEVNULL)
     Z = [1.00, 1.06, 1.00, 1.04, 1.00, 1.08, 1.03, 1.10, 1.00, 1.06] if reel.get("cutZoom", False) else [1.0]   # V1.9: off by default — a new static scale on every cut reads as random sudden zoom
     sd = os.path.join(w, "segs"); shutil.rmtree(sd, ignore_errors=True); os.makedirs(sd)
-    W_, H_ = 1080, 1920; fmt = "yuv420p10le" if (hdr or "10" in (probe.get("pix_fmt") or "")) else "yuv420p"
+    W_, H_ = 1080, 1920; exact = not hdr; fmt = "yuv420p10le" if (hdr or "10" in (probe.get("pix_fmt") or "")) else "yuv420p"
     sw, sh_ = probe["w"], probe["h"]; fr = []
+    raw = os.path.join(w, "vfr_raw")
+    if os.path.islink(raw): os.unlink(raw)
+    shutil.rmtree(raw, ignore_errors=True); os.makedirs(raw)
+    # ⚡ V1.10: SDR — كل مقطع يطلع فريمات مباشرة. قبل: نسخة بلا فقد ← دمج بلا فقد ← فريمات (نفس البكسلات بالضبط، بثلاث أضعاف الوقت)
+    jobs = []
+    # vfr لازم: قص بين فريمين يكرر أول فريم من المقطع لو كتبنا صور بالوضع الافتراضي
+    vm = re.search(r"version n?(\d+)\.(\d+)", out(["ffmpeg", "-version"])); vfr = ["-vsync", "vfr"] if vm and (int(vm[1]), int(vm[2])) < (5, 1) else ["-fps_mode", "vfr"]
     for i, (s, e) in enumerate(k):
         n = max(1, round((e - s) * 30)); z = Z[i % len(Z)]
         # يملأ 1080×1920 من المصدر العمودي (أي دقة) ثم زوم القص الثابت
         base = f"scale={W_}:{H_}:force_original_aspect_ratio=increase:flags=lanczos,crop={W_}:{H_}"
         cw, ch = int(W_ / z) // 2 * 2, int(H_ / z) // 2 * 2
         # V1.3 — ألوان مطابقة للأصل: تحويل واحد دقيق لـRGB هنا، وبعدها كل الوسيط بلا فقد (قبل: تحويلين yuv420 بتقريب عادي ≈ ‎-1.5 درجة بالأخضر)
-        exact = not hdr
         to_rgb = TONEMAP if probe.get("tonemap") else "scale=flags=accurate_rnd+full_chroma_int+full_chroma_inp:in_color_matrix=bt709,format=gbrp"
         vf = f"fps=30,{base},crop={cw}:{ch}:{(W_-cw)//2}:{int((H_-ch)*0.3)},scale={W_}:{H_}:flags=lanczos,setsar=1," + (to_rgb if exact else f"format={fmt}")
+        if exact:
+            o = os.path.join(sd, f"{i:03d}"); os.makedirs(o)
+            jobs.append(["ffmpeg", "-v", "error", "-ss", f"{s:.4f}", "-i", video, "-frames:v", str(n), "-an", "-vf", vf + ",format=rgb24", *vfr, "-q:v", "2", "-y", os.path.join(o, "%05d.jpg")]); continue
         o = os.path.join(sd, f"{i:03d}.mkv")
-        sh(["ffmpeg", "-v", "error", "-ss", f"{s:.4f}", "-i", video, "-frames:v", str(n), "-an", "-vf", vf] +
-           (["-c:v", "libx264rgb", "-preset", "ultrafast", "-crf", "0"] if exact else ["-c:v", "libx264", "-preset", "veryfast", "-crf", "10"]) + ["-y", o])
+        sh(["ffmpeg", "-v", "error", "-ss", f"{s:.4f}", "-i", video, "-frames:v", str(n), "-an", "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "10", "-y", o])
         fr.append(int(out(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v:0", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", o]).split(",")[0].strip()))
+    if exact:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max(1, min(8, (os.cpu_count() or 2) // 2 + 1))) as P: list(P.map(sh, jobs))
+        num = 0
+        for i in range(len(k)):
+            fs_ = sorted(glob.glob(os.path.join(sd, f"{i:03d}", "*.jpg"))); fr.append(len(fs_))
+            if not fs_: sys.exit(f"❌ مقطع {i} ({k[i][0]:.2f}–{k[i][1]:.2f}) طلع بلا فريمات")
+            for f in fs_: num += 1; os.rename(f, os.path.join(raw, f"{num:05d}.jpg"))
     json.dump(fr, open(os.path.join(sd, "frames.json"), "w"))
-    open(os.path.join(sd, "list.txt"), "w").write("".join(f"file '{i:03d}.mkv'\n" for i in range(len(k))))
-    sh(["ffmpeg", "-v", "error", "-f", "concat", "-safe", "0", "-i", os.path.join(sd, "list.txt"), "-vf", "setpts=N/30/TB", "-r", "30",
-        *(["-c:v", "libx264rgb", "-preset", "ultrafast", "-crf", "0", "-pix_fmt", "gbrp"] if exact else ["-c:v", "libx264", "-preset", "veryfast", "-crf", "10", "-pix_fmt", fmt]), "-y", os.path.join(w, "hcut.mkv")])
+    if not exact: open(os.path.join(sd, "list.txt"), "w").write("".join(f"file '{i:03d}.mkv'\n" for i in range(len(k))))
+    if not exact: sh(["ffmpeg", "-v", "error", "-f", "concat", "-safe", "0", "-i", os.path.join(sd, "list.txt"), "-vf", "setpts=N/30/TB", "-r", "30",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "10", "-pix_fmt", fmt, "-y", os.path.join(w, "hcut.mkv")])
     parts, lab = [], ""
     for i, ((s, e), n) in enumerate(zip(k, fr)):
         parts.append(f"[0:a]atrim=start={s:.4f}:duration={n/30:.5f},asetpts=PTS-STARTPTS,aresample=48000[a{i}]"); lab += f"[a{i}]"
@@ -592,8 +609,8 @@ def cmd_cut(w):
     tail = f";{lab}concat=n={len(k)}:v=0:a=1,afade=t=in:st=0:d=0.06" + (",dynaudnorm=f=200:g=5:p=0.9" if enh else "")   # V1.9: الصوت الممتاز ما ينلمس — بس توحيد العلو بالرندر
     sh(["ffmpeg", "-v", "error", "-i", video, "-filter_complex", split + ";" + ";".join(parts) + tail + "[ao]", "-map", "[ao]", "-ac", "2", "-ar", "48000", "-y", os.path.join(w, "speech.wav")])
     if enh:   # عيّنة قبل/بعد (9 ث) للحكم بالأذن
-        raw = split.replace("," + enh, "")
-        sh(["ffmpeg", "-v", "error", "-i", video, "-filter_complex", raw + ";" + ";".join(parts) + tail + "[ao]", "-map", "[ao]", "-ac", "2", "-ar", "48000", "-y", os.path.join(w, ".speech_raw.wav")])
+        split0 = split.replace("," + enh, "")
+        sh(["ffmpeg", "-v", "error", "-i", video, "-filter_complex", split0 + ";" + ";".join(parts) + tail + "[ao]", "-map", "[ao]", "-ac", "2", "-ar", "48000", "-y", os.path.join(w, ".speech_raw.wav")])
         t0 = 1.5
         sh(f'ffmpeg -v error -ss {t0} -t 9 -i "{w}/.speech_raw.wav" -ss {t0} -t 9 -i "{w}/speech.wav" -f lavfi -t 0.8 -i anullsrc=r=48000:cl=stereo '
            f'-filter_complex "[0:a]loudnorm=I=-16[a];[1:a]loudnorm=I=-16[b];[a][2:a][b]concat=n=3:v=0:a=1" -c:a aac -b:a 192k -y "{w}/audio-before-after.m4a"')
@@ -613,12 +630,8 @@ def cmd_cut(w):
                     for key in ("s", "e"):
                         if key in x: x[key] = m(x[key])
         c["total"] = round(b, 3); c["_aligned"] = True; WJ(w, "caps.json", c)
-    raw = os.path.join(w, "vfr_raw")
-    if os.path.islink(raw): os.unlink(raw)
-    shutil.rmtree(raw, ignore_errors=True); os.makedirs(raw)
     for d_ in ("vfr_raw_hlg", "sdr", "sdr_base", "pframes"): shutil.rmtree(os.path.join(w, d_), ignore_errors=True)   # V1.3: مشتقات Pro من قص قديم
-    vf = _zscale_rgb() if hdr else "format=rgb24"
-    sh(["ffmpeg", "-v", "error", "-i", os.path.join(w, "hcut.mkv"), "-vf", vf, "-q:v", "2", "-y", os.path.join(raw, "%05d.jpg")])
+    if hdr: sh(["ffmpeg", "-v", "error", "-i", os.path.join(w, "hcut.mkv"), "-vf", _zscale_rgb(), "-q:v", "2", "-y", os.path.join(raw, "%05d.jpg")])
     hdm = (J(w, "reel.json", {}) or {}).get("hd")
     if hdm:   # وضع HD — بس لو المستخدم طلبه بوضوح (reel.json ← hd: true أو رقم للقوة 0.5–1.5)
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import hd
@@ -1394,13 +1407,54 @@ def _finish_like_source(w, probe, outp, keep=None):
     else: print("⚠️ ما قدرت أرجّع رسائل الأصل — الملف بدونها")
     shutil.rmtree(d, ignore_errors=True)
 
+ENC_CRF, ENC_PRESET, ENC_CHUNK = "14.6", "medium", 300        # ← references/technical.md «سرعة بلا نقص جودة»: medium بـ14.6 ≥ slow بـ15 (PSNR وSSIM)
+
+def _encode_chunks(w, folder, n, fs, fd, venc, outp):
+    """⚡ V1.10 — ترميز على قطع 10 ثواني، كل قطعة محفوظة ببصمة فريماتها. تعديل صغير = القطع اللي تغيّرت بس تنرمز من جديد، والباقي ينسخ بايت ببايت.
+    القطع تبدأ بفريم أساسي (نفس -g 60)، فاللصق بلا إعادة ترميز وبلا فريم زايد أو ناقص (يتأكد من العدد)."""
+    from concurrent.futures import ThreadPoolExecutor
+    cd = os.path.join(w, "enc"); os.makedirs(cd, exist_ok=True); parts = []; todo = []
+    conv = "scale=in_range=pc:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=yuv420p"
+    for a in range(0, n, ENC_CHUNK):
+        m = min(ENC_CHUNK, n - a); t0 = a / 30
+        vf = (f"setpts=PTS+{t0:.6f}/TB,fade=t=out:st={fs}:d={fd},setpts=PTS-{t0:.6f}/TB," if (a + m) / 30 > fs else "") + conv
+        h = hashlib.sha1(json.dumps([vf, venc, m]).encode())
+        for i in range(a, a + m):
+            with open(os.path.join(folder, f"{i:05d}.jpg"), "rb") as fh: h.update(hashlib.sha1(fh.read()).digest())
+        f = os.path.join(cd, h.hexdigest() + ".mp4"); parts.append(f)
+        if not os.path.exists(f) and f not in [x[-1] for x in todo]: todo.append((a, m, vf, f))
+    par = max(1, (os.cpu_count() or 2) // 6)                         # x264 يستغل ~6 معالجات للقطعة؛ الأجهزة الأكبر ترمز أكثر من قطعة مع بعض
+    def one(x):
+        a, m, vf, f = x
+        sh(["ffmpeg", "-v", "error", "-framerate", "30", "-start_number", str(a), "-i", os.path.join(folder, "%05d.jpg"), "-frames:v", str(m), "-vf", vf, *venc,
+            "-video_track_timescale", "15360", "-y", f + ".part.mp4"]); os.replace(f + ".part.mp4", f)
+    with ThreadPoolExecutor(par) as P: list(P.map(one, todo))
+    lst = os.path.join(cd, "list.txt"); open(lst, "w").write("".join(f"file '{os.path.basename(p)}'\n" for p in parts))
+    sh(["ffmpeg", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", "-video_track_timescale", "15360", "-y", outp])
+    got = int(out(["ffprobe", "-v", "error", "-count_packets", "-select_streams", "v:0", "-show_entries", "stream=nb_read_packets", "-of", "csv=p=0", outp]).strip().strip(",") or 0)
+    if got != n: sys.exit(f"❌ عدد الفريمات بعد اللصق {got} مو {n}")
+    old = sorted((p for p in glob.glob(os.path.join(cd, "*.mp4")) if p not in parts), key=os.path.getmtime)
+    for p in old[:-2 * len(parts)] if len(old) > 2 * len(parts) else []: os.remove(p)      # نحتفظ بآخر نسختين (للتراجع السريع) ونمسح الأقدم
+    print(f"⚡ الترميز: {len(todo)} قطعة جديدة من {len(parts)}", flush=True)
+
+def _draft(w):
+    """معاينة فيديو سريعة (720×1280 · 15 فريم) — للموافقة على الزوم والموشن والكابشن قبل الرندر النهائي. مو للتسليم."""
+    sh(["node", os.path.join(ENGINE, "04_render_frames.js"), w, "draft"], stdout=subprocess.DEVNULL)
+    o = os.path.join(w, "draft.mp4")
+    sh(["ffmpeg", "-v", "error", "-framerate", "15", "-i", os.path.join(w, "draft", "%05d.jpg"), "-i", os.path.join(w, "speech.wav"), "-i", os.path.join(w, "sfx.wav"),
+        "-filter_complex", "[0:v]scale=720:1280:in_range=pc:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709,format=yuv420p[v];[1:a]apad=pad_dur=2[s];[s][2:a]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5[a]",
+        "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-shortest", "-movflags", "+faststart", "-y", o])
+    shutil.rmtree(os.path.join(w, "draft"), ignore_errors=True)
+    print(f"✅ {o} — معاينة للموافقة (مو للتسليم)")
+
 def cmd_render(w, force):
     probe = J(w, "probe.json"); reel = J(w, "reel.json", {}); hdr = probe["hdr"]
     cmd_config(w)
     sfx = J(w, "sfx.json", {}); sfx["outro"] = 0.8; WJ(w, "sfx.json", sfx)
     sh([PY, os.path.join(ENGINE, "05_sfx.py"), w], stdout=subprocess.DEVNULL)
     if reel.get("html"):                                               # V3: طبقة HTML + GSAP قبل الرسم
-        sh(["node", os.path.join(ENGINE, "12_html_layer.js"), w] + (["--force"] if force else []), env=env())
+        sh(["node", os.path.join(ENGINE, "12_html_layer.js"), w], env=env())           # ⚡ V1.10: يعيد المشهد اللي تغيّر بس (بصمة كاملة)
+    if "--draft" in sys.argv: return _draft(w)
     a = ["node", os.path.join(ENGINE, "04_render_frames.js"), w, "all"] + (["--force"] if force else [])
     sh(a, stdout=subprocess.DEVNULL)
     ok = cmd_check(w)
@@ -1436,12 +1490,16 @@ def cmd_render(w, force):
                 "-color_primaries", "bt2020", "-color_trc", tr, "-colorspace", "bt2020nc", "-color_range", "tv"]
     else:
         hdr_out = False
-        vf = f"fade=t=out:st={fs}:d={fd},scale=in_range=pc:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=yuv420p"   # V2.0.1: JPEG = BT.601 صراحة
+        # التحويل اللوني بـ_encode_chunks: scale=in_range=pc:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=yuv420p"   # V2.0.1: JPEG = BT.601 صراحة
         # V1.3 — ملف رفع بجودة عالية لكل المنصات (كلها تعيد الضغط — الملف الضعيف ينضغط مرتين ويطيح)
-        venc = ["-c:v", "libx264", "-preset", "slow", "-profile:v", "high", "-crf", "15", "-maxrate", "25M", "-bufsize", "50M",
+        venc = ["-c:v", "libx264", "-preset", ENC_PRESET, "-profile:v", "high", "-crf", ENC_CRF, "-maxrate", "25M", "-bufsize", "50M",
                 "-g", "60", "-bf", "2", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv"]
-    sh(["ffmpeg", "-v", "error", "-framerate", "30", "-i", os.path.join(w, "out", "%05d.jpg"), "-i", mix, "-map", "0:v", "-map", "1:a",
-        "-vf", vf, *venc, "-af", af, "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-movflags", "+faststart", "-shortest", "-y", outp])
+    if hdr_out: vin, vopt = ["-framerate", "30", "-i", os.path.join(w, "out", "%05d.jpg")], ["-vf", vf, *venc]
+    else:
+        vonly = os.path.join(w, ".video.mp4"); _encode_chunks(w, os.path.join(w, "out"), round(dur * 30), fs, fd, venc, vonly)
+        vin, vopt = ["-i", vonly], ["-c:v", "copy"]
+    sh(["ffmpeg", "-v", "error", *vin, "-i", mix, "-map", "0:v", "-map", "1:a",
+        *vopt, "-af", af, "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-movflags", "+faststart", "-shortest", "-y", outp])
     if hdr_out: _finish_like_source(w, probe, outp)
     else:   # V1.3: تاريخ التصوير والموقع وبيانات أبل من الأصل (بايت ببايت، بلا إعادة ترميز) — تطبيق الصور يحط الفيديو جنب الأصل
         r_ = subprocess.run([PY, os.path.join(os.path.dirname(os.path.abspath(__file__)), "social_meta.py"), probe["video"], outp], capture_output=True, text=True)

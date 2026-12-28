@@ -14,6 +14,11 @@ const ONLY = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
 const FPS = 30, PANEL = { x: 130, y: 265, w: 820, h: 355 };
 const J = (f, d) => { try { return JSON.parse(fs.readFileSync(W + f, 'utf8')); } catch (e) { return d; } };
 const REEL = J('reel.json', {}), THEME = J('theme.json', {}), CAPS = J('caps.json', { cards: [] });
+/* ⚡ V1.10: البصمة صارت تشمل الثيم والكلمات والمحرّك، فالمشهد اللي ما تغيّر ما ينعاد رسمه */
+const ENGINE_FP = [__filename, ...['konhub-runtime.js', 'konhub-bridge.js', 'registry/konhub-ar.json'].map(f => path.join(__dirname, 'html', f)), path.join(__dirname, '..', 'design', 'konhub-look.json')]
+  .map(f => { try { return crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex'); } catch (e) { return ''; } }).join('')
+  + (function walk(d) { let o = ''; try { for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name < b.name ? -1 : 1)) { const f = path.join(d, e.name);
+      if (e.isDirectory()) o += walk(f); else if (!/\.html$/.test(e.name)) { const s = fs.statSync(f); o += e.name + s.size + s.mtimeMs; } } } catch (e) { } return o; })(W + 'html');   // صور وملفات المشاهد
 const LIST = (REEL.html || []).map(h => Object.assign({ box: 'panel' }, h)).filter(h => !ONLY || h.id === ONLY);
 if (!LIST.length) { console.log('ما فيه مشاهد HTML (reel.json ← html)'); process.exit(0); }
 const mb = REEL.motionBlur === false ? null : Object.assign({ samples: 4, shutter: 180 }, (REEL.motionBlur && typeof REEL.motionBlur === 'object') ? REEL.motionBlur : {});
@@ -53,7 +58,7 @@ const FONTS = ['300', '400', '500', '700', '900'].map(w => `@font-face{font-fami
       bx = m.lay === 'card' ? 'panel' : AREA[m.lay]; }
     const box = bx === 'panel' ? PANEL : bx === 'full' ? { x: 0, y: 0, w: 1080, h: 1920 } : { x: bx[0], y: bx[1], w: bx[2], h: bx[3] };
     const dpr = h.dpr || (box.w * box.h < 600000 ? 2 : 1);           // لوحة صغيرة = دقة مضاعفة (أحد بعد تكبير 1.06)
-    const hash = crypto.createHash('sha1').update(fs.readFileSync(src)).update(JSON.stringify([h, K, span, dpr, THEME.acc, THEME.bg])).digest('hex');
+    const hash = crypto.createHash('sha1').update(fs.readFileSync(src)).update(JSON.stringify([h, K, span, dpr, THEME, WORDS])).update(ENGINE_FP).digest('hex');
     const dir = W + 'hl/' + h.id + '/'; fs.mkdirSync(dir, { recursive: true });
     if (FORCE || manifest[h.id] !== hash) { for (const f of fs.readdirSync(dir)) fs.unlinkSync(dir + f); }
     const p = await b.newPage();
