@@ -1045,3 +1045,136 @@ export const GLASS_STAGES: FxDef = {
   options: 'at (|), labels (|), all (second: every stop lights), x, y, gap, color',
   Behind: StagesFx,
 };
+
+// ======================= V1.12 — build-your-own-funnel set =======================
+const HOT = '#ff8a5c', RED2 = '#ff7a66';
+const path2 = (p: readonly (readonly [number, number])[]) => p.map(([a, b], i) => `${i ? 'L' : 'M'}${a},${b}`).join(' ');
+
+// ---------- glass-rebuild: the textbook funnel drops in slab by slab; on `remix` it comes apart and the same slabs rebuild into a shape of your own ----------
+const RebuildFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const o = outK(c), warm = glowCol(c); const T = ats(c, [0.1, 0.6, 1.1, 1.6]), L = list(c, 'labels', ['Awareness', 'Traffic', 'Conversion', 'Retention']), N = list(c, 'own', []); const TO = list(c, 'ownAt', []).map(Number);
+  const x = sx(c, opt(c, 'x', 912)), y = sy(c, opt(c, 'y', 520)), W0 = sx(c, opt(c, 'w', 206)), h = sy(c, 68), gap = sy(c, 82); const ask = opt(c, 'ask', -1), re = opt(c, 'remix', 1e9), same = opt(c, 'close', -1);
+  const wO = [1, 0.91, 0.82, 0.73]; const kA = ask >= 0 ? k01(c, ask, 0.5) : 0;
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      {T.map((t, i) => {
+        const k = k01(c, t, 0.6, 'back.out(1.3)'); if (k <= 0) return null;
+        const m = k01(c, re + i * 0.09, 1.0, 'power3.inOut'), fly = Math.sin(m * Math.PI); const slot = [2, 0, 3, 1][i];                       // new order
+        const w = W0 * lerp(wO[i], 0.77, m); const dir = i % 2 ? 1 : -1; const tl = TO.length ? k01(c, TO[slot] ?? 1e9, 0.5) : 0;
+        const off = lerp(0, sx(c, slot % 2 ? 8 : 24), m) + dir * fly * sx(c, 26); const yy = y + lerp(i, slot, m) * gap - (1 - k) * sy(c, 60) + dir * fly * sy(c, 26);
+        const lock = same >= 0 && c.t > same ? Math.exp(-(c.t - same) * 3) : 0; const sh = kA > 0 && m < 0.05 ? Math.sin((c.t - ask) * 9 + i) * Math.exp(-(c.t - ask) * 1.4) * 2.2 : 0;
+        const g = mix(COLD, warm, m * (0.35 + 0.65 * tl)); const lit = Math.max(lock, tl);
+        return (
+          <div key={i} style={{ position: 'absolute', left: x - w / 2 + off, top: yy, width: w, height: h, borderRadius: sx(c, 20), opacity: clamp(k * 1.3) * (1 - 0.3 * kA * (1 - m)), transform: `rotate(${sh + dir * fly * 9}deg)`,
+            background: `linear-gradient(165deg, ${ka('#ffffff', 0.26 + 0.12 * lit)}, ${ka('#120e0b', 0.42)} 55%, ${ka(g, 0.3 + 0.35 * tl)})`, border: `${sx(c, 2.2)}px solid ${ka('#ffffff', 0.72)}`,
+            boxShadow: `0 0 ${sx(c, 14 + 22 * lit)}px ${ka(g, 0.3 + 0.35 * lit)}, 0 ${sy(c, 6)}px ${sy(c, 16)}px rgba(0,0,0,0.35)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONT.ui, fontWeight: 700, color: '#fff' }}>
+            <span style={{ position: 'absolute', fontSize: sx(c, 25), opacity: 1 - clamp(m * 3) }}>{L[i]}</span>
+            {N.length > 0 && <span style={{ position: 'absolute', fontSize: sx(c, 29), direction: 'rtl', opacity: tl, transform: `translateY(${(1 - tl) * sy(c, 8)}px)`, whiteSpace: 'nowrap' }}>{N[slot]}</span>}
+          </div>);
+      })}
+    </div>
+  );
+};
+export const GLASS_REBUILD: FxDef = {
+  desc: 'Textbook model → your own: four glass slabs stack beside your head as the classic funnel, one per word; `ask` makes them doubt (dim, wobble); on `remix` they come apart and rebuild in a new order and shape; the new labels light up on their words',
+  options: 'at (|), labels (|), close (second: they lock), ask (second), remix (second), own (new labels |), ownAt (seconds |), x, y, w, color',
+  Behind: RebuildFx,
+};
+
+// ---------- glass-pressure: ad pressure over time — a trembling pressure dial on one side, the customer on the other; ads fly behind your head to them, fewer as the needle drops ----------
+const PressureFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const o = outK(c); const T = ats(c, [0.5, 3, 6]), LV = list(c, 'levels', ['0.95', '0.55', '0.25']).map(Number), NM = list(c, 'names', []), DU = list(c, 'durs', []), DT = list(c, 'dursAt', []).map(Number);
+  const x = sx(c, opt(c, 'x', 148)), y = sy(c, opt(c, 'y', 640)), R = sx(c, opt(c, 'r', 88)), px = sx(c, opt(c, 'px', 930)), py = sy(c, opt(c, 'py', 700)); const D = Math.PI / 180;
+  const lev = (t: number) => { let v = 0; T.forEach((s, i) => { v = lerp(v, LV[i] ?? 0, e('power3.inOut', t, s, 1.1)); }); return v; };
+  const tone = (v: number) => (v > 0.55 ? mix('#ffc27a', HOT, clamp((v - 0.55) / 0.4)) : v > 0.25 ? mix(COLD, '#ffc27a', (v - 0.25) / 0.3) : COLD);
+  const v = lev(c.t), col = tone(v); const wob = Math.sin(c.t * 31) * 0.55 + Math.sin(c.t * 47) * 0.45; const an = 135 + 270 * v + wob * 4.5 * Math.max(0, v - 0.35);
+  const idx = T.filter((t) => c.t >= t).length - 1; const kin = k01(c, opt(c, 'in', 0.05), 0.9, 'power3.out'); const kp = k01(c, opt(c, 'person', 0.05), 0.8, 'power2.out');
+  const out = opt(c, 'leave', -1), nxt = opt(c, 'next', -1); const ko = out >= 0 ? k01(c, out, 1.0, 'power2.inOut') : 0, kn = nxt >= 0 ? k01(c, nxt, 0.8, 'power2.out') : 0;
+  const pings: number[] = []; for (let t = T[0] + 0.9; t < Math.min(c.d - 0.7, out >= 0 ? out - 0.5 : 1e9);) { pings.push(t); t += lerp(2.6, 0.36, Math.pow(lev(t), 0.75)); }
+  const FL = 0.75; const hit = pings.reduce((a, t) => Math.max(a, c.t > t + FL ? Math.exp(-(c.t - t - FL) * 6) : 0), 0);
+  const arc = (q: number, r: number) => path2(Array.from({ length: 49 }, (_, i) => { const a = (135 + 270 * q * (i / 48)) * D; return [Math.cos(a) * r, Math.sin(a) * r] as const; }));
+  const cnt = opt(c, 'count', -1), ce = opt(c, 'countEnd', 1e9), cN = opt(c, 'n', 20); const kc = cnt >= 0 ? k01(c, cnt, 0.45) * (1 - k01(c, ce, 0.4)) : 0; const num = Math.round(cN * k01(c, cnt, 1.0, 'power2.out'));
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      <svg style={svgFull} width={c.W} height={c.H}>
+        {pings.map((t, i) => { const u = (c.t - t) / FL; if (u <= 0 || u >= 1) return null; const q = u * u * (3 - 2 * u); const bx = lerp(x + R, px - sx(c, 30), q), by = lerp(y, py - sy(c, 10), q) - Math.sin(q * Math.PI) * sy(c, 70);
+          return <g key={i} opacity={Math.min(1, u * 6, (1 - u) * 6)} style={{ filter: glowFilter(col, 0.9) }}><rect x={bx - sx(c, 15)} y={by - sx(c, 11)} width={sx(c, 30)} height={sx(c, 22)} rx={sx(c, 6)} fill={ka('#ffffff', 0.92)} /><path d={`M${bx - sx(c, 4)},${by - sx(c, 5)} l${sx(c, 9)},${sx(c, 5)} l${-sx(c, 9)},${sx(c, 5)} z`} fill={mix('#5a3a20', col, 0.4)} /></g>; })}
+        <g transform={`translate(${x},${y}) scale(${0.8 + 0.2 * kin})`} opacity={clamp(kin * 1.3)}>
+          <circle r={R} fill={ka('#120e0b', 0.45)} stroke={ka('#ffffff', 0.8)} strokeWidth={sx(c, 3)} style={{ filter: glowFilter(col, 0.6 + 0.5 * v) }} />
+          <path d={arc(1, R * 0.76)} fill="none" stroke={ka('#ffffff', 0.18)} strokeWidth={sx(c, 9)} strokeLinecap="round" />
+          {v > 0.01 && <path d={arc(v, R * 0.76)} fill="none" stroke={col} strokeWidth={sx(c, 9)} strokeLinecap="round" style={{ filter: glowFilter(col, 0.7) }} />}
+          <g transform={`rotate(${an})`}><path d={`M${-R * 0.14} ${-sx(c, 5)} L${R * 0.6} 0 L${-R * 0.14} ${sx(c, 5)} Z`} fill="#fff" /></g><circle r={sx(c, 8)} fill="#fff" />
+        </g>
+        <Person x={px} y={py + ko * sy(c, 40)} s={sx(c, 128) * (1 + 0.06 * hit)} col={mix(COLD, col, clamp(v * 1.4))} fill={0.16 + 0.4 * hit} k={kp} op={1 - ko} glow={0.6 + 0.8 * hit} />
+        {kn > 0 && <Person x={px + (1 - kn) * sx(c, 60)} y={py} s={sx(c, 128)} col={COLD} fill={0.14} k={kn} />}
+      </svg>
+      {T.map((t, i) => { const ki = k01(c, t + 0.1, 0.5) * (i < T.length - 1 ? 1 - k01(c, T[i + 1], 0.3) : 1); if (ki <= 0 || i < idx - 1) return null;
+        return (<React.Fragment key={i}><Tag c={c} x={x} y={y + R + sy(c, 14)} k={ki} text={NM[i] ?? ''} col={col} size={34} />{DU[i] && <Tag c={c} x={x} y={y + R + sy(c, 58)} k={k01(c, DT[i] ?? t + 0.6, 0.45) * ki} text={DU[i]} col={col} size={36} />}</React.Fragment>); })}
+      {str(c, 'label', '') && <Tag c={c} x={px} y={py + sy(c, 70)} k={kp * (1 - kc) * (1 - ko)} text={str(c, 'label', '')} col={COLD} size={32} />}
+      {kc > 0 && <Tag c={c} x={px} y={py + sy(c, 66)} k={kc} text={`${num} ${str(c, 'countUnit', 'مرة باليوم')}`} col={col} size={31} />}
+    </div>
+  );
+};
+export const GLASS_PRESSURE: FxDef = {
+  desc: 'Ad pressure over time: a glass pressure dial beside your head — the needle trembles when pressure is high and calms as it drops, with the stage name and its duration; ads fly behind your head to the customer on the other side, many at high pressure and few at low; optional counter, `leave` (customer goes out) and `next` (a new one arrives)',
+  options: 'at (stage seconds |), levels (0..1 |), names (|), durs (|), dursAt (seconds |), person (second), label, count, countEnd, n, countUnit, leave, next, x, y, r, px, py',
+  Behind: PressureFx,
+};
+
+// ---------- glass-follow: abandoned cart — a person adds to a cart, walks off behind your head, and the cart follows and peeks out from behind you ----------
+const FollowFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const o = outK(c), warm = glowCol(c); const add = opt(c, 'add', 0.6), lv = opt(c, 'leave', 1.4), bh = opt(c, 'behind', 2.4), tk = opt(c, 'talk', -1); const k = k01(c, opt(c, 'in', 0.05), 0.7, 'power2.out');
+  const x0 = sx(c, opt(c, 'x0', 146)), x1 = sx(c, opt(c, 'x1', 950)), y = sy(c, opt(c, 'y', 640)), cx1 = sx(c, opt(c, 'peek', 822)), cy0 = y + sy(c, 176); const S = sx(c, 120);
+  const kl = k01(c, lv, 1.3, 'power2.inOut'), kb = k01(c, bh, 1.4, 'power3.inOut'), ka2 = k01(c, add, 0.55, 'power2.in'), kt = tk >= 0 ? k01(c, tk, 0.5, 'back.out(1.6)') : 0;
+  const walk = (q: number) => Math.abs(Math.sin(q * Math.PI * 5)) * sy(c, 9) * Math.sin(q * Math.PI); const px = lerp(x0, x1, kl), cx = lerp(x0, cx1, kb), cy = lerp(cy0, y + sy(c, 96), kb) - walk(kb); const bob = kb >= 1 ? Math.sin((c.t - bh) * 2.4) * sy(c, 5) : 0; const wk = 1 - 0.0 * kl;
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      <svg style={svgFull} width={c.W} height={c.H}>
+        <Person x={px} y={y - walk(kl)} s={S * wk} col={mix(COLD, warm, 0.25 + 0.75 * kt)} fill={0.18 + 0.4 * kt} k={k} />
+        <g transform={`translate(${cx - S * 0.55},${cy - S * 0.42 + bob}) scale(${S * 0.0108})`} opacity={clamp(k * 1.3)} style={{ filter: glowFilter(warm, 0.5 + 0.7 * Math.max(kb, ka2 * 0.5)) }}>
+          <path d="M22 28 H94 L82 66 H32 Z" fill={ka(warm, 0.12 + 0.35 * ka2)} /><path d="M4 14 H17 L32 66 H82 L94 28 H22" fill="none" stroke="#fff" strokeWidth={4.4} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - k} />
+          <circle cx={41} cy={81} r={5.5} fill="none" stroke="#fff" strokeWidth={4} opacity={k} /><circle cx={73} cy={81} r={5.5} fill="none" stroke="#fff" strokeWidth={4} opacity={k} />
+          {c.t > add - 0.1 && <rect x={46} y={lerp(-34, 32, ka2)} width={24} height={24} rx={5} fill={mix('#ffffff', warm, 0.45)} opacity={clamp((c.t - add + 0.1) * 8)} />}
+        </g>
+      </svg>
+      {kt > 0 && <div style={{ position: 'absolute', left: x1 - sx(c, 62), top: y - sy(c, 178), width: sx(c, 124), height: sy(c, 76), borderRadius: sx(c, 24), transform: `scale(${kt})`, transformOrigin: '30% 100%', background: `linear-gradient(160deg, ${ka('#ffffff', 0.32)}, ${ka('#15100c', 0.5)})`,
+        border: `${sx(c, 2.4)}px solid ${ka('#ffffff', 0.85)}`, boxShadow: `0 0 ${sx(c, 20)}px ${ka(warm, 0.4)}`, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: sx(c, 12) }}>
+        {[0, 1, 2].map((i) => <div key={i} style={{ width: sx(c, 13), height: sx(c, 13), borderRadius: '50%', background: '#fff', transform: `translateY(${-Math.max(0, Math.sin((c.t - tk) * 5 - i * 0.7)) * sy(c, 9)}px)` }} />)}</div>}
+    </div>
+  );
+};
+export const GLASS_FOLLOW: FxDef = {
+  desc: 'Abandoned cart / «it is following you»: a person beside your head drops an item in a glass cart (`add`), walks away behind your head to the other side (`leave`), and the cart follows and stops peeking out from behind you (`behind`); `talk` = a speech bubble reaches them',
+  options: 'add, leave, behind, talk (seconds), x0, x1, peek, y, color',
+  Behind: FollowFx,
+};
+
+// ---------- glass-direct: the direct jump fails, the steps work — a straight line behind your head from a cold customer to the sale snaps red; then stepping stones light one by one and he walks to it ----------
+const DirectFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const o = outK(c), warm = glowCol(c); const jump = opt(c, 'jump', 1), hard = opt(c, 'hard', 2.4), st = opt(c, 'steps', 4), fl = opt(c, 'flow', 1e9); const L = list(c, 'labels', ['Prospecting', 'Conversion']);
+  const xr = sx(c, opt(c, 'xr', 930)), yr = sy(c, opt(c, 'yr', 600)), xl = sx(c, opt(c, 'xl', 150)), yl = sy(c, opt(c, 'yl', 860)), S = sx(c, 116); const k0 = k01(c, opt(c, 'in', 0.05), 0.7, 'power2.out'), k1 = k01(c, opt(c, 'goal', jump), 0.6, 'back.out(1.4)');
+  const kj = k01(c, jump, 0.9, 'power2.in'), kh = k01(c, hard, 0.8, 'power2.out'); const a = [xr - S * 0.5, yr + sy(c, 10)] as const, b = [xl + sx(c, 62), yl - sy(c, 20)] as const; const n = 16;
+  const ST = [[xl + sx(c, 40), yl - sy(c, 350)], [xl - sx(c, 34), yl - sy(c, 245)], [xl + sx(c, 40), yl - sy(c, 140)]] as const; const P = [[xr, yr] as const, ...ST, [xl, yl] as const]; const hop = 0.62;
+  let w: readonly [number, number] = P[0], pos = 0; for (let i = 0; i < 4; i++) { const q = k01(c, st + 0.15 + i * hop, hop * 0.92, 'power2.inOut'); if (q > 0) { pos = i + q; w = [lerp(P[i][0], P[i + 1][0], q), lerp(P[i][1], P[i + 1][1], q) - Math.sin(q * Math.PI) * sy(c, i ? 34 : 90)]; } }
+  const won = clamp(pos - 3); const kf = k01(c, fl, 0.5); const ks = k01(c, st - 0.1, 0.5);
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      <svg style={svgFull} width={c.W} height={c.H}>
+        {ks < 1 && Array.from({ length: n }, (_, i) => { const u = (i + 0.5) / n; if (u > kj) return null; const f = kh * (0.4 + 0.6 * Math.abs(Math.sin(i * 7.3))); const x = lerp(a[0], b[0], u), y = lerp(a[1], b[1], u) + f * f * sy(c, 90); const an = Math.atan2(b[1] - a[1], b[0] - a[0]) * 57.3 + f * (i % 2 ? 60 : -50);
+          return <rect key={i} x={-sx(c, 15)} y={-sx(c, 3)} width={sx(c, 30)} height={sx(c, 6)} rx={3} fill={mix('#ffffff', RED2, clamp(kh * 3))} opacity={(1 - f * 0.75) * (1 - ks)} transform={`translate(${x},${y}) rotate(${an})`} style={{ filter: glowFilter(kh > 0.1 ? RED2 : COLD, 0.7) }} />; })}
+        {ST.map(([x, y], i) => { const k = k01(c, st + i * 0.16, 0.5, 'back.out(1.5)'); if (k <= 0) return null; const on = clamp(pos - i); const g = mix(COLD, warm, (i + 1) / 4);
+          return <g key={i} transform={`translate(${x},${y + sy(c, 40)}) scale(${k})`} style={{ filter: glowFilter(g, 0.4 + 0.9 * on) }}><rect x={-sx(c, 44)} y={-sy(c, 9)} width={sx(c, 88)} height={sy(c, 18)} rx={sy(c, 9)} fill={ka(g, 0.25 + 0.6 * on)} stroke="#fff" strokeWidth={sx(c, 2.4)} /></g>; })}
+        {k1 > 0 && <g transform={`translate(${xl},${yl}) scale(${k1 * (1 + 0.1 * Math.sin(clamp(won) * Math.PI))})`} opacity={1 - 0.45 * kh * (1 - ks)} style={{ filter: glowFilter(warm, 0.7 + 1.0 * won) }}><circle r={sx(c, 54)} fill={ka(warm, 0.22 + 0.5 * won)} stroke="#fff" strokeWidth={sx(c, 3.2)} />
+          <g transform={`scale(${sx(c, 1.15)})`} fill="none" stroke="#fff" strokeWidth={4.4} strokeLinecap="round" strokeLinejoin="round">{won > 0.3 ? <path d="M-17 1 L-5 14 L19 -13" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - clamp((won - 0.3) / 0.7)} /> : <path d="M-22 -14 H-15 L-9 10 H13 L19 -8 H-13 M-6 19 a2 2 0 1 0 .1 0 M9 19 a2 2 0 1 0 .1 0" />}</g></g>}
+        {won < 1 && <Person x={w[0]} y={w[1] - (pos > 0 ? sy(c, 8) : 0)} s={S * lerp(1, 0.62, clamp(pos))} col={mix(COLD, warm, pos / 4)} fill={0.14 + 0.5 * (pos / 4)} k={k0} op={1 - won} />}
+        {kf > 0 && Array.from({ length: 3 }, (_, j) => { const u = ((c.t - fl) * 0.42 + j / 3) % 1; const q = u * 4, i = Math.min(3, Math.floor(q)), r = q - i; return <Person key={j} x={lerp(P[i][0], P[i + 1][0], r)} y={lerp(P[i][1], P[i + 1][1], r) - Math.sin(r * Math.PI) * sy(c, i ? 30 : 80)} s={S * 0.5} col={mix(COLD, warm, u)} fill={0.6} op={kf * clamp(u * 8) * clamp((1 - u) * 8)} />; })}
+      </svg>
+      <Tag c={c} x={xr} y={yr + sy(c, 62)} k={k01(c, 0.35, 0.45) * (1 - 0.6 * clamp(pos) * (1 - kf))} text={L[0] ?? ''} col={COLD} size={29} /><Tag c={c} x={xl} y={yl + sy(c, 60)} k={k1} text={L[1] ?? ''} col={warm} size={29} />
+    </div>
+  );
+};
+export const GLASS_DIRECT: FxDef = {
+  desc: 'Direct jump vs steps: a cold customer on one side, the sale on the other; a straight line shoots behind your head and snaps red on `hard`; on `steps` stepping stones light and he hops them one by one to the sale (tick); `flow` = customers keep walking it smoothly',
+  options: 'goal, jump, hard, steps, flow (seconds), labels (|), xr, yr, xl, yl, color',
+  Behind: DirectFx,
+};

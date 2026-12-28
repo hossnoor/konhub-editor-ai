@@ -6,7 +6,7 @@ import { useFitSize } from '../lib/assets';
 import { CardRing } from './CardRing';
 import { GlassBehind, GlassFront } from './GlassWidgets';
 import { GLASS_GRAPH, GUIDE } from './guide';
-import { GLASS_TWO_PEOPLE, GLASS_RADAR, GLASS_RETURN, GLASS_LINK, GLASS_STAGES, GLASS_AD_FEED, GLASS_CART, GLASS_FUNNEL, GLASS_BIGWORD, GLASS_HALO_GAUGE, GLASS_LIBRARY, GLASS_MONTHS, GLASS_STAMP, GLASS_STRETCH, GLASS_CALENDAR, GLASS_GAUGE, GLASS_CHECKLIST, GLASS_FLIP, GLASS_LOCK, GLASS_YEARS, GLASS_CHART, GLASS_EQUATION, GLASS_LOOP, GLASS_NETWORK, GLASS_WORKFLOW, GLOW_CHEVRONS, LEVEL_LINES, STEP_CLIMB } from './StudioGlass';
+import { GLASS_REBUILD, GLASS_PRESSURE, GLASS_FOLLOW, GLASS_DIRECT, GLASS_TWO_PEOPLE, GLASS_RADAR, GLASS_RETURN, GLASS_LINK, GLASS_STAGES, GLASS_AD_FEED, GLASS_CART, GLASS_FUNNEL, GLASS_BIGWORD, GLASS_HALO_GAUGE, GLASS_LIBRARY, GLASS_MONTHS, GLASS_STAMP, GLASS_STRETCH, GLASS_CALENDAR, GLASS_GAUGE, GLASS_CHECKLIST, GLASS_FLIP, GLASS_LOCK, GLASS_YEARS, GLASS_CHART, GLASS_EQUATION, GLASS_LOOP, GLASS_NETWORK, GLASS_WORKFLOW, GLOW_CHEVRONS, LEVEL_LINES, STEP_CLIMB } from './StudioGlass';
 import { MODEL_PROP } from './Prop3D';
 // StudioLight.tsx is optional: without it the bundle still builds and every other effect renders (setup.sh reports the missing file)
 declare const require: any;
@@ -229,6 +229,10 @@ export const EFFECTS: Record<string, FxDef> = {
   'glass-return': GLASS_RETURN,
   'glass-link': GLASS_LINK,
   'glass-stages': GLASS_STAGES,
+  'glass-rebuild': GLASS_REBUILD,
+  'glass-pressure': GLASS_PRESSURE,
+  'glass-follow': GLASS_FOLLOW,
+  'glass-direct': GLASS_DIRECT,
   'glass-ad-feed': GLASS_AD_FEED,
   'glass-cart': GLASS_CART,
   'glass-funnel': GLASS_FUNNEL,

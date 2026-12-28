@@ -135,6 +135,10 @@ combined plans show effects working together (`examples/editorial-hook.json`, `e
 | `glass-return` | **Studio, close framing:** retargeting — each follow-up (ad, reminder, answer) reaches one person on its word and warms them. | `at`, `icons`, `solve`, `label` |
 | `glass-link` | **Studio, close framing:** two teams joined by a line behind the head; `pulses` flash them in turn as each speaks. | `at`, `labels`, `link`, `pulses` |
 | `glass-stages` | **Studio, close framing:** a person walks down 3 stages, cold → warm. | `at`, `labels`, `all` |
+| `glass-rebuild` | **Studio:** textbook funnel stacks slab by slab, doubts, then rebuilds into your own order with new labels. | `at`, `labels`, `close`, `ask`, `remix`, `own`, `ownAt` |
+| `glass-pressure` | **Studio:** ad-pressure dial (trembles high, calms low) + customer receiving ads behind your head, stage names and durations. | `at`, `levels`, `names`, `durs`, `dursAt`, `count`, `leave`, `next` |
+| `glass-follow` | **Studio:** abandoned cart follows the person behind your head and peeks out. | `add`, `leave`, `behind`, `talk` |
+| `glass-direct` | **Studio:** the direct jump to the sale snaps red; stepping stones get him there. | `goal`, `jump`, `hard`, `steps`, `flow`, `labels` |
 | `glass-calendar` | **Studio glass:** a long period — a glass calendar flips its month pages from the first month to the last. | `months` (\|), `at` (start \| end), `label`, `x` `y` `w`, `color` |
 | `tier-list` | Classic creator tier list (pastel S-D tiles, charcoal bars, white items) under the chin; items drop in every 4 frames, rows nudge as they land, status rolls to "Ranked". | `text` (topic), `S` `A` `B` `C` `D` (items with `\|`), `logos` (folder; file names = items) |
 
