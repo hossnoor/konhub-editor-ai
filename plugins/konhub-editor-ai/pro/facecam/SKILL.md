@@ -139,6 +139,10 @@ combined plans show effects working together (`examples/editorial-hook.json`, `e
 | `glass-pressure` | **Studio:** ad-pressure dial (trembles high, calms low) + customer receiving ads behind your head, stage names and durations. | `at`, `levels`, `names`, `durs`, `dursAt`, `count`, `leave`, `next` |
 | `glass-follow` | **Studio:** abandoned cart follows the person behind your head and peeks out. | `add`, `leave`, `behind`, `talk` |
 | `glass-direct` | **Studio:** the direct jump to the sale snaps red; stepping stones get him there. | `goal`, `jump`, `hard`, `steps`, `flow`, `labels` |
+| `glass-pulse` | **Studio:** ads play/pause button + sales heartbeat behind your head; pause flattens it and pressing play does not bring it back. | `pause`, `resume`, `dead`, `label`, `deadLabel` |
+| `glass-drain` | **Studio:** glass funnel full of light with people dropping in; empties a step per word, then refills slowly. | `run`, `stop`, `drops`, `refill`, `eyes`, `eyesEnd` |
+| `glass-toggle` | **Studio:** ON switch that springs back whenever something tries to turn it off. | `tries`, `off`, `label` |
+| `glass-circle` | **Studio:** the customer ring behind your head draws, restarts from zero, or cracks and falls dark. | `draw`, `restart`, `slow`, `break`, `n` |
 | `glass-calendar` | **Studio glass:** a long period — a glass calendar flips its month pages from the first month to the last. | `months` (\|), `at` (start \| end), `label`, `x` `y` `w`, `color` |
 | `tier-list` | Classic creator tier list (pastel S-D tiles, charcoal bars, white items) under the chin; items drop in every 4 frames, rows nudge as they land, status rolls to "Ranked". | `text` (topic), `S` `A` `B` `C` `D` (items with `\|`), `logos` (folder; file names = items) |
 

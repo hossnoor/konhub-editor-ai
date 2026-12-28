@@ -1178,3 +1178,110 @@ export const GLASS_DIRECT: FxDef = {
   options: 'goal, jump, hard, steps, flow (seconds), labels (|), xr, yr, xl, yl, color',
   Behind: DirectFx,
 };
+
+// ======================= V1.12 — paused-ads set =======================
+const EYE = 'M-34 0 C-20 -22 20 -22 34 0 C20 22 -20 22 -34 0 Z';
+
+// ---------- glass-pulse: ads button + sales heartbeat behind your head — pause it and the beat goes flat; press play again and it stays flat ----------
+const PulseFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const o = outK(c), warm = glowCol(c); const pa = opt(c, 'pause', 1), re = opt(c, 'resume', 3), ds = opt(c, 'dead', re + 0.8); const k = k01(c, 0.05, 0.7, 'power3.out');
+  const x = sx(c, opt(c, 'x', 920)), y = sy(c, opt(c, 'y', 640)), R = sx(c, opt(c, 'r', 74)), x0 = sx(c, opt(c, 'x0', 66)); const off = k01(c, pa, 0.4) * (1 - k01(c, re, 0.4)); const kp = k01(c, pa, 0.4), kd = k01(c, ds, 0.6);
+  const press = Math.max(c.t > pa ? Math.exp(-(c.t - pa) * 6) : 0, c.t > re ? Math.exp(-(c.t - re) * 6) : 0); const V = sx(c, 330), H = sy(c, 78);
+  // beats are born at the button and travel left; none are born after `pause` (a single weak one after `resume`)
+  const beat = (d: number) => { const u = d / sx(c, 60); return Math.abs(u) > 1 ? 0 : (u < -0.35 ? -0.25 * Math.sin(((u + 1) / 0.65) * Math.PI) : u < 0.25 ? Math.sin(((u + 0.35) / 0.6) * Math.PI) : -0.4 * Math.sin(((u - 0.25) / 0.75) * Math.PI)); };
+  const born: [number, number][] = []; for (let t = -2.4; t < pa; t += 0.62) born.push([t, 1]); born.push([re + 0.35, 0.22]);
+  const xs = x - R, N = 150; const pts: [number, number][] = []; for (let i = 0; i <= N; i++) { const px = xs - ((xs - x0) * i) / N; let h = 0; for (const [t, g] of born) if (c.t > t) h += g * beat(px - (xs - (c.t - t) * V)); pts.push([px, y - h * H * k]); }
+  const live = clamp(1 - kp); const col = mix(mix('#8d97a3', warm, live), RED2, 0.55 * kd);
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      <svg style={svgFull} width={c.W} height={c.H}>
+        <path d={path2(pts)} fill="none" stroke={mix('#ffffff', col, 0.45)} strokeWidth={sx(c, 6)} strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - k} style={{ filter: glowFilter(col, 0.6 + 0.5 * live) }} />
+        <g transform={`translate(${x},${y}) scale(${(0.85 + 0.15 * k) * (1 - 0.1 * press)})`} opacity={clamp(k * 1.4)} style={{ filter: glowFilter(off > 0.5 ? '#8d97a3' : warm, 0.6 + 0.8 * press) }}>
+          <circle r={R} fill={ka(mix(warm, '#20262c', off), 0.42)} stroke="#fff" strokeWidth={sx(c, 3.4)} />
+          <g transform={`scale(${sx(c, 1)})`} fill="#fff"><g opacity={1 - off}><path d="M-17 -27 L29 0 L-17 27 Z" stroke="#fff" strokeWidth={6} strokeLinejoin="round" /></g><g opacity={off}><rect x={-23} y={-27} width={15} height={54} rx={5} /><rect x={8} y={-27} width={15} height={54} rx={5} /></g></g>
+        </g>
+      </svg>
+      <Tag c={c} x={x} y={y + R + sy(c, 14)} k={k} text={str(c, 'label', 'إعلاناتك')} col={warm} size={32} />
+      {str(c, 'deadLabel', 'المبيعات') && <Tag c={c} x={sx(c, opt(c, 'lx', 150))} y={y + sy(c, 44)} k={k01(c, opt(c, 'labelAt', 0.3), 0.5)} text={str(c, 'deadLabel', 'المبيعات')} col={col} size={32} />}
+    </div>
+  );
+};
+export const GLASS_PULSE: FxDef = {
+  desc: 'Paused ads, dead sales: a glass play button beside your head sends a living sales heartbeat behind you; on `pause` it turns to pause and the line goes flat; on `resume` it plays again but only a faint blip comes, and on `dead` the flat line tints red',
+  options: 'pause, resume, dead (seconds), label, deadLabel, labelAt, x, y, r, x0, lx, color',
+  Behind: PulseFx,
+};
+
+// ---------- glass-drain: a glass funnel full of living light — people keep dropping in; the tap closes on `stop`, the level falls one step on every `drops` word, and on `refill` it starts again from drops ----------
+const DrainFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const o = outK(c), warm = glowCol(c); const k = k01(c, 0.05, 0.9, 'power3.out'); const run = opt(c, 'run', 0.8), stop = opt(c, 'stop', 1e9), dr = list(c, 'drops', []).map(Number), rf = opt(c, 'refill', 1e9), rfd = opt(c, 'refillDur', 3), rt = opt(c, 'refillTo', 0.2);
+  const x = sx(c, opt(c, 'x', 905)), y = sy(c, opt(c, 'y', 470)), W = sx(c, opt(c, 'w', 204)), H = sy(c, opt(c, 'h', 300)); const n = W * 0.12; const id = 'drain' + Math.round(x);
+  const shape = `M${-W / 2},0 L${W / 2},0 C${W / 2},${H * 0.42} ${n},${H * 0.5} ${n},${H * 0.72} L${n},${H} L${-n},${H} L${-n},${H * 0.72} C${-n},${H * 0.5} ${-W / 2},${H * 0.42} ${-W / 2},0 Z`;
+  let lv = 0.18 + 0.64 * k01(c, run, 1.6, 'power2.inOut'); lv -= 0.1 * k01(c, stop, 1.4, 'power1.inOut'); const L0 = 0.72; dr.forEach((t) => { lv -= (L0 / dr.length) * k01(c, t, 0.34, 'power2.out'); }); lv = Math.max(0, lv) + rt * k01(c, rf, rfd, 'sine.inOut');
+  const Y = (v: number) => H * (1 - v); const surf = Y(lv) + sy(c, 10); const ag = dr.reduce((a, t) => a + (c.t > t ? Math.exp(-(c.t - t) * 4) : 0), 0); const am = sy(c, 5 + 9 * Math.min(1.4, ag)); const wave = (ph: number) => { let s = `M${-W / 2 - 4},${H + 4}`; for (let i = 0; i <= 24; i++) { const u = i / 24; s += ` L${-W / 2 - 4 + (W + 8) * u},${surf + Math.sin(u * 7 + c.t * 3.1 + ph) * am * (lv > 0.01 ? 1 : 0)}`; } return s + ` L${W / 2 + 4},${H + 4} Z`; };
+  const emp = clamp(1 - lv / 0.12) * (c.t > stop ? 1 : 0); const col = mix(warm, '#8d97a3', emp);
+  const flow = (t: number) => (t > run - 0.4 && t < stop) || t > rf; const items: React.ReactNode[] = [];
+  for (let j = 0; j < 90; j++) { const t0 = j * 0.42 + 0.1; if (!flow(t0) || (t0 > rf && j % 2)) continue; const u = (c.t - t0) / 0.8; if (u <= 0 || u >= 1) continue; const xx = Math.sin(j * 2.7) * W * 0.26 * (1 - u * 0.4); const y1 = Math.max(sy(c, 20), surf - sy(c, 8)); items.push(<g key={'i' + j} opacity={clamp(u * 6) * clamp((1 - u) * 5)} transform={`translate(${xx},${lerp(-sy(c, 82), y1, u * u)}) scale(${sx(c, 0.4)})`}><circle cy={-22} r={16} fill={mix('#ffffff', warm, 0.35)} /><path d="M-30 34 C-30 8 -16 0 0 0 C16 0 30 8 30 34 Z" fill={mix('#ffffff', warm, 0.35)} /></g>); }
+  const outT: number[] = []; for (let t = run + 1.2; t < c.d; t += 0.5) if (t < stop && lv > 0.05) outT.push(t); dr.forEach((t) => outT.push(t, t + 0.08, t + 0.16));
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      <svg style={svgFull} width={c.W} height={c.H}>
+        <defs><clipPath id={id}><path d={shape} /></clipPath><linearGradient id={id + 'g'} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={mix('#ffffff', warm, 0.55)} stopOpacity={0.95} /><stop offset="1" stopColor={warm} stopOpacity={0.6} /></linearGradient></defs>
+        <g transform={`translate(${x},${y + (1 - k) * sy(c, 30)})`} opacity={clamp(k * 1.3)}>
+          {items}
+          <path d={shape} fill={ka('#120e0b', 0.4)} />
+          <g clipPath={`url(#${id})`}>{lv > 0.005 && <><path d={wave(2)} fill={ka(warm, 0.35)} transform={`translate(0,${-sy(c, 7)})`} /><path d={wave(0)} fill={`url(#${id}g)`} style={{ filter: glowFilter(warm, 0.8) }} /></>}<path d={`M${-W * 0.4},${H * 0.03} C${-W * 0.38},${H * 0.3} ${-W * 0.2},${H * 0.4} ${-W * 0.14},${H * 0.52}`} fill="none" stroke={ka('#ffffff', 0.4)} strokeWidth={sx(c, 6)} strokeLinecap="round" /></g>
+          <path d={shape} fill="none" stroke={ka('#ffffff', 0.85)} strokeWidth={sx(c, 3.4)} strokeLinejoin="round" style={{ filter: glowFilter(col, 0.55 + 0.5 * lv) }} />
+          {outT.map((t, i) => { const u = (c.t - t) / 0.55; return u > 0 && u < 1 ? <circle key={i} cx={Math.sin(i * 4.1) * n * 0.5} cy={H + u * u * sy(c, 74)} r={sx(c, 7) * (1 - 0.4 * u)} fill={mix('#ffffff', warm, 0.4)} opacity={1 - u} style={{ filter: glowFilter(warm, 0.8) }} /> : null; })}
+        </g>
+        {list(c, 'eyes', []).map(Number).map((t, i) => { const q = k01(c, t, 0.4, 'back.out(1.7)') * (1 - k01(c, opt(c, 'eyesEnd', 1e9), 0.5)); if (q <= 0) return null; const ex = sx(c, opt(c, 'ex', 148) + (i % 2 ? 26 : -18)), ey = sy(c, opt(c, 'ey', 520) + i * 104); const bl = Math.abs(Math.sin((c.t - t) * 1.3 + i)) < 0.06 ? 0.15 : 1;
+          return <g key={'e' + i} transform={`translate(${ex},${ey}) scale(${sx(c, 1.25) * q})`} opacity={clamp(q)} style={{ filter: glowFilter(warm, 0.7) }}><g transform={`scale(1,${bl})`}><path d={EYE} fill={ka('#120e0b', 0.35)} stroke="#fff" strokeWidth={4.4} strokeLinejoin="round" /><circle r={9.5} fill={mix('#ffffff', warm, 0.6)} /></g></g>; })}
+      </svg>
+    </div>
+  );
+};
+export const GLASS_DRAIN: FxDef = {
+  desc: 'The funnel empties: a glass funnel beside your head, full of warm light, people keep dropping in and sales drip out; `eyes` open on the other side (people seeing you); on `stop` nobody comes in; on every `drops` word the level falls a step until it is empty; on `refill` it slowly starts again from a few drops',
+  options: 'run, stop, drops (seconds |), refill, refillDur, refillTo, eyes (seconds |), eyesEnd, x, y, w, h, ex, ey, color',
+  Behind: DrainFx,
+};
+
+// ---------- glass-toggle: a glass ON switch someone tries to turn off — it springs back every time ----------
+const ToggleFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const o = outK(c), warm = glowCol(c); const T = list(c, 'tries', ['1']).map(Number), off = opt(c, 'off', 1e9); const k = k01(c, 0.05, 0.7, 'back.out(1.3)'); const x = sx(c, opt(c, 'x', 908)), y = sy(c, opt(c, 'y', 650)), W = sx(c, 176), H = sx(c, 92), r = H / 2 - sx(c, 11);
+  let p = 1; T.forEach((t) => { const u = c.t - t; if (u > 0) { const pull = e('power2.out', u, 0, 0.42) * (1 - e('back.out(2.2)', u, 0.46, 0.5)); p -= 0.72 * pull; } }); p -= k01(c, off, 0.6, 'power2.inOut'); const q = clamp(p, 0, 1.08); const col = mix('#8d97a3', warm, clamp(q)); const pop = T.reduce((a, t) => a + (c.t > t + 0.5 ? Math.exp(-(c.t - t - 0.5) * 5) : 0), 0);
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      <svg style={svgFull} width={c.W} height={c.H}><g transform={`translate(${x},${y}) scale(${k * (1 + 0.05 * pop)})`}>
+        <rect x={-W / 2} y={-H / 2} width={W} height={H} rx={H / 2} fill={ka(mix('#161310', col, 0.2 + 0.55 * clamp(q)), 0.62)} stroke="#fff" strokeWidth={sx(c, 3.4)} style={{ filter: glowFilter(col, 0.5 + 0.7 * clamp(q) + 0.5 * pop) }} />
+        <circle cx={lerp(-1, 1, q) * (W / 2 - H / 2)} r={r} fill="#fff" style={{ filter: 'drop-shadow(0 3px 6px rgba(0,0,0,0.45))' }} /></g></svg>
+      <Tag c={c} x={x} y={y + H / 2 + sy(c, 16)} k={k01(c, 0.3, 0.5)} text={str(c, 'label', 'الحملات شغالة')} col={col} size={30} />
+    </div>
+  );
+};
+export const GLASS_TOGGLE: FxDef = {
+  desc: 'Never switch it off: a glass ON switch beside your head; on each `tries` word something pulls it toward OFF and it springs back on; optional `off` turns it off for real',
+  options: 'tries (seconds |), off, label, x, y, color',
+  Behind: ToggleFx,
+};
+
+// ---------- glass-circle: the customer circle behind your head — it draws from zero and turns with people on it; on `break` it cracks and the arcs drift down dark ----------
+const CircleFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const o = outK(c), warm = glowCol(c); const dr = opt(c, 'draw', 0.1), dd = opt(c, 'drawDur', 1.2), rs = opt(c, 'restart', -1), rd = opt(c, 'restartDur', 3), br = opt(c, 'break', -1), sl = opt(c, 'slow', br); const cx = sx(c, opt(c, 'x', 535)), cy = sy(c, opt(c, 'y', 650)), R = sx(c, opt(c, 'r', 352)); const N = opt(c, 'n', 6), seg = 9;
+  const back = rs >= 0 ? k01(c, rs, 0.5, 'power2.inOut') : 0; const q = rs >= 0 && c.t > rs + 0.5 ? opt(c, 'restartTo', 1) * k01(c, rs + 0.5, rd, 'sine.inOut') : k01(c, dr, dd, 'power2.inOut') * (1 - back);
+  const kb = br >= 0 ? k01(c, br, 1.5, 'power2.out') : 0; const w = 0.42; const tt = sl >= 0 && c.t > sl ? sl + (1 - Math.exp(-(c.t - sl) * 1.6)) / 1.6 : c.t; const rot = tt * w; const P = (a: number, r = R) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.98] as const; const col = mix(warm, '#8d97a3', clamp(kb * 1.4));
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      <svg style={svgFull} width={c.W} height={c.H}>
+        {Array.from({ length: seg }, (_, i) => { const a0 = rot - Math.PI / 2 + (i / seg) * 2 * Math.PI, full = (2 * Math.PI) / seg; const vis = clamp(q * seg - i); if (vis <= 0) return null; const span = full * vis - (kb > 0 ? 0.06 * Math.min(1, kb * 8) : 0); const pts = Array.from({ length: 15 }, (_, j) => P(a0 + (span * j) / 14)); const m = P(a0 + span / 2); const h = Math.abs(Math.sin(i * 5.3)); const dx = Math.cos(a0 + span / 2) * kb * sx(c, 26), dy = kb * kb * sy(c, 60 + 120 * h);
+          return <path key={i} d={path2(pts)} fill="none" stroke={mix('#ffffff', col, 0.4)} strokeWidth={sx(c, 8)} strokeLinecap="round" opacity={1 - 0.6 * kb} transform={`translate(${dx},${dy}) rotate(${(i % 2 ? 1 : -1) * kb * (10 + 16 * h)} ${m[0]} ${m[1]})`} style={{ filter: glowFilter(col, 0.8 - 0.4 * kb) }} />; })}
+        {Array.from({ length: N }, (_, i) => { const f = (i + 0.5) / N; const v = clamp((q - f) * 12); if (v <= 0) return null; const [px, py] = P(rot - Math.PI / 2 + f * 2 * Math.PI); const fall = kb * kb * sy(c, 130 + 60 * (i % 3)); return <g key={i}><circle cx={px} cy={py + fall} r={sx(c, 40) * v} fill={mix('#1a130d', col, 0.35)} opacity={(1 - kb * 0.75) * 0.9} stroke="#fff" strokeWidth={sx(c, 3)} style={{ filter: glowFilter(col, 0.7) }} /><Person x={px} y={py + fall} s={sx(c, 40) * v} col={mix('#ffffff', col, 0.3)} fill={0.9} op={1 - kb * 0.75} glow={0.1} /></g>; })}
+      </svg>
+    </div>
+  );
+};
+export const GLASS_CIRCLE: FxDef = {
+  desc: 'The customer circle: a glowing ring behind your head draws itself and turns slowly with people riding on it; `restart` wipes it and it draws again from zero (takes time); `slow` + `break` = it slows, cracks into arcs and falls dark',
+  options: 'draw, drawDur, restart, restartDur, restartTo, slow, break (seconds), n, x, y, r, color',
+  Behind: CircleFx,
+};
