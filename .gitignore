@@ -8,3 +8,4 @@ __pycache__/
 # per-user data
 .env
 *.plugin
+!plugins/konhub-editor-ai/skills/konhub-editor/engine/models/yunet.onnx

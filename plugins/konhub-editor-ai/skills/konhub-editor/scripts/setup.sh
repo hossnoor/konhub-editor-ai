@@ -75,7 +75,8 @@ ffmpeg -hide_banner -filters 2>/dev/null | grep -q arnndn && [ -s "$RN" ] && ok 
 
 cat > "$H/env" <<EOF
 export CHROME_PATH="$CH"
-export WHISPER_BIN="$WB"
+export WHISPER_BIN="$(cd "$ENGINE" && pwd)/whisper_cached.py"
+export WHISPER_REAL="$WB"
 export WHISPER_MODEL="$WM"
 export NODE_PATH="$H/node_modules"
 EOF
@@ -96,6 +97,8 @@ YN="$ENGINE/models/yunet.onnx"; [ -s "$YN" ] || cp "$PRO/models/yunet.onnx" "$YN
 [ -s "$YN" ] && ok "كاشف الوجه" || bad "كاشف الوجه ناقص (engine/models/yunet.onnx) — inspect · analyze · matte ومحرّك Pro ما بيشتغلون"
 for m_ in $(grep -oE "from '\./[A-Za-z]+'" "$PRO/remotion/src/effects/index.tsx" 2>/dev/null | sed "s|from './||;s|'||"); do
   [ -f "$PRO/remotion/src/effects/$m_.tsx" ] || [ -f "$PRO/remotion/src/effects/$m_.ts" ] || bad "ملف مؤثرات ناقص من الريبو: $m_.tsx — مؤثرات Pro ما بترندر"; done
+
+[ -f "$PRO/remotion/src/effects/StudioLight.tsx" ] || bad "StudioLight.tsx ناقص — مؤثراته بس ما تشتغل، والباقي شغّال"
 
 # V5.6 — باقي المحركات المفعّلة: الـ36 مؤثر · قوالب Novitckii · ghost-editor · المحاذاة الدقيقة
 ROOTP="$HERE/../../../pro"

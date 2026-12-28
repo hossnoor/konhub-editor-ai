@@ -8,7 +8,10 @@ import { GlassBehind, GlassFront } from './GlassWidgets';
 import { GLASS_GRAPH, GUIDE } from './guide';
 import { GLASS_AD_FEED, GLASS_CART, GLASS_FUNNEL, GLASS_BIGWORD, GLASS_HALO_GAUGE, GLASS_LIBRARY, GLASS_MONTHS, GLASS_STAMP, GLASS_STRETCH, GLASS_CALENDAR, GLASS_GAUGE, GLASS_CHECKLIST, GLASS_FLIP, GLASS_LOCK, GLASS_YEARS, GLASS_CHART, GLASS_EQUATION, GLASS_LOOP, GLASS_NETWORK, GLASS_WORKFLOW, GLOW_CHEVRONS, LEVEL_LINES, STEP_CLIMB } from './StudioGlass';
 import { MODEL_PROP } from './Prop3D';
-import { STUDIO_LIGHT } from './StudioLight';
+// StudioLight.tsx is optional: without it the bundle still builds and every other effect renders (setup.sh reports the missing file)
+declare const require: any;
+const lightCtx = require.context('./', false, /^\.\/StudioLight\.tsx$/);
+const STUDIO_LIGHT: Record<string, FxDef> = lightCtx.keys().length ? lightCtx(lightCtx.keys()[0]).STUDIO_LIGHT : {};
 import { BOTTOM_FADE, KINETIC_CAPTION, NAME_TAG, SILHOUETTE_INTRO, WINDOW_CARDS } from './reels';
 import { K, a as ka, mix } from '../lib/look';
 

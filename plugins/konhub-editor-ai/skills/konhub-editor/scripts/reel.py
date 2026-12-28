@@ -1408,6 +1408,8 @@ def _finish_like_source(w, probe, outp, keep=None):
     shutil.rmtree(d, ignore_errors=True)
 
 ENC_CRF, ENC_PRESET, ENC_CHUNK = "14.6", "medium", 300        # ← references/technical.md «سرعة بلا نقص جودة»: medium بـ14.6 ≥ slow بـ15 (PSNR وSSIM)
+VENC = ["-c:v", "libx264", "-preset", ENC_PRESET, "-profile:v", "high", "-crf", ENC_CRF, "-maxrate", "25M", "-bufsize", "50M",
+        "-g", "60", "-bf", "2", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv"]   # auto.py endcard يستخدم نفسها عشان اللصق
 
 def _encode_chunks(w, folder, n, fs, fd, venc, outp):
     """⚡ V1.10 — ترميز على قطع 10 ثواني، كل قطعة محفوظة ببصمة فريماتها. تعديل صغير = القطع اللي تغيّرت بس تنرمز من جديد، والباقي ينسخ بايت ببايت.
@@ -1492,8 +1494,7 @@ def cmd_render(w, force):
         hdr_out = False
         # التحويل اللوني بـ_encode_chunks: scale=in_range=pc:in_color_matrix=bt601:out_range=tv:out_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=yuv420p"   # V2.0.1: JPEG = BT.601 صراحة
         # V1.3 — ملف رفع بجودة عالية لكل المنصات (كلها تعيد الضغط — الملف الضعيف ينضغط مرتين ويطيح)
-        venc = ["-c:v", "libx264", "-preset", ENC_PRESET, "-profile:v", "high", "-crf", ENC_CRF, "-maxrate", "25M", "-bufsize", "50M",
-                "-g", "60", "-bf", "2", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv"]
+        venc = VENC
     if hdr_out: vin, vopt = ["-framerate", "30", "-i", os.path.join(w, "out", "%05d.jpg")], ["-vf", vf, *venc]
     else:
         vonly = os.path.join(w, ".video.mp4"); _encode_chunks(w, os.path.join(w, "out"), round(dur * 30), fs, fd, venc, vonly)
