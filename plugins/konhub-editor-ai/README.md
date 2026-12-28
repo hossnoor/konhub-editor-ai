@@ -35,6 +35,7 @@
 `bash skills/konhub-editor/scripts/setup.sh` (مرة بكل جلسة) — والمسارات الثانية: `bash studio/scripts/00_setup.sh`.
 
 ## السجل
+- **v1.11.3** — رجع ملفين كانوا ناقصين من الريبو: `StudioLight.tsx` (مؤثرات الإضاءة) و`engine/models/yunet.onnx` (كاشف الوجه).
 - **v1.11.2** — قطع زجاجية جديدة: `glass-rebuild` (نموذج معروف يتفكك ويتركب على مقاسك) · `glass-pressure` (عداد ضغط الإعلان عبر الوقت) · `glass-follow` (السلة تلاحقه من وراك) · `glass-direct` (القفزة المباشرة تنكسر، والمراحل توصّل).
 - **v1.11.1** — قطع زجاجية لرحلة العميل (بارد ← دافي): `glass-two-people` · `glass-radar` · `glass-return` · `glass-link` · `glass-stages`.
 - **v1.11.0** — **كل الخطوات الثابتة جاهزة:** `auto.py prep` (من الفيديو لملف واحد فيه كل اللي يحتاجه المخرج) · `auto.py finish` (فحص ← رندر ← حزمة المراجعة) · `auto.py endcard` (الختام بدون ما ينضغط الفيديو مرتين) · التفريغ المكرر ينقرا من الذاكرة · مؤثرات Pro تشتغل بأي تثبيت حتى لو `StudioLight.tsx` ناقص.
