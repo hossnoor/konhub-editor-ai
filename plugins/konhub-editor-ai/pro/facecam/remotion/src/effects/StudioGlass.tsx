@@ -1423,7 +1423,7 @@ const ConveyorFx: React.FC<{ c: FxCtx }> = ({ c }) => {
         {Array.from({ length: 10 }, (_, i) => { const px = sx(c, 80) + ((i * sx(c, 100) - dist) % sx(c, 940) + sx(c, 940)) % sx(c, 940); return <circle key={'r' + i} cx={px} cy={by + sy(c, 14)} r={sx(c, 6)} fill="none" stroke={ka('#ffffff', 0.7 * k)} strokeWidth={sx(c, 2.4)} />; })}
         {Array.from({ length: 34 }, (_, i) => { const px = sx(c, 1010) + i * gap - dist - sx(c, 60); if (px < sx(c, 70) || px > sx(c, 1012)) return null; const ed = clamp((px - sx(c, 70)) / sx(c, 60)) * clamp((sx(c, 1012) - px) / sx(c, 50)); return <g key={i} opacity={ed}><AdMini c={c} x={px} y={y + sy(c, 10) + Math.sin(c.t * 5 + i) * sy(c, 1.5)} w={98} k={k} warm={warm} v={[0.35 + 0.6 * Math.abs(Math.sin(i * 1.9)), 0.35 + 0.6 * Math.abs(Math.sin(i * 2.7 + 1)), 0.35 + 0.6 * Math.abs(Math.sin(i * 3.3 + 2))]} lit={0.25 + 0.25 * boost} /></g>; })}
       </svg>
-      <Tag c={c} x={sx(c, opt(c, 'cx', 908))} y={by + sy(c, 34)} k={k01(c, A, 0.45)} text={`${num}`} col={warm} size={64} />
+      <Tag c={c} x={sx(c, opt(c, 'cx', 908))} y={by + sy(c, 34)} k={k01(c, A, 0.45)} text={`${num}`} col={warm} size={opt(c, 'size', 64)} />
       {str(c, 'unit', '') && <Tag c={c} x={sx(c, opt(c, 'cx', 908))} y={by + sy(c, 112)} k={k01(c, opt(c, 'unitAt', B + 0.6), 0.45)} text={str(c, 'unit', '')} col={warm} size={31} />}
     </div>
   );
