@@ -147,6 +147,11 @@ combined plans show effects working together (`examples/editorial-hook.json`, `e
 | `glass-gate` | **Studio:** Prospecting / Retargeting circles; old customers leave the first behind your head, one tries to return and bounces. | `mark`, `out`, `back`, `left`, `warm` |
 | `glass-angles` | **Studio:** icon cards pop on alternating sides per word; `swing` pulses right/left in turn. | `at`, `icons`, `labels`, `swing` |
 | `glass-weight` | **Studio:** ordinary hook = balloon drifting off, heavy hook = kettlebell dropping. | `light`, `heavy`, `labels` |
+| `glass-conveyor` | **Studio:** content production line; ads ride a belt behind your head and the counter climbs. | `countAt`, `countTo`, `n1`, `n2`, `unit`, `unitAt` |
+| `glass-factory` | **Studio:** hook × body × CTA decks; every `mix` word snaps a new ad together, then the total climbs. | `at`, `counts`, `labels`, `mix`, `total`, `totalTo` |
+| `glass-strength` | **Studio:** three glass bars fill on their words, then tick. | `at`, `labels`, `ok` |
+| `glass-team` | **Studio:** a heavy production block on one person, then the team lifts it. | `hard`, `team`, `label` |
+| `glass-winner` | **Studio:** test many ads, keep the winner, copy it on the other side. | `test`, `win`, `copy` |
 | `glass-calendar` | **Studio glass:** a long period — a glass calendar flips its month pages from the first month to the last. | `months` (\|), `at` (start \| end), `label`, `x` `y` `w`, `color` |
 | `tier-list` | Classic creator tier list (pastel S-D tiles, charcoal bars, white items) under the chin; items drop in every 4 frames, rows nudge as they land, status rolls to "Ranked". | `text` (topic), `S` `A` `B` `C` `D` (items with `\|`), `logos` (folder; file names = items) |
 

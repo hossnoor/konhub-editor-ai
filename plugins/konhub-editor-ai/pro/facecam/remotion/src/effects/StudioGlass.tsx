@@ -1397,3 +1397,107 @@ export const GLASS_WEIGHT: FxDef = {
   options: 'light, heavy (seconds), labels (|), xl, xr, y, color',
   Behind: WeightFx,
 };
+
+// ======================= V1.12 — ad-factory set (hook × body × CTA) =======================
+const MINT = '#86e3bd';
+const partCols = (warm: string) => [warm, COLD, MINT] as const;
+// a small vertical ad made of three parts (hook / body / CTA); v = per-part shade 0..1
+const AdMini: React.FC<{ c: FxCtx; x: number; y: number; w: number; k?: number; warm: string; v?: number[]; lit?: number; dim?: number; parts?: number; play?: boolean; rot?: number }> = ({ c, x, y, w, k = 1, warm, v = [0.6, 0.6, 0.6], lit = 0, dim = 0, parts = 3, play = true, rot = 0 }) => {
+  if (k <= 0) return null; const C = partCols(warm); const s = sx(c, w) / 100;
+  return <g transform={`translate(${x},${y}) rotate(${rot}) scale(${s * (0.8 + 0.2 * k) * (1 + 0.08 * lit)})`} opacity={clamp(k * 1.5) * (1 - 0.72 * dim)} style={{ filter: glowFilter(warm, 0.35 + 0.9 * lit) }}>
+    <rect x={-50} y={-82} width={100} height={164} rx={20} fill={ka('#15100c', 0.6)} stroke="#fff" strokeWidth={4 + lit} />
+    {[[-73, 44], [-24, 60], [41, 32]].map(([yy, h], i) => { const q = clamp(parts - i); return q > 0 ? <rect key={i} x={-41} y={yy + (1 - q) * 14} width={82} height={h} rx={10} fill={ka(mix('#1c1612', C[i], 0.35 + 0.6 * (v[i] ?? 0.6)), 0.92)} opacity={q} /> : null; })}
+    {play && <path d="M-9 -8 L15 6 L-9 20 Z" fill="#fff" opacity={0.95} />}
+  </g>;
+};
+
+// ---------- glass-conveyor: a content production line — ads ride a belt behind your head, faster and faster, with a live counter ----------
+const ConveyorFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const o = outK(c), warm = glowCol(c); const k = k01(c, 0.05, 0.8, 'power3.out'); const y = sy(c, opt(c, 'y', 560)); const A = opt(c, 'countAt', 1.4), B = opt(c, 'countTo', 2.6), n1 = opt(c, 'n1', 150), n2 = opt(c, 'n2', 750); const gap = sx(c, 172);
+  const boost = k01(c, B, 1.2, 'power2.in'); const tB = Math.max(0, c.t - B); const dist = sx(c, 150) * c.t + sx(c, 95) * (tB > 1.2 ? tB - 0.8 : (tB * tB * tB) / (3 * 1.44)); const num = Math.round(lerp(n1 * k01(c, A, 0.9, 'power2.out'), n2, k01(c, B, 1.1, 'power2.inOut')));
+  const by = y + sy(c, 104);
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      <svg style={svgFull} width={c.W} height={c.H}>
+        <path d={`M${sx(c, 64)},${by} H${sx(c, 1016)}`} stroke="#fff" strokeWidth={sx(c, 5)} strokeLinecap="round" pathLength={1} strokeDasharray={1} strokeDashoffset={1 - k} style={{ filter: glowFilter(warm, 0.6) }} />
+        {Array.from({ length: 10 }, (_, i) => { const px = sx(c, 80) + ((i * sx(c, 100) - dist) % sx(c, 940) + sx(c, 940)) % sx(c, 940); return <circle key={'r' + i} cx={px} cy={by + sy(c, 14)} r={sx(c, 6)} fill="none" stroke={ka('#ffffff', 0.7 * k)} strokeWidth={sx(c, 2.4)} />; })}
+        {Array.from({ length: 34 }, (_, i) => { const px = sx(c, 1010) + i * gap - dist - sx(c, 60); if (px < sx(c, 70) || px > sx(c, 1012)) return null; const ed = clamp((px - sx(c, 70)) / sx(c, 60)) * clamp((sx(c, 1012) - px) / sx(c, 50)); return <g key={i} opacity={ed}><AdMini c={c} x={px} y={y + sy(c, 10) + Math.sin(c.t * 5 + i) * sy(c, 1.5)} w={98} k={k} warm={warm} v={[0.35 + 0.6 * Math.abs(Math.sin(i * 1.9)), 0.35 + 0.6 * Math.abs(Math.sin(i * 2.7 + 1)), 0.35 + 0.6 * Math.abs(Math.sin(i * 3.3 + 2))]} lit={0.25 + 0.25 * boost} /></g>; })}
+      </svg>
+      <Tag c={c} x={sx(c, opt(c, 'cx', 908))} y={by + sy(c, 34)} k={k01(c, A, 0.45)} text={`${num}`} col={warm} size={64} />
+      {str(c, 'unit', '') && <Tag c={c} x={sx(c, opt(c, 'cx', 908))} y={by + sy(c, 112)} k={k01(c, opt(c, 'unitAt', B + 0.6), 0.45)} text={str(c, 'unit', '')} col={warm} size={31} />}
+    </div>
+  );
+};
+export const GLASS_CONVEYOR: FxDef = {
+  desc: 'Content production line: glass ads (hook/body/CTA strips) ride a belt behind your head, the belt speeds up and a counter climbs n1 → n2',
+  options: 'countAt, countTo, unitAt (seconds), n1, n2, unit, y, cx, color', Behind: ConveyorFx,
+};
+
+// ---------- glass-factory: hook × body × CTA — three glass decks fill up on their words, then on every `mix` word one card of each flies behind your head and snaps into a finished ad; the total climbs ----------
+const FactoryFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const o = outK(c), warm = glowCol(c), C = partCols(warm); const T = ats(c, [0.2, 3, 6]), N = list(c, 'counts', ['50', '3-5', '1-3']), L = list(c, 'labels', ['هوك', 'محتوى', 'CTA']); const M = list(c, 'mix', []).map(Number); const tot = opt(c, 'total', 1e9), to2 = opt(c, 'totalTo', tot + 1.2), n1 = opt(c, 'n1', 150), n2 = opt(c, 'n2', 750);
+  const xr = sx(c, opt(c, 'xr', 918)), xl = sx(c, opt(c, 'xl', 150)), y1 = sy(c, opt(c, 'y1', 455)), y2 = sy(c, opt(c, 'y2', 700)); const P = [[xr, y1], [xl, y1], [xr, y2]] as const, Q = [xl, y2 + sy(c, 26)] as const; const pw = sx(c, 122), H = [44, 60, 34]; const FL = 0.5;
+  const done = M.filter((t) => c.t >= t + FL).length, last = done ? M[done - 1] + FL : -9; const pop = c.t > last ? Math.exp(-(c.t - last) * 5) : 0; const kq = M.length ? k01(c, M[0] - 0.1, 0.5) : 0; const kt = k01(c, tot, 0.45); const num = Math.round(lerp(n1 * k01(c, tot, 0.8, 'power2.out'), n2, k01(c, to2, 1.0, 'power2.inOut')));
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      <svg style={svgFull} width={c.W} height={c.H}>
+        {P.map(([x, y], i) => { const n = [6, 4, 3][i]; return <g key={i}>{Array.from({ length: n }, (_, j) => { const q = k01(c, T[i] + j * [0.11, 0.16, 0.18][i], 0.5, 'back.out(1.3)'); if (q <= 0) return null; const jj = n - 1 - j; const off = jj * sy(c, 9); return <rect key={j} x={x - pw / 2 + jj * sx(c, 4) * (i === 1 ? -1 : 1)} y={y - off - (1 - q) * sy(c, 60)} width={pw} height={sy(c, H[i] + 14)} rx={sx(c, 16)} fill={ka(mix('#1a1410', C[i], j === n - 1 ? 0.62 : 0.38), 0.86)} stroke="#fff" strokeWidth={sx(c, 2.6)} opacity={clamp(q * 1.4) * (0.55 + 0.45 * ((j + 1) / n))} style={j === n - 1 ? { filter: glowFilter(C[i], 0.7) } : undefined} />; })}</g>; })}
+        {M.map((t, m) => { const u = (c.t - t) / FL; if (u <= 0 || u >= 1) return null; const q = e('power2.inOut', u, 0, 1); return P.map(([x, y], i) => <rect key={m + '-' + i} x={lerp(x, Q[0], q) - pw * 0.36} y={lerp(y + sy(c, 20), Q[1] + sy(c, [-50, 2, 50][i]), q) - Math.sin(q * Math.PI) * sy(c, [50, 0, -20][i])} width={pw * 0.72} height={sy(c, H[i] * 0.8)} rx={sx(c, 11)} fill={ka(mix('#1a1410', C[i], 0.85), 0.95)} stroke="#fff" strokeWidth={sx(c, 2.2)} style={{ filter: glowFilter(C[i], 0.9) }} />); })}
+        {kq > 0 && [2, 1].map((b) => done > b ? <AdMini key={b} c={c} x={Q[0] + sx(c, 13 * b)} y={Q[1] - sy(c, 12 * b)} w={92} warm={warm} dim={0.25 * b} play={false} v={[0.5, 0.5, 0.5]} /> : null)}
+        <AdMini c={c} x={Q[0]} y={Q[1]} w={92} k={kq} warm={warm} parts={done ? 3 : 0} play={done > 0} lit={Math.max(pop, 0.5 * kt)} v={[0, 1, 2].map((i) => 0.4 + 0.6 * Math.abs(Math.sin((done + 1) * (i + 1.3) * 1.7)))} />
+      </svg>
+      {P.map(([x, y], i) => <Tag key={i} c={c} x={x} y={y + sy(c, H[i] + 26)} k={k01(c, T[i] + 0.35, 0.45)} text={`${N[i] ?? ''} ${L[i] ?? ''}`} col={C[i]} size={32} />)}
+      <Tag c={c} x={Q[0]} y={Q[1] + sy(c, 84)} k={kt} text={`${num}`} col={warm} size={54} />
+    </div>
+  );
+};
+export const GLASS_FACTORY: FxDef = {
+  desc: 'Ad factory (hook × body × CTA): three glass decks fill on their words with their counts; on every `mix` word one card from each deck flies behind your head and snaps into a finished ad, a new combination each time; then the total climbs n1 → n2',
+  options: 'at (3 seconds |), counts (|), labels (|), mix (seconds |), total, totalTo (seconds), n1, n2, xr, xl, y1, y2, color', Behind: FactoryFx,
+};
+
+// ---------- glass-strength: how strong is each part — glass bars fill one by one, then tick when they are right ----------
+const StrengthFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const o = outK(c), warm = glowCol(c), C = partCols(warm); const T = ats(c, [0.2, 2, 4]), L = list(c, 'labels', ['Hook', 'محتوى', 'CTA']); const ok = opt(c, 'ok', 1e9); const x = sx(c, opt(c, 'x', 914)), y = sy(c, opt(c, 'y', 450)), W = sx(c, 172), h = sy(c, 40), gap = sy(c, 128);
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      <svg style={svgFull} width={c.W} height={c.H}>{T.map((t, i) => { const k = k01(c, t - 0.15, 0.5), f = 0.06 + 0.9 * k01(c, t + 0.1, 1.0, 'power2.out') + 0.02 * Math.sin(c.t * 4 + i); const kk = k01(c, ok + i * 0.14, 0.45, 'back.out(1.6)'); const yy = y + i * gap; if (k <= 0) return null;
+        return <g key={i} opacity={k} transform={`translate(${(1 - k) * sx(c, 40)},0)`}><rect x={x - W / 2} y={yy} width={W} height={h} rx={h / 2} fill={ka('#15100c', 0.5)} stroke="#fff" strokeWidth={sx(c, 2.8)} /><rect x={x - W / 2 + sx(c, 6)} y={yy + sx(c, 6)} width={Math.max(h - sx(c, 12), (W - sx(c, 12)) * f)} height={h - sx(c, 12)} rx={h / 2} fill={mix('#ffffff', C[i], 0.75)} style={{ filter: glowFilter(C[i], 0.8 + 0.7 * kk) }} />
+          {kk > 0 && <g transform={`translate(${x + W / 2 - h / 2},${yy + h / 2}) scale(${kk * sx(c, 1)})`}><circle r={21} fill="#fff" /><path d="M-9 1 L-2.5 8 L10 -7" fill="none" stroke="#1d1510" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" /></g>}</g>; })}</svg>
+      {T.map((t, i) => <Tag key={i} c={c} x={x} y={y + i * gap + sy(c, 44)} k={k01(c, t, 0.45)} text={L[i] ?? ''} col={C[i]} size={32} />)}
+    </div>
+  );
+};
+export const GLASS_STRENGTH: FxDef = { desc: 'Strength of each part: three glass bars beside your head fill on their words (hook, body, CTA) and get a tick on `ok`', options: 'at (seconds |), labels (|), ok (second), x, y, color', Behind: StrengthFx };
+
+// ---------- glass-team: too heavy for one — a big ad block presses on one person; on `team` others slide in and lift it together ----------
+const TeamFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const o = outK(c), warm = glowCol(c); const k = k01(c, 0.05, 0.7, 'power2.out'), hd = opt(c, 'hard', 1.2), tm = opt(c, 'team', 3); const x = sx(c, opt(c, 'x', 908)), y = sy(c, opt(c, 'y', 700)); const press = k01(c, hd, 0.7, 'power2.inOut'), lift = k01(c, tm + 0.35, 0.8, 'back.out(1.4)'); const shake = press * (1 - lift) * Math.sin(c.t * 26) * sx(c, 1.8); const by = y - sy(c, 178) + press * (1 - lift) * sy(c, 34) - lift * sy(c, 14);
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      <svg style={svgFull} width={c.W} height={c.H}>
+        <g transform={`translate(${x + shake},${by}) scale(${0.85 + 0.15 * k})`} opacity={clamp(k * 1.4)} style={{ filter: glowFilter(mix(RED2, warm, 1 - press * (1 - lift)), 0.7) }}><rect x={-sx(c, 92)} y={-sy(c, 58)} width={sx(c, 184)} height={sy(c, 112)} rx={sx(c, 24)} fill={ka(mix('#1b140f', mix(warm, RED2, press * (1 - lift)), 0.45), 0.72)} stroke="#fff" strokeWidth={sx(c, 3.2)} /><g transform={`scale(${sx(c, 1.05)})`}><rect x={-34} y={-30} width={68} height={56} rx={9} fill="none" stroke="#fff" strokeWidth={4.4} /><path d="M-34 -13 H34 M-18 -30 L-26 -13 M4 -30 L-4 -13 M26 -30 L18 -13" stroke="#fff" strokeWidth={4.4} strokeLinecap="round" /><path d="M-7 -4 L11 6 L-7 16 Z" fill="#fff" /></g></g>
+        {[-1, 1].map((d, i) => { const q = k01(c, tm + i * 0.15, 0.6, 'back.out(1.3)'); return <Person key={d} x={x + d * sx(c, 66) + d * (1 - q) * sx(c, 50)} y={y + sy(c, 6)} s={sx(c, 78)} col={warm} fill={0.5} k={q} glow={0.6} />; })}
+        <Person x={x} y={y + press * (1 - lift) * sy(c, 16)} s={sx(c, 96) * (1 - 0.1 * press * (1 - lift))} col={mix(mix(COLD, RED2, press), warm, lift)} fill={0.2 + 0.4 * lift} k={k} />
+      </svg>
+      <Tag c={c} x={x} y={y + sy(c, 62)} k={k01(c, tm + 0.3, 0.45)} text={str(c, 'label', 'فريق عمل')} col={warm} size={33} />
+    </div>
+  );
+};
+export const GLASS_TEAM: FxDef = { desc: 'Too heavy for one person: a glass production block presses down on a lone person (`hard`), then on `team` two others slide in and they lift it together', options: 'hard, team (seconds), label, x, y, color', Behind: TeamFx };
+
+// ---------- glass-winner: test many, keep the winner, copy it — a grid of ads fades except one; it crosses behind your head and multiplies on the other side ----------
+const WinnerFx: React.FC<{ c: FxCtx }> = ({ c }) => {
+  const o = outK(c), warm = glowCol(c); const tst = opt(c, 'test', 0.2), win = opt(c, 'win', 2), cp = opt(c, 'copy', 3.4); const xl = sx(c, opt(c, 'xl', 150)), xr = sx(c, opt(c, 'xr', 912)), y = sy(c, opt(c, 'y', 470)); const gx = sx(c, 84), gy = sy(c, 132), W = 3; const kw = k01(c, win, 0.7), go = k01(c, cp - 0.75, 0.95, 'power2.inOut'); const w0 = 62;
+  const pos = (i: number) => [xl + ((i % 2) - 0.5) * gx, y + Math.floor(i / 2) * gy] as const; const vs = (i: number) => [0, 1, 2].map((j) => 0.25 + 0.75 * Math.abs(Math.sin((i + 1.2) * (j + 1.7) * 1.3))); const [wx, wy] = pos(W); const scan = c.t > tst + 0.9 && kw <= 0 ? Math.floor((c.t - tst - 0.9) / 0.22) % 6 : -1;
+  return (
+    <div style={{ position: 'absolute', inset: 0, opacity: o, filter: `blur(${(1 - o) * 8}px)` }}>
+      <svg style={svgFull} width={c.W} height={c.H}>
+        {Array.from({ length: 6 }, (_, i) => { const [x, yy] = pos(i); const k = k01(c, tst + i * 0.1, 0.5, 'back.out(1.3)'); if (i === W && go > 0) return null; return <AdMini key={i} c={c} x={x} y={yy} w={w0} k={k} warm={warm} v={vs(i)} play={false} lit={i === W ? kw : scan === i ? 0.6 : 0} dim={i === W ? 0 : kw} />; })}
+        {[[-1, 0], [1, 0], [-1, 1], [1, 1], [0, 1]].map(([dx, dy], i) => { const q = k01(c, cp + 0.12 + i * 0.13, 0.5, 'back.out(1.3)'); return <AdMini key={'c' + i} c={c} x={xr + dx * sx(c, 70) * q} y={y + sy(c, 60) + (dy ? sy(c, 158) : 0) * q} w={56} k={q} warm={warm} v={vs(W)} play={false} lit={0.35} />; })}
+        {go > 0 && <AdMini c={c} x={lerp(wx, xr, go)} y={lerp(wy, y + sy(c, 60), go) - Math.sin(go * Math.PI) * sy(c, 40)} w={lerp(w0, 74, go)} warm={warm} v={vs(W)} lit={1} />}
+      </svg>
+    </div>
+  );
+};
+export const GLASS_WINNER: FxDef = { desc: 'Test many, keep the winner, copy it: six small glass ads are scanned beside your head, all fade but one (`win`), which crosses behind your head and multiplies into copies (`copy`)', options: 'test, win, copy (seconds), xl, xr, y, color', Behind: WinnerFx };
